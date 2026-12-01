@@ -1,0 +1,1221 @@
+/* Outils de terrain : sauvegarde, carte hors connexion, alertes, import, implantation, photos,
+ * lignes et surfaces, attributs, contrôle sur repère et rapport de levé.
+ * S'appuie sur window.CM (exposé par app.js). Natif facultatif :
+ *   native.autoBackup(json {name, content}) -> événement 'backup' {ok, text}
+ *   native.printPdf(json {name, html})       -> PDF (Mac : enregistrement ; Android : impression « Enregistrer en PDF »)
+ *   native.vibrate(json [ms…])               -> vibration (Android) */
+(function () {
+  'use strict';
+
+  const CM = window.CM;
+  if (!CM) return;
+  const $ = id => document.getElementById(id);
+  const { map, esc, fmt, toast, live, sys, native } = CM;
+  const Proj = window.Projection;
+  const TOOLS_KEY = 'centipedemap.tools';
+  const opts = Object.assign({ sound: true, vibrate: true, autoBackup: true, stakeTol: '0.02' },
+    JSON.parse(localStorage.getItem(TOOLS_KEY) || '{}'));
+  const saveOpts = () => localStorage.setItem(TOOLS_KEY, JSON.stringify(opts));
+  const num = v => { const s = String(v ?? '').trim().replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const dist = d => (d < 1 ? `${(d * 100).toFixed(1)} cm` : d < 1000 ? `${d.toFixed(2)} m` : `${(d / 1000).toFixed(2)} km`);
+  const signed = (v, d = 3) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
+  const pole = () => CM.parseHeight(CM.cfg.antHeight) || 0;
+  const fresh = () => sys.lastGgaAt && Date.now() - sys.lastGgaAt < CM.STALE_MS;
+
+  /** Position actuelle au sol : {lat, lon, z (IGN69 au sol ou null)}. */
+  function here() {
+    const g = live.gga;
+    if (!g || g.lat === null || g.lon === null || !g.fixQ) return null;
+    const ell = g.alt !== null && g.geoid !== null ? g.alt + g.geoid : null;
+    const zAnt = window.Geoid.ign69(g.lat, g.lon, ell);
+    return { lat: g.lat, lon: g.lon, z: zAnt === null ? null : zAnt - pole(), fixQ: g.fixQ, fix: g.fix };
+  }
+  /** Altitude IGN69 au sol d'un point du projet. */
+  function groundZ(pt) {
+    const z = window.Geoid.ign69(pt.lat, pt.lon, pt.h_ellips);
+    return z === null ? null : z - (typeof pt.h_antenne === 'number' ? pt.h_antenne : 0);
+  }
+
+  // Listes de systèmes de coordonnées (saisie et import)
+  document.querySelectorAll('.crs-select').forEach(sel => {
+    if (sel.dataset.auto) sel.add(new Option('Automatique (d’après le fichier)', 'auto'));
+    sel.add(new Option('Lambert 93 (EPSG:2154)', 'l93'));
+    for (let z = 42; z <= 50; z++) sel.add(new Option(`Conique conforme CC${z}`, `cc${z}`));
+    sel.add(new Option('WGS 84 (longitude, latitude)', 'wgs84'));
+  });
+  const sysOf = choice => (choice === 'wgs84' ? Proj.system('wgs84') : /^cc\d\d$/.test(choice) ? Proj.system('cc', Number(choice.slice(2))) : Proj.system('l93'));
+  /** Coordonnées saisies (X/E/lon, Y/N/lat) vers latitude / longitude. */
+  function typedToLatLon(choice, xText, yText) {
+    const x = num(xText), y = num(yText);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const ll = Proj.unproject(sysOf(choice), x, y);
+    return Number.isFinite(ll.lat) && Math.abs(ll.lat) <= 90 ? ll : null;
+  }
+
+  // =====================================================================
+  // Alertes : sons et vibrations
+  // =====================================================================
+  let audio = null;
+  const unlockAudio = () => {
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+    } catch (e) { audio = null; }
+  };
+  document.addEventListener('pointerdown', unlockAudio, { capture: true });
+
+  function tones(list) {
+    if (!opts.sound) return;
+    unlockAudio();
+    if (!audio) return;
+    let t = audio.currentTime + 0.02;
+    list.forEach(([freq, dur, gap = 0.05]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+      t += dur + gap;
+    });
+  }
+  function vibrate(pattern) {
+    if (!opts.vibrate) return;
+    if (native && native.vibrate) native.vibrate(JSON.stringify(pattern));
+    else if (navigator.vibrate) navigator.vibrate(pattern);
+  }
+  const SOUNDS = {
+    ok: () => { tones([[1200, 0.08], [1600, 0.12]]); vibrate([80]); },
+    lost: () => { tones([[900, 0.25, 0.08], [600, 0.35]]); vibrate([300, 150, 300]); },
+    back: () => { tones([[700, 0.1], [1000, 0.1], [1400, 0.15]]); vibrate([60, 60, 60]); },
+    warn: () => { tones([[500, 0.4, 0.1], [500, 0.4]]); vibrate([500, 200, 500]); },
+    near: () => tones([[1500, 0.05]]),
+    onTarget: () => { tones([[2000, 0.08], [2000, 0.08]]); vibrate([40, 40, 40]); }
+  };
+  const alertMsg = (sound, text) => { SOUNDS[sound](); toast(text); };
+
+  // Surveillance : RTK fixe, corrections, positions
+  const watch = { fixed: false, notFixedTicks: 0, corr: null, corrBadTicks: 0, frozenWarned: false };
+  CM.hooks.tick.push(now => {
+    if (sys.module !== 'on' || sys.source === 'demo' && !window.__alertDemo) { watch.fixed = false; watch.corr = null; return; }
+    const g = live.gga, ok = fresh();
+    // Positions interrompues
+    if (!ok && sys.lastGgaAt && now - sys.lastGgaAt > 5000) {
+      if (!watch.frozenWarned) { watch.frozenWarned = true; alertMsg('warn', 'Alerte : le module n’envoie plus de position'); }
+    } else if (ok) watch.frozenWarned = false;
+    if (!g || !ok) return;
+    // RTK fixe perdu / retrouvé (2 s de confirmation pour éviter les faux départs)
+    if (g.fixQ === 4) {
+      if (!watch.fixed && watch.notFixedTicks >= 2 && watch.hadFix) alertMsg('back', 'RTK fixe retrouvé');
+      watch.fixed = true; watch.hadFix = true; watch.notFixedTicks = 0;
+    } else {
+      watch.notFixedTicks++;
+      if (watch.fixed && watch.notFixedTicks === 2) { watch.fixed = false; alertMsg('lost', `Alerte : RTK fixe perdu (${g.fix})`); }
+    }
+    // Corrections : flux NTRIP coupé ou trop ancien
+    if (CM.cfg.ntripOn && sys.source !== 'demo') {
+      const bad = sys.ntrip.state !== 'streaming' || (g.ageDiff !== null && g.ageDiff > 10);
+      watch.corrBadTicks = bad ? watch.corrBadTicks + 1 : 0;
+      if (watch.corr === true && watch.corrBadTicks === 5) { watch.corr = false; alertMsg('lost', 'Alerte : corrections RTK perdues'); }
+      if (!bad && watch.corr === false) alertMsg('back', 'Corrections RTK rétablies');
+      if (!bad) watch.corr = true;
+    }
+  });
+  CM.hooks.pointSaved.push(() => SOUNDS.ok());
+
+  $('alertSound').checked = opts.sound;
+  $('alertVibrate').checked = opts.vibrate;
+  $('alertSound').addEventListener('change', e => { opts.sound = e.target.checked; saveOpts(); });
+  $('alertVibrate').addEventListener('change', e => { opts.vibrate = e.target.checked; saveOpts(); });
+  $('btnAlertTest').addEventListener('click', () => { SOUNDS.lost(); setTimeout(() => SOUNDS.ok(), 1200); });
+
+  // =====================================================================
+  // Attributs selon le type (mesure et modification)
+  // =====================================================================
+  const attrValues = {};
+  let attrType = null;
+  function attrInputs(container, defs, values, prefix) {
+    container.innerHTML = defs.map(d => {
+      const id = `${prefix}_${d.key}`;
+      const v = values[d.key] ?? '';
+      if (d.kind === 'select') {
+        return `<label class="field">${esc(d.label)}<select id="${id}" data-attr="${d.key}"><option value=""></option>` +
+          d.options.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('') + '</select></label>';
+      }
+      return `<label class="field">${esc(d.label)}<input id="${id}" data-attr="${d.key}" value="${esc(v)}"${d.kind === 'number' ? ' inputmode="decimal"' : ''} placeholder="${esc(d.placeholder || '')}"></label>`;
+    }).join('');
+  }
+  const readAttrs = container => {
+    const out = {};
+    container.querySelectorAll('[data-attr]').forEach(el => {
+      const v = el.value.trim();
+      if (v !== '') out[el.dataset.attr] = el.tagName === 'INPUT' && el.inputMode === 'decimal' && Number.isFinite(num(v)) ? num(v) : v;
+    });
+    return out;
+  };
+  function renderAttrFields() {
+    const t = CM.currentType();
+    attrType = t.code;
+    attrInputs($('attrFields'), window.PointTypes.attrsFor(t.group), attrValues, 'af');
+  }
+  $('attrFields').addEventListener('input', () => Object.assign(attrValues, readAttrs($('attrFields'))));
+  $('attrFields').addEventListener('change', () => {
+    $('attrFields').querySelectorAll('[data-attr]').forEach(el => { if (!el.value.trim()) delete attrValues[el.dataset.attr]; });
+    Object.assign(attrValues, readAttrs($('attrFields')));
+  });
+  CM.hooks.tick.push(() => { if (CM.currentType().code !== attrType) renderAttrFields(); });
+  CM.hooks.captureMeta.push(() => {
+    const a = readAttrs($('attrFields'));
+    return Object.keys(a).length ? { attrs: a } : {};
+  });
+
+  let attrsPoint = null;
+  function openAttrs(pt, p) {
+    attrsPoint = { pt, p };
+    const t = CM.typeByCode(pt.type_code);
+    $('attrsTitle').textContent = `${pt.name} · ${pt.type || t.label}`;
+    attrInputs($('attrsBody'), window.PointTypes.attrsFor(t.group), pt.attrs || {}, 'ae');
+    $('attrsNote').value = pt.notes || '';
+    $('dlgAttrs').returnValue = '';
+    $('dlgAttrs').showModal();
+  }
+  $('dlgAttrs').addEventListener('close', () => {
+    if ($('dlgAttrs').returnValue !== 'ok' || !attrsPoint) return;
+    const { pt } = attrsPoint;
+    pt.attrs = readAttrs($('attrsBody'));
+    pt.notes = $('attrsNote').value.trim();
+    CM.save();
+    CM.renderPoints();
+    toast(`${pt.name} : attributs enregistrés`);
+  });
+
+  // =====================================================================
+  // Photos des points
+  // =====================================================================
+  let photoTarget = null;          // {projectId, pointId}
+  const photoKey = (projectId, pointId, id) => `${projectId}/${pointId}/${id}`;
+
+  async function resizeImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error('image illisible'));
+        i.src = url;
+      });
+      const max = 1600;
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.82));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function askPhoto(projectId, pointId) {
+    photoTarget = { projectId, pointId };
+    $('photoInput').value = '';
+    $('photoInput').click();
+  }
+  $('photoInput').addEventListener('change', async () => {
+    const file = $('photoInput').files[0];
+    if (!file || !photoTarget) return;
+    const p = CM.db.projects.find(x => x.id === photoTarget.projectId);
+    const pt = p && p.points.find(x => x.id === photoTarget.pointId);
+    if (!pt) return;
+    try {
+      const blob = await resizeImage(file);
+      pt.photos = pt.photos || [];
+      const id = CM.uid();
+      const n = pt.photos.length + 1;
+      const file2 = `${CM.slug(pt.name)}_${n}.jpg`;
+      await Store.put('photos', photoKey(p.id, pt.id, id), blob);
+      pt.photos.push({ id, file: file2, created: new Date().toISOString() });
+      CM.save();
+      CM.renderPoints();
+      toast(`Photo ajoutée à ${pt.name}`);
+    } catch (e) {
+      toast(`Photo non enregistrée : ${e.message}`);
+    }
+  });
+
+  const thumbUrls = new Map();
+  async function photoUrl(projectId, pointId, ph) {
+    const key = photoKey(projectId, pointId, ph.id);
+    if (thumbUrls.has(key)) return thumbUrls.get(key);
+    const blob = await Store.get('photos', key);
+    if (!blob) return null;
+    const url = URL.createObjectURL(blob);
+    thumbUrls.set(key, url);
+    return url;
+  }
+  let photoShown = null;
+  async function showPhoto(p, pt, ph) {
+    photoShown = { p, pt, ph };
+    $('photoBig').src = (await photoUrl(p.id, pt.id, ph)) || '';
+    $('dlgPhoto').showModal();
+  }
+  $('btnPhotoClose').addEventListener('click', () => $('dlgPhoto').close());
+  CM.confirmButton($('btnPhotoDelete'), async () => {
+    if (!photoShown) return;
+    const { p, pt, ph } = photoShown;
+    await Store.del('photos', photoKey(p.id, pt.id, ph.id));
+    pt.photos = (pt.photos || []).filter(x => x.id !== ph.id);
+    CM.save();
+    $('dlgPhoto').close();
+    CM.renderPoints();
+    toast('Photo supprimée');
+  });
+
+  // Dernier point mesuré : bouton photo pendant 60 s
+  let lastPoint = null, photoTimer = null;
+  CM.hooks.pointSaved.push((pt, p) => {
+    lastPoint = { projectId: p.id, pointId: pt.id };
+    ['btnDockPhoto', 'btnPhotoLast'].forEach(id => $(id).classList.remove('hidden'));
+    clearTimeout(photoTimer);
+    photoTimer = setTimeout(() => ['btnDockPhoto', 'btnPhotoLast'].forEach(id => $(id).classList.add('hidden')), 60000);
+  });
+  ['btnDockPhoto', 'btnPhotoLast'].forEach(id => $(id).addEventListener('click', () => {
+    if (lastPoint) askPhoto(lastPoint.projectId, lastPoint.pointId);
+  }));
+
+  /** Toutes les photos d'un projet : [[nom de fichier, octets]]. */
+  async function projectPhotos(p) {
+    const out = [];
+    for (const pt of p.points) {
+      for (const ph of pt.photos || []) {
+        const blob = await Store.get('photos', photoKey(p.id, pt.id, ph.id));
+        if (blob) out.push([ph.file, new Uint8Array(await blob.arrayBuffer())]);
+      }
+    }
+    return out;
+  }
+
+  // Ligne de chaque point : attributs, photos, implantation
+  CM.hooks.pointRow.push((li, pt, p) => {
+    const a = pt.attrs || {};
+    const attrText = window.PointTypes.attrsFor(CM.typeByCode(pt.type_code).group)
+      .filter(d => has(a, d.key)).map(d => `${d.label.replace(/ \(.*\)/, '')} : ${a[d.key]}${d.key === 'diametre' ? ' mm' : d.key === 'profondeur' ? ' m' : ''}`);
+    if (attrText.length) {
+      const div = document.createElement('div');
+      div.className = 'point-attrs';
+      div.textContent = attrText.join(' · ');
+      li.querySelector('.point-meta').before(div);
+    }
+    if (pt.stake) {
+      const div = document.createElement('div');
+      div.className = 'point-attrs';
+      div.textContent = `Implantation de ${pt.stake.target} : écart ${dist(pt.stake.dH)}${pt.stake.dZ === null ? '' : `, ΔZ ${signed(pt.stake.dZ)} m`}`;
+      li.querySelector('.point-meta').before(div);
+    }
+    const bar = document.createElement('div');
+    bar.className = 'point-actions';
+    bar.innerHTML = '<button type="button" class="small" data-act="attrs">Attributs</button><button type="button" class="small" data-act="photo">Photo</button><button type="button" class="small" data-act="stake">Implanter</button>' +
+      (draw ? '<button type="button" class="small primary" data-act="vertex">Ajouter au tracé</button>' : '');
+    bar.addEventListener('click', e => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      e.stopPropagation();
+      if (act === 'attrs') openAttrs(pt, p);
+      if (act === 'photo') askPhoto(p.id, pt.id);
+      if (act === 'stake') { CM.closeMenu(); startStake({ name: pt.name, lat: pt.lat, lon: pt.lon, z: groundZ(pt) }); }
+      if (act === 'vertex') addVertex(pt);
+    });
+    li.appendChild(bar);
+    if (pt.photos && pt.photos.length) {
+      const strip = document.createElement('div');
+      strip.className = 'thumbs';
+      pt.photos.forEach(ph => {
+        const img = document.createElement('img');
+        img.alt = ph.file;
+        photoUrl(p.id, pt.id, ph).then(u => { if (u) img.src = u; });
+        img.addEventListener('click', e => { e.stopPropagation(); showPhoto(p, pt, ph); });
+        strip.appendChild(img);
+      });
+      li.appendChild(strip);
+    }
+  });
+
+  // =====================================================================
+  // Lignes et surfaces
+  // =====================================================================
+  const shapesLayer = L.layerGroup().addTo(map);
+  let draw = null;          // {kind, vertices: [ids], typeCode}
+  const drawLine = L.polyline([], { color: '#f59e0b', weight: 4, dashArray: '8 6' });
+
+  function shapePoints(p, s) {
+    const byId = new Map(p.points.map(q => [q.id, q]));
+    return s.vertices.map(id => byId.get(id)).filter(Boolean);
+  }
+  function shapeMeasure(p, s) {
+    const pts = shapePoints(p, s);
+    return Proj.measureLine(pts, s.kind === 'polygon');
+  }
+  const shapeText = (p, s) => {
+    const m = shapeMeasure(p, s);
+    return s.kind === 'polygon' ? `${m.area === null ? '—' : `${m.area.toFixed(2)} m²`} · périmètre ${m.perimeter === null ? '—' : `${m.perimeter.toFixed(2)} m`}` : `${m.length.toFixed(2)} m`;
+  };
+
+  function renderShapes(p) {
+    shapesLayer.clearLayers();
+    const shapes = (p && p.shapes) || [];
+    $('shapeCard').classList.toggle('hidden', !shapes.length);
+    $('shapeRows').innerHTML = '';
+    shapes.forEach(s => {
+      const pts = shapePoints(p, s).map(q => [q.lat, q.lon]);
+      const style = { color: s.color || '#334155', weight: 4, opacity: 0.9, fillOpacity: 0.15 };
+      if (pts.length >= 2) (s.kind === 'polygon' ? L.polygon(pts, style) : L.polyline(pts, style)).bindTooltip(`${esc(s.name)} · ${esc(s.type || '')} · ${esc(shapeText(p, s))}`).addTo(shapesLayer);
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${esc(s.name)}</b> <span class="muted">${s.kind === 'polygon' ? 'Surface' : 'Ligne'} · ${esc(s.type || '')}</span><br>${esc(shapeText(p, s))} · ${s.vertices.length} sommets`;
+      const del = document.createElement('button');
+      del.className = 'small';
+      del.textContent = 'Supprimer';
+      CM.confirmButton(del, () => {
+        p.shapes = p.shapes.filter(x => x.id !== s.id);
+        CM.save();
+        renderShapes(p);
+      });
+      li.appendChild(del);
+      li.addEventListener('click', e => {
+        if (e.target.closest('button') || pts.length < 2) return;
+        CM.closeMenu();
+        map.fitBounds(L.latLngBounds(pts).pad(0.3), { maxZoom: 20 });
+      });
+      $('shapeRows').appendChild(li);
+    });
+  }
+
+  function drawStatus() {
+    const p = CM.active();
+    if (!draw || !p) { $('drawBar').classList.add('hidden'); map.removeLayer(drawLine); return; }
+    const s = { kind: draw.kind, vertices: draw.vertices };
+    const pts = shapePoints(p, s);
+    drawLine.setLatLngs(draw.kind === 'polygon' && pts.length > 2 ? [...pts, pts[0]].map(q => [q.lat, q.lon]) : pts.map(q => [q.lat, q.lon]));
+    if (!map.hasLayer(drawLine)) drawLine.addTo(map);
+    $('drawBar').classList.remove('hidden');
+    $('drawText').textContent = `${draw.kind === 'polygon' ? 'Surface' : 'Ligne'} en cours : ${pts.length} sommet${pts.length > 1 ? 's' : ''}` +
+      (pts.length > 1 ? ` · ${shapeText(p, s)}` : '') + ' — touche un point sur la carte ou mesure le suivant';
+  }
+  function startDraw(kind) {
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    stopPick();
+    draw = { kind, vertices: [], typeCode: CM.typeStore.current };
+    CM.closeMenu();
+    drawStatus();
+    CM.renderPoints();
+  }
+  function addVertex(pt) {
+    if (!draw) return;
+    if (draw.vertices[draw.vertices.length - 1] === pt.id) return;
+    draw.vertices.push(pt.id);
+    tones([[1300, 0.05]]);
+    drawStatus();
+  }
+  function endDraw(keep) {
+    const p = CM.active();
+    if (keep && draw && p) {
+      const min = draw.kind === 'polygon' ? 3 : 2;
+      if (draw.vertices.length < min) { toast(`Il faut au moins ${min} points`); return; }
+      const t = CM.typeByCode(draw.typeCode);
+      p.shapes = p.shapes || [];
+      const prefix = draw.kind === 'polygon' ? 'S' : 'L';
+      const n = p.shapes.filter(s => s.name.startsWith(prefix)).length + 1;
+      const shape = { id: CM.uid(), kind: draw.kind, name: `${prefix}${n}`, vertices: draw.vertices.slice(), created: new Date().toISOString(), notes: '', ...CM.typeFields(t) };
+      p.shapes.push(shape);
+      CM.save();
+      toast(`${draw.kind === 'polygon' ? 'Surface' : 'Ligne'} ${shape.name} : ${shapeText(p, shape)}`);
+    }
+    draw = null;
+    drawStatus();
+    CM.renderPoints();
+  }
+  $('btnNewLine').addEventListener('click', () => startDraw('line'));
+  $('btnNewPolygon').addEventListener('click', () => startDraw('polygon'));
+  $('btnDrawUndo').addEventListener('click', () => { if (draw) { draw.vertices.pop(); drawStatus(); } });
+  $('btnDrawDone').addEventListener('click', () => endDraw(true));
+  $('btnDrawCancel').addEventListener('click', () => endDraw(false));
+  CM.hooks.pointSaved.push(pt => { if (draw) addVertex(pt); });
+
+  /** Point du projet le plus proche d'un clic (à moins de 30 pixels). */
+  function nearestPoint(latlng) {
+    const p = CM.active();
+    if (!p) return null;
+    const c = map.latLngToContainerPoint(latlng);
+    let best = null, bestD = 30;
+    p.points.forEach(q => {
+      if (q.kind === 'track') return;
+      const d = map.latLngToContainerPoint([q.lat, q.lon]).distanceTo(c);
+      if (d < bestD) { bestD = d; best = q; }
+    });
+    return best;
+  }
+
+  // =====================================================================
+  // Fichiers importés (couches)
+  // =====================================================================
+  const importLayer = L.layerGroup().addTo(map);
+  let layers = [];               // couches du projet actif
+  const LAYER_COLORS = ['#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#0f766e'];
+  const layerKey = (projectId, id) => `${projectId}/${id}`;
+
+  async function loadLayers(p) {
+    layers = [];
+    if (p) {
+      const entries = await Store.entries('layers', `${p.id}/`);
+      layers = entries.map(([, v]) => v).sort((a, b) => (a.created < b.created ? -1 : 1));
+    }
+    renderLayers();
+    fillStakeSelect();
+  }
+  const storeLayer = (p, l) => Store.put('layers', layerKey(p.id, l.id), l);
+
+  function featurePopup(l, f, i) {
+    const props = Object.entries(f.props || {}).filter(([k, v]) => v !== '' && v !== null && k !== 'label').slice(0, 12)
+      .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    const c = f.coords[0];
+    return `<b>${esc(f.name || l.name)}</b><table class="mini">${props}</table>` +
+      (f.geom === 'Point' && c.z !== null ? `<div>Z ${c.z.toFixed(3)} m</div>` : '') +
+      `<button type="button" class="small primary" data-stake-layer="${esc(l.id)}" data-stake-feature="${i}">Implanter${f.geom === 'Point' ? '' : ' le sommet le plus proche'}</button>`;
+  }
+
+  function renderLayers() {
+    importLayer.clearLayers();
+    $('layerRows').innerHTML = '';
+    layers.forEach(l => {
+      if (l.visible) {
+        l.features.forEach((f, i) => {
+          const ll = f.coords.map(c => [c.lat, c.lon]);
+          let m;
+          if (f.geom === 'Point') {
+            m = f.props && f.props.label
+              ? L.marker(ll[0], { icon: L.divIcon({ className: 'import-label', html: esc(f.name), iconSize: null }) })
+              : L.circleMarker(ll[0], { radius: 5, color: l.color, weight: 2, fillColor: '#fff', fillOpacity: 1 });
+          } else if (f.geom === 'Line') m = L.polyline(ll, { color: l.color, weight: 2 });
+          else m = L.polygon(ll, { color: l.color, weight: 2, fillOpacity: 0.08 });
+          if (f.name) m.bindTooltip(esc(f.name));
+          m.bindPopup(() => featurePopup(l, f, i));
+          m.addTo(importLayer);
+        });
+      }
+      const li = document.createElement('li');
+      const nPts = l.features.filter(f => f.geom === 'Point').length;
+      li.innerHTML = `<label class="check"><input type="checkbox"${l.visible ? ' checked' : ''}> <span class="swatch" style="background:${esc(l.color)}"></span> <b>${esc(l.name)}</b></label>` +
+        `<div class="muted">${l.features.length} objets (${nPts} points) · ${esc(l.crs || '')}</div>`;
+      li.querySelector('input').addEventListener('change', e => {
+        l.visible = e.target.checked;
+        storeLayer(CM.active(), l);
+        renderLayers();
+      });
+      const zoom = document.createElement('button');
+      zoom.className = 'small';
+      zoom.textContent = 'Voir';
+      zoom.addEventListener('click', () => {
+        const all = l.features.flatMap(f => f.coords.map(c => [c.lat, c.lon]));
+        if (all.length) { CM.closeMenu(); map.fitBounds(L.latLngBounds(all).pad(0.2), { maxZoom: 19 }); }
+      });
+      const del = document.createElement('button');
+      del.className = 'small';
+      del.textContent = 'Retirer';
+      CM.confirmButton(del, async () => {
+        await Store.del('layers', layerKey(CM.active().id, l.id));
+        layers = layers.filter(x => x !== l);
+        renderLayers();
+        fillStakeSelect();
+      });
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.append(zoom, del);
+      li.appendChild(row);
+      $('layerRows').appendChild(li);
+    });
+  }
+
+  map.on('popupopen', e => {
+    const btn = e.popup.getElement().querySelector('[data-stake-layer]');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const l = layers.find(x => x.id === btn.dataset.stakeLayer);
+      const f = l && l.features[Number(btn.dataset.stakeFeature)];
+      if (!f) return;
+      let c = f.coords[0];
+      if (f.geom !== 'Point') {
+        const ref = here() || e.popup.getLatLng();
+        c = f.coords.reduce((best, q) => (Proj.dist2d(ref, q) < Proj.dist2d(ref, best) ? q : best), f.coords[0]);
+      }
+      map.closePopup();
+      startStake({ name: f.name || l.name, lat: c.lat, lon: c.lon, z: c.z });
+    });
+  });
+
+  $('importFile').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    if (!files.length) return;
+    $('importMsg').textContent = 'Lecture du fichier…';
+    try {
+      const res = await window.Importers.read(files, $('importCrs').value);
+      if (!res.features.length) throw new Error('aucun objet trouvé');
+      const main = files.find(f => /\.(zip|shp)$/i.test(f.name)) || files[0];
+      const l = {
+        id: CM.uid(), name: main.name.replace(/\.[^.]+$/, ''), crs: res.crs, visible: true,
+        color: LAYER_COLORS[layers.length % LAYER_COLORS.length], created: new Date().toISOString(), features: res.features
+      };
+      await storeLayer(p, l);
+      layers.push(l);
+      renderLayers();
+      fillStakeSelect();
+      const all = l.features.flatMap(f => f.coords.map(c => [c.lat, c.lon]));
+      CM.closeMenu();
+      map.fitBounds(L.latLngBounds(all).pad(0.2), { maxZoom: 19 });
+      $('importMsg').textContent = `${l.name} : ${l.features.length} objets importés (${res.crs}).`;
+      toast(`${l.features.length} objets importés`);
+    } catch (err) {
+      $('importMsg').textContent = `Import impossible : ${err.message}`;
+    }
+  });
+
+  // =====================================================================
+  // Implantation
+  // =====================================================================
+  let stake = null;              // {name, lat, lon, z}
+  const stakeMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'stake-target', html: '<span></span>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 });
+  const stakeLine = L.polyline([], { color: '#0ea5e9', weight: 2, dashArray: '6 6' });
+  let heading = null, headingAt = 0, lastBeep = 0, wasOnTarget = false;
+
+  function onOrientation(e) {
+    if (e.absolute === false && e.webkitCompassHeading === undefined) return;
+    const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    const h = e.webkitCompassHeading !== undefined ? e.webkitCompassHeading : (360 - e.alpha);
+    if (h === null || Number.isNaN(h)) return;
+    heading = (h + angle + 360) % 360;
+    headingAt = Date.now();
+  }
+  window.addEventListener('deviceorientationabsolute', onOrientation);
+
+  function fillStakeSelect() {
+    const sel = $('stakeSelect');
+    const p = CM.active();
+    sel.innerHTML = '<option value="">Choisir un point…</option>';
+    if (p) {
+      const g = document.createElement('optgroup');
+      g.label = 'Points du projet';
+      p.points.filter(q => q.kind !== 'track').forEach(q => g.appendChild(new Option(`${q.name} · ${q.type || ''}`, `p:${q.id}`)));
+      if (g.children.length) sel.appendChild(g);
+    }
+    layers.forEach(l => {
+      const g = document.createElement('optgroup');
+      g.label = l.name;
+      l.features.forEach((f, i) => { if (f.geom === 'Point' && !(f.props && f.props.label)) g.appendChild(new Option(f.name || `Point ${i + 1}`, `l:${l.id}:${i}`)); });
+      if (g.children.length) sel.appendChild(g);
+    });
+  }
+  $('stakeSelect').addEventListener('change', e => {
+    const v = e.target.value;
+    if (!v) return;
+    const p = CM.active();
+    if (v.startsWith('p:')) {
+      const q = p.points.find(x => x.id === v.slice(2));
+      if (q) startStake({ name: q.name, lat: q.lat, lon: q.lon, z: groundZ(q) });
+    } else {
+      const [, lid, i] = v.split(':');
+      const l = layers.find(x => x.id === lid);
+      const f = l && l.features[Number(i)];
+      if (f) startStake({ name: f.name || l.name, lat: f.coords[0].lat, lon: f.coords[0].lon, z: f.coords[0].z });
+    }
+    e.target.value = '';
+    CM.closeMenu();
+  });
+  $('btnStakeCoords').addEventListener('click', () => $('stakeCoordsBox').classList.toggle('hidden'));
+  $('btnStakeGo').addEventListener('click', () => {
+    const ll = typedToLatLon($('stakeCrs').value, $('stakeX').value, $('stakeY').value);
+    if (!ll) { toast('Coordonnées non valables'); return; }
+    const z = num($('stakeZ').value);
+    CM.closeMenu();
+    startStake({ name: $('stakeName').value.trim() || 'Implantation', lat: ll.lat, lon: ll.lon, z: Number.isFinite(z) ? z : null });
+  });
+  $('stakeTol').value = opts.stakeTol;
+  $('stakeTol').addEventListener('change', () => { opts.stakeTol = $('stakeTol').value; saveOpts(); });
+  const tolerance = () => { const t = num(opts.stakeTol); return Number.isFinite(t) && t > 0 ? t : 0.02; };
+
+  // Choix d'un endroit sur la carte (implantation)
+  let pick = null;
+  function stopPick() { pick = null; $('map').classList.remove('picking'); if (!draw) $('drawBar').classList.add('hidden'); }
+  $('btnStakeMap').addEventListener('click', () => {
+    if (draw) endDraw(false);
+    pick = 'stake';
+    CM.closeMenu();
+    $('map').classList.add('picking');
+    $('drawBar').classList.remove('hidden');
+    $('drawText').textContent = 'Touche la carte à l’endroit à implanter (ou un point du projet).';
+  });
+  map.on('click', e => {
+    if (pick === 'stake') {
+      const q = nearestPoint(e.latlng);
+      stopPick();
+      startStake(q ? { name: q.name, lat: q.lat, lon: q.lon, z: groundZ(q) } : { name: 'Point de la carte', lat: e.latlng.lat, lon: e.latlng.lng, z: null });
+      return;
+    }
+    if (draw) {
+      const q = nearestPoint(e.latlng);
+      if (q) addVertex(q);
+      else toast('Touche un point mesuré du projet');
+    }
+  });
+  $('btnDrawCancel').addEventListener('click', stopPick);
+
+  function startStake(target) {
+    stake = target;
+    wasOnTarget = false;
+    $('stakePanel').classList.remove('hidden');
+    $('stakeTitle').textContent = `Implantation : ${target.name}`;
+    stakeMarker.setLatLng([target.lat, target.lon]).addTo(map);
+    stakeLine.addTo(map);
+    const h = here();
+    if (h) map.fitBounds(L.latLngBounds([[h.lat, h.lon], [target.lat, target.lon]]).pad(0.4), { maxZoom: 21 });
+    else map.setView([target.lat, target.lon], Math.max(map.getZoom(), 19));
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {});
+    renderStake();
+  }
+  function stopStake() {
+    stake = null;
+    $('stakePanel').classList.add('hidden');
+    map.removeLayer(stakeMarker);
+    map.removeLayer(stakeLine);
+  }
+  $('btnStakeStop').addEventListener('click', stopStake);
+
+  function renderStake() {
+    if (!stake) return;
+    const h = here();
+    const panel = $('stakePanel');
+    if (!h || !fresh()) {
+      panel.dataset.state = 'wait';
+      $('stakeDist').textContent = '—';
+      $('stakeDir').textContent = 'En attente d’une position du module';
+      $('stakeDh').textContent = '';
+      stakeLine.setLatLngs([]);
+      return;
+    }
+    const d = Proj.enu(h, stake);
+    const dH = Math.hypot(d.dE, d.dN);
+    const tol = tolerance();
+    const on = dH <= tol;
+    panel.dataset.state = on ? 'on' : dH < 1 ? 'near' : h.fixQ === 4 ? 'far' : 'float';
+    $('stakeDist').textContent = dist(dH);
+    const bearing = (Math.atan2(d.dE, d.dN) * 180 / Math.PI + 360) % 360;
+    const useHeading = heading !== null && Date.now() - headingAt < 3000;
+    $('stakeArrowG').setAttribute('transform', `rotate(${(useHeading ? bearing - heading : bearing).toFixed(1)})`);
+    $('stakeArrowG').classList.toggle('hidden', on);
+    $('stakeDot').classList.toggle('hidden', !on);
+    const ns = d.dN >= 0 ? 'Nord' : 'Sud', eo = d.dE >= 0 ? 'Est' : 'Ouest';
+    $('stakeDir').textContent = on ? `Sur le point (tolérance ${dist(tol)})` :
+      `${dist(Math.abs(d.dN))} vers le ${ns} · ${dist(Math.abs(d.dE))} vers l’${eo === 'Est' ? 'Est' : 'Ouest'}${useHeading ? '' : ' (flèche : Nord en haut)'}` +
+      (h.fixQ === 4 ? '' : ` · attention : ${h.fix}`);
+    if (stake.z !== null && stake.z !== undefined && h.z !== null) {
+      const dz = stake.z - h.z;
+      $('stakeDh').textContent = `Hauteur : projet ${signed(dz)} m par rapport au terrain (${dz >= 0 ? 'remblai' : 'déblai'})`;
+    } else $('stakeDh').textContent = stake.z === null || stake.z === undefined ? 'Pas d’altitude pour ce point' : 'Altitude du terrain inconnue';
+    stakeLine.setLatLngs([[h.lat, h.lon], [stake.lat, stake.lon]]);
+    // Bips de rapprochement (moins de 3 m), double bip sur le point
+    const now = Date.now();
+    if (on) {
+      if (!wasOnTarget || now - lastBeep > 2500) { SOUNDS.onTarget(); lastBeep = now; }
+    } else if (dH < 3) {
+      const period = 150 + (dH / 3) * 1350;
+      if (now - lastBeep > period) { SOUNDS.near(); lastBeep = now; }
+    }
+    wasOnTarget = on;
+  }
+  CM.hooks.gga.push(() => renderStake());
+  CM.hooks.tick.push(() => renderStake());
+
+  // Mesure du point implanté : enregistré dans le projet avec son écart au point théorique
+  let stakeCapture = null;
+  $('btnStakeMeasure').addEventListener('click', () => {
+    if (!stake) return;
+    if (CM.capture) { CM.cancelCapture('Mesure annulée.'); return; }
+    stakeCapture = { ...stake };
+    if (!CM.startCapture({ name: `${CM.slug(stake.name)}_imp`, label: 'Mesure du point implanté' })) stakeCapture = null;
+  });
+  CM.hooks.captureMeta.push(() => (stakeCapture ? { stake_pending: stakeCapture } : {}));
+  CM.hooks.pointSaved.push((pt, p) => {
+    if (!pt.stake_pending) return;
+    const t = pt.stake_pending;
+    delete pt.stake_pending;
+    stakeCapture = null;
+    const d = Proj.enu(t, pt);
+    const z = groundZ(pt);
+    pt.stake = {
+      target: t.name, lat: t.lat, lon: t.lon, z: t.z ?? null,
+      dE: d.dE, dN: d.dN, dH: Math.hypot(d.dE, d.dN), dZ: t.z !== null && t.z !== undefined && z !== null ? z - t.z : null
+    };
+    CM.save();
+    CM.renderPoints();
+    toast(`Point implanté ${pt.name} : écart ${dist(pt.stake.dH)}`);
+  });
+
+  // =====================================================================
+  // Contrôle sur repère
+  // =====================================================================
+  function renderControls(p) {
+    const list = (p && p.controls) || [];
+    $('ctlRows').innerHTML = list.slice().reverse().map(c => {
+      const okH = c.dH <= 0.03, okV = c.dZ === null || Math.abs(c.dZ) <= 0.05;
+      return `<li data-tone="${okH && okV ? 'green' : 'red'}"><b>${esc(c.name)}</b> · ${new Date(c.created).toLocaleString('fr-FR')}<br>` +
+        `Écart plan ${dist(c.dH)} (E ${signed(c.dE)} m, N ${signed(c.dN)} m)` +
+        `${c.dZ === null ? '' : ` · écart Z ${signed(c.dZ)} m`}<br><span class="muted">${esc(c.fix)}, ${c.epochs} époques, précision annoncée ${fmt(c.h_acc, 3)} m, canne ${fmt(c.h_antenne, 3)} m</span></li>`;
+    }).join('');
+  }
+  $('btnCtlFromStake').addEventListener('click', () => {
+    if (!stake) { toast('Aucun point en cours d’implantation'); return; }
+    const sysL93 = Proj.system('l93');
+    const q = Proj.project(sysL93, stake.lat, stake.lon);
+    $('ctlCrs').value = 'l93';
+    $('ctlName').value = stake.name;
+    $('ctlX').value = q.x.toFixed(3);
+    $('ctlY').value = q.y.toFixed(3);
+    $('ctlZ').value = stake.z === null || stake.z === undefined ? '' : stake.z.toFixed(3);
+  });
+  $('btnCtlMeasure').addEventListener('click', () => {
+    if (CM.capture) { CM.cancelCapture('Mesure annulée.'); return; }
+    const ll = typedToLatLon($('ctlCrs').value, $('ctlX').value, $('ctlY').value);
+    if (!ll) { toast('Saisis les coordonnées connues du repère'); return; }
+    const z = num($('ctlZ').value);
+    const known = { name: $('ctlName').value.trim() || 'Repère', lat: ll.lat, lon: ll.lon, z: Number.isFinite(z) ? z : null };
+    const epochs = Math.max(5, parseInt($('ctlEpochs').value, 10) || 30);
+    const ok = CM.startCapture({
+      name: known.name, epochs, fixOnly: true, label: `Contrôle sur ${known.name}`,
+      onDone: (pt, p) => {
+        const d = Proj.enu(known, pt);
+        const zg = groundZ(pt);
+        const c = {
+          id: CM.uid(), name: known.name, known, created: new Date().toISOString(),
+          lat: pt.lat, lon: pt.lon, z: zg, dE: d.dE, dN: d.dN, dH: Math.hypot(d.dE, d.dN),
+          dZ: known.z !== null && zg !== null ? zg - known.z : null,
+          fix: pt.fix, epochs: pt.epochs, h_acc: pt.h_acc, v_acc: pt.v_acc, h_antenne: pt.h_antenne, station: pt.station
+        };
+        p.controls = p.controls || [];
+        p.controls.push(c);
+        CM.save();
+        renderControls(p);
+        const good = c.dH <= 0.03 && (c.dZ === null || Math.abs(c.dZ) <= 0.05);
+        alertMsg(good ? 'ok' : 'warn', `Contrôle ${c.name} : écart plan ${dist(c.dH)}${c.dZ === null ? '' : `, Z ${signed(c.dZ)} m`}`);
+        CM.setCaptureText(`Contrôle ${c.name} : écart plan ${dist(c.dH)}${c.dZ === null ? '' : `, écart Z ${signed(c.dZ)} m`} (${good ? 'conforme' : 'à vérifier'}).`);
+      }
+    });
+    if (ok) { CM.closeMenu(); toast('Pose la canne sur le repère : mesure en cours'); }
+  });
+
+  // =====================================================================
+  // Sauvegarde et restauration
+  // =====================================================================
+  const blobToDataUrl = blob => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+  const dataUrlToBlob = url => fetch(url).then(r => r.blob());
+
+  async function buildBackup() {
+    const photos = {}, layerData = {};
+    for (const key of await Store.keys('photos')) {
+      const b = await Store.get('photos', key);
+      if (b) photos[key] = await blobToDataUrl(b);
+    }
+    for (const key of await Store.keys('layers')) layerData[key] = await Store.get('layers', key);
+    return JSON.stringify({
+      format: 'centipedemap-backup', version: 1, created: new Date().toISOString(),
+      db: CM.db, types: CM.typeStore, photos, layers: layerData
+    });
+  }
+  const stamp = () => new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', 'h');
+
+  $('btnBackup').addEventListener('click', async () => {
+    $('backupMsg').textContent = 'Préparation de la sauvegarde…';
+    try {
+      const json = await buildBackup();
+      CM.saveFile(`${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_${stamp()}.json`, 'application/json', json);
+      $('backupMsg').textContent = `Sauvegarde prête (${(json.length / 1048576).toFixed(1)} Mo) : garde-la sur l’ordinateur ou dans le cloud.`;
+    } catch (e) {
+      $('backupMsg').textContent = `Sauvegarde impossible : ${e.message}`;
+    }
+  });
+
+  $('restoreFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.format !== 'centipedemap-backup' || !data.db || !Array.isArray(data.db.projects)) throw new Error(`ce fichier n’est pas une sauvegarde ${CM.APP_NAME}`);
+      let added = 0, merged = 0, newPoints = 0;
+      const db = CM.db;
+      data.db.projects.forEach(src => {
+        const dst = db.projects.find(p => p.id === src.id);
+        if (!dst) { db.projects.push(src); added++; return; }
+        merged++;
+        ['points', 'shapes', 'controls'].forEach(k => {
+          const ids = new Set((dst[k] || []).map(x => x.id));
+          const extra = (src[k] || []).filter(x => !ids.has(x.id));
+          if (k === 'points') newPoints += extra.length;
+          if (extra.length) dst[k] = [...(dst[k] || []), ...extra];
+        });
+      });
+      if (!db.activeId && db.projects.length) db.activeId = db.projects[0].id;
+      // Types personnalisés et favoris
+      if (data.types) {
+        const ts = CM.typeStore;
+        const codes = new Set(ts.custom.map(t => t.code));
+        (data.types.custom || []).forEach(t => { if (!codes.has(t.code)) ts.custom.push(t); });
+        (data.types.favorites || []).forEach(c => { if (!ts.favorites.includes(c)) ts.favorites.push(c); });
+        localStorage.setItem('centipedemap.types', JSON.stringify(ts));
+      }
+      for (const [k, url] of Object.entries(data.photos || {})) if (!(await Store.get('photos', k))) await Store.put('photos', k, await dataUrlToBlob(url));
+      for (const [k, l] of Object.entries(data.layers || {})) if (!(await Store.get('layers', k))) await Store.put('layers', k, l);
+      CM.save();
+      CM.renderAll();
+      CM.fitProject();
+      await loadLayers(CM.active());
+      $('backupMsg').textContent = `Restauration : ${added} projet(s) ajouté(s), ${merged} complété(s), ${newPoints} point(s) récupéré(s). Rien n’a été effacé.`;
+      toast('Sauvegarde restaurée');
+    } catch (err) {
+      $('backupMsg').textContent = `Restauration impossible : ${err.message}`;
+    }
+  });
+
+  // Sauvegarde automatique (application) : 30 s après une modification, au plus toutes les 2 minutes
+  let backupTimer = null, lastAutoBackup = 0, backupDirty = false;
+  $('autoBackup').checked = opts.autoBackup;
+  $('autoBackup').addEventListener('change', e => { opts.autoBackup = e.target.checked; saveOpts(); if (opts.autoBackup) scheduleBackup(); });
+  function scheduleBackup() {
+    if (!opts.autoBackup || !native || !native.autoBackup) return;
+    backupDirty = true;
+    if (backupTimer) return;
+    const wait = Math.max(30000, 120000 - (Date.now() - lastAutoBackup));
+    backupTimer = setTimeout(runAutoBackup, wait);
+  }
+  async function runAutoBackup() {
+    backupTimer = null;
+    if (!backupDirty) return;
+    backupDirty = false;
+    lastAutoBackup = Date.now();
+    try {
+      native.autoBackup(JSON.stringify({ name: `${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_auto.json`, content: await buildBackup() }));
+    } catch (e) {
+      $('backupMsg').textContent = `Sauvegarde automatique impossible : ${e.message}`;
+    }
+  }
+  CM.hooks.dataChanged.push(scheduleBackup);
+  if (!native || !native.autoBackup) $('autoBackup').closest('label').title = 'Disponible dans l’application Mac et Android';
+  window.addEventListener('message', e => {
+    const m = e.data;
+    if (!m || !m.__native || m.type !== 'backup') return;
+    $('backupMsg').textContent = m.payload.ok ? `Sauvegarde automatique : ${m.payload.text} (${new Date().toLocaleTimeString('fr-FR')})` : `Sauvegarde automatique impossible : ${m.payload.text}`;
+  });
+
+  // =====================================================================
+  // Carte hors connexion
+  // =====================================================================
+  const tileXY = (lat, lon, z) => {
+    const n = 2 ** z, r = lat * Math.PI / 180;
+    return { x: Math.floor((lon + 180) / 360 * n), y: Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n) };
+  };
+  async function refreshTileInfo() {
+    const n = await Store.count('tiles');
+    $('offlineMsg').textContent = `${n} tuiles enregistrées sur l’appareil.`;
+  }
+  let offlineRun = null;
+  $('btnOffline').addEventListener('click', async () => {
+    if (offlineRun) { offlineRun.stop = true; return; }
+    const chosen = [...document.querySelectorAll('.offline-layer:checked')].map(c => CM.layers[c.value]);
+    if (!chosen.length) { toast('Choisis au moins une carte'); return; }
+    const b = map.getBounds(), zMax = Number($('offlineZoom').value);
+    const zMin = Math.max(8, Math.min(zMax, Math.floor(map.getZoom()) - 3));
+    const jobs = [];
+    for (let z = zMin; z <= zMax; z++) {
+      const a = tileXY(b.getNorth(), b.getWest(), z), c = tileXY(b.getSouth(), b.getEast(), z);
+      for (let x = a.x; x <= c.x; x++) for (let y = a.y; y <= c.y; y++) chosen.forEach(l => jobs.push({ l, x, y, z }));
+    }
+    const LIMIT = 8000;
+    if (jobs.length > LIMIT) { $('offlineMsg').textContent = `Zone trop grande (${jobs.length} tuiles, maximum ${LIMIT}) : zoome davantage ou baisse le détail.`; return; }
+    offlineRun = { stop: false };
+    $('btnOffline').textContent = 'Arrêter';
+    $('offlineProgress').classList.remove('hidden');
+    let done = 0, failed = 0, i = 0;
+    const worker = async () => {
+      while (i < jobs.length && !offlineRun.stop) {
+        const j = jobs[i++];
+        const url = L.Util.template(j.l._url, L.extend({ s: 'a', x: j.x, y: j.y, z: j.z, r: '' }, j.l.options));
+        try {
+          if (!(await Store.get('tiles', CM.tileKey(url)))) {
+            const r = await fetch(url, { mode: 'cors' });
+            if (!r.ok) throw new Error(r.status);
+            await Store.put('tiles', CM.tileKey(url), await r.blob());
+          }
+        } catch (e) { failed++; }
+        done++;
+        if (done % 10 === 0 || done === jobs.length) {
+          $('offlineProgress').firstElementChild.style.width = `${Math.round(done / jobs.length * 100)}%`;
+          $('offlineMsg').textContent = `Téléchargement : ${done} / ${jobs.length} tuiles${failed ? ` (${failed} échecs)` : ''}…`;
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    const stopped = offlineRun.stop;
+    offlineRun = null;
+    $('btnOffline').textContent = 'Enregistrer la zone affichée';
+    $('offlineProgress').classList.add('hidden');
+    $('offlineMsg').textContent = `${stopped ? 'Arrêté' : 'Zone enregistrée'} : ${done - failed} tuiles (zoom ${zMin} à ${zMax})${failed ? `, ${failed} échecs (réseau ?)` : ''}.`;
+    if (!stopped) SOUNDS.ok();
+  });
+  CM.confirmButton($('btnClearTiles'), async () => { await Store.clear('tiles'); refreshTileInfo(); toast('Carte enregistrée vidée'); });
+  document.querySelector('.sidetab[data-side="tools"]').addEventListener('click', refreshTileInfo);
+
+  // =====================================================================
+  // Export complet et rapport
+  // =====================================================================
+  $('btnExportFull').addEventListener('click', async () => {
+    const p = CM.active();
+    if (!p || !p.points.length) { toast('Le projet ne contient aucun point'); return; }
+    const photos = await projectPhotos(p);
+    const crs = CM.cfg.exportCrs;
+    const s = window.Exporters.systemFor(p, crs);
+    const suffix = s.epsg === 2154 ? '_L93' : s.geographic ? '_WGS84' : `_CC${s.epsg - 3900}`;
+    CM.saveFile(`${CM.slug(p.name)}${suffix}_complet.zip`, 'application/zip', window.Exporters.complete(p, { crs }, photos));
+    toast(`Dossier complet : ${p.points.length} points, ${photos.length} photos`);
+  });
+
+  /** Plan du levé en SVG, en coordonnées Lambert 93. */
+  function planSvg(p, enriched) {
+    const pts = enriched.points.filter(q => q.kind !== 'track');
+    const trk = enriched.points.filter(q => q.kind === 'track');
+    const all = [...pts, ...trk];
+    if (!all.length) return '';
+    const xs = all.map(q => q.x), ys = all.map(q => q.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const W = 680, H = 420, m = 30;
+    const k = Math.min((W - 2 * m) / Math.max(maxX - minX, 1), (H - 2 * m) / Math.max(maxY - minY, 1));
+    const X = x => m + (x - minX) * k, Y = y => H - m - (y - minY) * k;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #cbd5e1;background:#fff">`;
+    if (trk.length > 1) svg += `<polyline fill="none" stroke="#e53935" stroke-width="1.5" points="${trk.map(q => `${X(q.x).toFixed(1)},${Y(q.y).toFixed(1)}`).join(' ')}"/>`;
+    enriched.shapes.forEach(s => {
+      const list = s.pts.map(q => `${X(q.x).toFixed(1)},${Y(q.y).toFixed(1)}`).join(' ');
+      svg += s.closed ? `<polygon points="${list}" fill="${s.color || '#334155'}" fill-opacity=".12" stroke="${s.color || '#334155'}" stroke-width="2"/>`
+        : `<polyline points="${list}" fill="none" stroke="${s.color || '#334155'}" stroke-width="2"/>`;
+    });
+    pts.forEach(q => {
+      svg += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="4" fill="${q.color || '#334155'}"/>` +
+        `<text x="${(X(q.x) + 6).toFixed(1)}" y="${(Y(q.y) - 5).toFixed(1)}" font-size="10" fill="#0f172a">${esc(q.name)}</text>`;
+    });
+    // Échelle graphique
+    const scaleM = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(v => v * k > 80) || 5000;
+    svg += `<line x1="${m}" y1="${H - 10}" x2="${m + scaleM * k}" y2="${H - 10}" stroke="#0f172a" stroke-width="3"/><text x="${m + scaleM * k + 6}" y="${H - 6}" font-size="11">${scaleM} m</text>`;
+    svg += `<text x="${W - 20}" y="24" font-size="14" text-anchor="middle" font-weight="700">N</text><path d="M${W - 20} 28 l-6 14 h12 z" fill="#0f172a"/>`;
+    return `${svg}</svg>`;
+  }
+
+  async function buildReport(p) {
+    const enriched = window.Exporters.enrichAll(p, { crs: 'l93' });
+    const pts = enriched.points.filter(q => q.kind !== 'track');
+    const trk = enriched.points.filter(q => q.kind === 'track');
+    const n = pts.length;
+    const fixed = pts.filter(q => q.fix_q === 4).length;
+    const precs = pts.map(q => q.h_acc).filter(v => typeof v === 'number');
+    const vprecs = pts.map(q => q.v_acc).filter(v => typeof v === 'number');
+    const stations = [...new Set(pts.map(q => q.station).filter(Boolean))];
+    const dates = pts.map(q => q.created).filter(Boolean).sort();
+    const poles = [...new Set(pts.map(q => (typeof q.h_antenne === 'number' ? q.h_antenne.toFixed(3) : 'non renseignée')))];
+    const f3 = v => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
+    const attrStr = q => ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'].filter(k => q[k] !== null && q[k] !== undefined).map(k => esc(q[k])).join(', ');
+    const rows = pts.map(q => `<tr><td>${esc(q.name)}</td><td>${esc(q.type)}</td><td class="n">${q.x.toFixed(3)}</td><td class="n">${q.y.toFixed(3)}</td>` +
+      `<td class="n">${f3(q.z)}</td><td class="n">${f3(q.h_acc)}</td><td class="n">${f3(q.v_acc)}</td><td>${esc(q.fix)}</td><td class="n">${q.epochs || 1}</td>` +
+      `<td class="n">${f3(q.h_antenne)}</td><td>${q.created ? new Date(q.created).toLocaleString('fr-FR') : ''}</td><td>${attrStr(q)}${q.notes ? `${attrStr(q) ? ' — ' : ''}${esc(q.notes)}` : ''}</td></tr>`).join('');
+    const ctl = (p.controls || []).map(c => `<tr><td>${esc(c.name)}</td><td>${new Date(c.created).toLocaleString('fr-FR')}</td><td class="n">${signed(c.dE)}</td><td class="n">${signed(c.dN)}</td>` +
+      `<td class="n">${c.dH.toFixed(3)}</td><td class="n">${c.dZ === null ? '—' : signed(c.dZ)}</td><td>${esc(c.fix)}</td><td class="n">${c.epochs}</td><td>${c.dH <= 0.03 && (c.dZ === null || Math.abs(c.dZ) <= 0.05) ? 'conforme' : 'à vérifier'}</td></tr>`).join('');
+    const shapes = enriched.shapes.map(s => `<tr><td>${esc(s.name)}</td><td>${s.closed ? 'Surface' : 'Ligne'}</td><td>${esc(s.type)}</td><td>${esc(s.sommets)}</td>` +
+      `<td class="n">${s.closed ? '—' : s.longueur_m.toFixed(2)}</td><td class="n">${s.surface_m2 === null ? '—' : s.surface_m2.toFixed(2)}</td><td class="n">${s.perimetre_m === null ? '—' : s.perimetre_m.toFixed(2)}</td></tr>`).join('');
+    const staked = pts.filter(q => q.implante).map(q => `<tr><td>${esc(q.name)}</td><td>${esc(q.implante)}</td><td class="n">${signed(q.ecart_e)}</td><td class="n">${signed(q.ecart_n)}</td><td class="n">${q.ecart_h.toFixed(3)}</td><td class="n">${q.ecart_v === null ? '—' : signed(q.ecart_v)}</td></tr>`).join('');
+    let photosHtml = '';
+    for (const q of p.points) {
+      for (const ph of q.photos || []) {
+        const blob = await Store.get('photos', photoKey(p.id, q.id, ph.id));
+        if (blob) photosHtml += `<figure><img src="${await blobToDataUrl(blob)}" alt=""><figcaption>${esc(q.name)} · ${esc(q.type || '')}</figcaption></figure>`;
+      }
+    }
+    const pct = n ? Math.round(fixed / n * 100) : 0;
+    const max = a => (a.length ? Math.max(...a).toFixed(3) : '—');
+    const mean = a => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(3) : '—');
+    return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport de levé ${esc(p.name)}</title><style>
+      @page { size: A4; margin: 14mm; }
+      body { font: 11px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; }
+      h1 { font-size: 20px; margin: 0 0 2px; } h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 2px solid #0284c7; padding-bottom: 2px; }
+      .sub { color: #475569; margin-bottom: 10px; }
+      table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #cbd5e1; padding: 3px 5px; text-align: left; vertical-align: top; }
+      th { background: #f1f5f9; } td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .kv td:first-child { width: 38%; background: #f8fafc; font-weight: 600; }
+      .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } figure { margin: 0; break-inside: avoid; }
+      figure img { width: 100%; height: 150px; object-fit: cover; border: 1px solid #cbd5e1; } figcaption { font-size: 10px; color: #475569; }
+      tr { break-inside: avoid; } .note { color: #475569; font-size: 10px; }
+    </style></head><body>
+      <h1>Rapport de levé GNSS RTK</h1>
+      <div class="sub">Projet « ${esc(p.name)} » · édité le ${new Date().toLocaleString('fr-FR')} avec ${esc(CM.APP_NAME)}</div>
+      <h2>Synthèse</h2>
+      <table class="kv">
+        <tr><td>Période de mesure</td><td>${dates.length ? `${new Date(dates[0]).toLocaleString('fr-FR')} → ${new Date(dates[dates.length - 1]).toLocaleString('fr-FR')}` : '—'}</td></tr>
+        <tr><td>Points mesurés</td><td>${n} (dont ${fixed} en RTK fixe, ${pct} %)${trk.length ? ` · ${trk.length} positions de suivi` : ''}</td></tr>
+        <tr><td>Précision horizontale annoncée (1σ)</td><td>moyenne ${mean(precs)} m · maximum ${max(precs)} m</td></tr>
+        <tr><td>Précision verticale annoncée (1σ)</td><td>moyenne ${mean(vprecs)} m · maximum ${max(vprecs)} m</td></tr>
+        <tr><td>Récepteur</td><td>${CM.cfg.receiver === 'unicore' ? 'Unicore UM980 / UM98x' : 'Récepteur GNSS RTK (NMEA)'}</td></tr>
+        <tr><td>Correction RTK</td><td>${CM.cfg.ntripOn ? `NTRIP ${esc(CM.cfg.ntripHost)}, point de montage ${esc(CM.cfg.ntripMount)}${/crtk\.net/i.test(CM.cfg.ntripHost) ? ' (réseau Centipède)' : ''}` : 'aucune'}</td></tr>
+        <tr><td>Stations de référence</td><td>${stations.length ? stations.map(esc).join(', ') : '—'}</td></tr>
+        <tr><td>Système de coordonnées</td><td>RGF93 v1 / Lambert 93 (EPSG:2154)</td></tr>
+        <tr><td>Altitudes</td><td>NGF-IGN69, grille RAF20 de l’IGN, au sol (hauteur de canne déduite)</td></tr>
+        <tr><td>Hauteur(s) de canne</td><td>${poles.map(esc).join(' ; ')} m</td></tr>
+        <tr><td>Contrôles sur repère</td><td>${(p.controls || []).length || 'aucun'}</td></tr>
+      </table>
+      <h2>Plan</h2>${planSvg(p, enriched)}
+      ${ctl ? `<h2>Contrôles sur repères connus</h2><table><tr><th>Repère</th><th>Date</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th><th>Fix</th><th>Époques</th><th>Résultat</th></tr>${ctl}</table>
+        <p class="note">Écart = mesuré − connu. Conforme : écart plan ≤ 3 cm et écart Z ≤ 5 cm.</p>` : ''}
+      <h2>Points</h2>
+      <table><tr><th>Nom</th><th>Type</th><th>E (m)</th><th>N (m)</th><th>Z IGN69 (m)</th><th>Préc. H</th><th>Préc. V</th><th>Fix</th><th>Ép.</th><th>Canne</th><th>Date</th><th>Attributs / remarque</th></tr>${rows}</table>
+      ${shapes ? `<h2>Lignes et surfaces</h2><table><tr><th>Nom</th><th>Nature</th><th>Type</th><th>Sommets</th><th>Longueur (m)</th><th>Surface (m²)</th><th>Périmètre (m)</th></tr>${shapes}</table>` : ''}
+      ${staked ? `<h2>Implantations</h2><table><tr><th>Point mesuré</th><th>Point théorique</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th></tr>${staked}</table>` : ''}
+      ${photosHtml ? `<h2>Photos</h2><div class="photos">${photosHtml}</div>` : ''}
+      <p class="note">Précisions : écarts-types annoncés par le récepteur (phrase GST), à confirmer par des contrôles sur repères. Les classes de précision PCRS figurent dans les exports.</p>
+    </body></html>`;
+  }
+
+  $('btnReport').addEventListener('click', async () => {
+    const p = CM.active();
+    if (!p || !p.points.length) { toast('Le projet ne contient aucun point'); return; }
+    toast('Préparation du rapport…');
+    const html = await buildReport(p);
+    const name = `Rapport_${CM.slug(p.name)}.pdf`;
+    if (native && native.printPdf) { native.printPdf(JSON.stringify({ name, html })); return; }
+    const w = window.open('', '_blank');
+    if (!w) { CM.saveFile(name.replace(/\.pdf$/, '.html'), 'text/html', html); return; }
+    w.document.write(html);
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  });
+
+  // =====================================================================
+  // Changement de projet et démarrage
+  // =====================================================================
+  CM.hooks.pointsRendered.push(p => {
+    renderShapes(p);
+    renderControls(p);
+    fillStakeSelect();
+    if (draw && !p) endDraw(false);
+  });
+  CM.hooks.projectChanged.push(p => {
+    if (draw) endDraw(false);
+    loadLayers(p);
+  });
+
+  /** Touche Retour : ferme d'abord les modes de carte. */
+  const back = window.CentipedeMap.back;
+  window.CentipedeMap.back = () => {
+    if (back()) return true;
+    if (pick) { stopPick(); return true; }
+    if (draw) { endDraw(false); return true; }
+    if (stake) { stopStake(); return true; }
+    return false;
+  };
+
+  // Sans stockage IndexedDB, photos, fichiers importés et carte hors connexion ne survivent pas à la fermeture
+  Store.available().then(ok => {
+    if (ok) return;
+    const warn = 'Stockage local indisponible : photos, fichiers importés et carte hors connexion ne seront pas conservés après fermeture.';
+    $('backupMsg').textContent = warn;
+    $('offlineMsg').textContent = warn;
+    toast(warn);
+  });
+
+  // =====================================================================
+  // Réglages Centipède et assistant de démarrage
+  // =====================================================================
+  const CENTIPEDE = { ntripHost: 'crtk.net', ntripPort: '2101', ntripMount: 'NEAR', ntripUser: 'centipede', ntripPass: 'centipede' };
+  function applyCfg(values) {
+    Object.assign(CM.cfg, values);
+    CM.saveCfg();
+    CM.applyCfgToForm();
+  }
+  $('btnCentipede').addEventListener('click', () => {
+    applyCfg({ ...CENTIPEDE, ntripOn: true });
+    toast('Réglages Centipède remis : reconnecte-toi pour les utiliser');
+  });
+
+  function openWizard() {
+    const c = CM.cfg;
+    $('wzReceiver').value = c.receiver || 'unicore';
+    $('wzSource').value = native ? (c.source === 'demo' ? 'usb' : c.source) : 'demo';
+    const isCentipede = /crtk\.net/i.test(c.ntripHost);
+    $('wzNtrip').value = !c.ntripOn ? 'none' : isCentipede ? 'centipede' : 'other';
+    $('wzHost').value = isCentipede ? '' : c.ntripHost;
+    $('wzPort').value = c.ntripPort || '2101';
+    $('wzMount').value = isCentipede ? '' : c.ntripMount;
+    $('wzUser').value = isCentipede ? '' : c.ntripUser;
+    $('wzPass').value = isCentipede ? '' : c.ntripPass;
+    $('wzHeight').value = CM.parseHeight(c.antHeight) ? c.antHeight : '';
+    $('wzProject').value = '';
+    $('wzOther').classList.toggle('hidden', $('wzNtrip').value !== 'other');
+    $('dlgWizard').returnValue = '';
+    $('dlgWizard').showModal();
+    $('wzReceiver').focus();
+  }
+  $('wzNtrip').addEventListener('change', () => $('wzOther').classList.toggle('hidden', $('wzNtrip').value !== 'other'));
+  $('btnWizard').addEventListener('click', () => { $('dlgSettings').close(); openWizard(); });
+  $('dlgWizard').addEventListener('close', () => {
+    CM.cfg.onboarded = true;
+    if ($('dlgWizard').returnValue !== 'ok') { CM.saveCfg(); return; }
+    const ntrip = $('wzNtrip').value;
+    const values = { receiver: $('wzReceiver').value, source: $('wzSource').value, ntripOn: ntrip !== 'none', autoConnect: true };
+    if (ntrip === 'centipede') Object.assign(values, CENTIPEDE);
+    if (ntrip === 'other') {
+      Object.assign(values, {
+        ntripHost: $('wzHost').value.trim(), ntripPort: $('wzPort').value.trim() || '2101', ntripMount: $('wzMount').value.trim(),
+        ntripUser: $('wzUser').value.trim(), ntripPass: $('wzPass').value
+      });
+      if (!values.ntripHost || !values.ntripMount) { values.ntripOn = false; toast('Caster incomplet : correction désactivée, à compléter dans ⚙'); }
+    }
+    applyCfg(values);
+    const h = CM.parseHeight($('wzHeight').value);
+    if (h !== null && $('wzHeight').value.trim() !== '') CM.setHeight(h);
+    const name = $('wzProject').value.trim();
+    if (name) {
+      const p = { id: CM.uid(), name, created: new Date().toISOString(), points: [] };
+      CM.db.projects.push(p);
+      CM.db.activeId = p.id;
+      CM.save();
+      CM.renderAll();
+      CM.hooks.projectChanged.forEach(fn => fn(p));
+    }
+    if (values.source === 'demo') CM.connect();
+    if (values.source === 'bt' && CM.native && CM.native.listBluetooth) {
+      CM.native.listBluetooth(false);
+      $('dlgSettings').showModal();
+    }
+    toast(values.source === 'usb' ? 'Branche le récepteur : la connexion est automatique'
+      : values.source === 'bt' ? 'Choisis ton module Bluetooth puis appuie sur « Connecter »' : 'Réglages enregistrés');
+  });
+  if (!CM.cfg.onboarded && !CM.db.projects.length) setTimeout(openWizard, 400);
+  else if (!CM.cfg.onboarded) { CM.cfg.onboarded = true; CM.saveCfg(); }
+
+  renderAttrFields();
+  CM.renderPoints();
+  loadLayers(CM.active());
+  window.CMTools = { startStake, stopStake, buildReport, buildBackup, startDraw, addVertex, endDraw, here, SOUNDS };
+})();
