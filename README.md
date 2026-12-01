@@ -50,3 +50,14 @@ Pas de compte, pas de publicité, pas de suivi : les données restent sur l'appa
 ## Avertissement
 
 RTK Terrain est une application indépendante, non éditée par le réseau Centipède, l'IGN ou Enedis. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels (par exemple le GML RecoStaR d'Enedis).
+
+## Licences
+
+| Partie | Licence |
+|---|---|
+| Code de l'application (`CentipedeMap/`) | [GNU GPL v3.0](LICENSE) : libre d'utiliser, modifier et redistribuer ; toute version modifiée diffusée doit rester sous GPL v3, avec son code source. |
+| Boîtier UM980 (`Boitier_UM980/`) | [CC BY 4.0](Boitier_UM980/LICENSE.md) : réutilisation libre en citant l'auteur. |
+| Guide de terrain (`Guide_terrain/`) | [CC BY 4.0](Guide_terrain/LICENSE.md) : réutilisation libre en citant l'auteur. |
+
+Composants tiers : [Leaflet](https://leafletjs.com/) (BSD-2-Clause, `CentipedeMap/shared/www/vendor/leaflet/LICENSE`), [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) (MIT), [Electron](https://www.electronjs.org/) (MIT). Grille de conversion altimétrique RAF20 et fonds de carte : © IGN, [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Fonds OpenStreetMap : © contributeurs OpenStreetMap (ODbL).
+
