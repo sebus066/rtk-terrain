@@ -4,6 +4,10 @@ Application gratuite de levé GNSS RTK au centimètre pour **Android** et **Mac*
 
 Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP et mesure tes points sur la carte IGN.
 
+## Télécharger
+
+**Android** : [dernière version (APK)](https://github.com/sebus066/rtk-terrain/releases/latest). Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande.
+
 ## Fonctions
 
 - **Connexion** : USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP. Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster, avec la liste des stations triées par distance.
