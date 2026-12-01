@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RTK Terrain</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#38bdf8"/><path d="M16 0v9M16 23v9M0 16h9M23 16h9" stroke="#38bdf8" stroke-width="2"/></svg>
+      <div><strong>RTK Terrain</strong><span>Levé GNSS RTK</span></div>
+    </div>
+    <div class="projectbar">
+      <select id="projectSelect" title="Projet actif"></select>
+      <button id="btnNewProject" class="btn btn-onbar">Nouveau projet</button>
+      <button id="btnDeleteProject" class="btn btn-onbar ghost">Supprimer</button>
+    </div>
+    <span class="spacer"></span>
+    <button id="connState" class="conn" title="Ouvrir la connexion">Non connecté</button>
+    <button id="btnSettings" class="btn btn-onbar icon" title="Configuration" aria-label="Configuration">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+    </button>
+  </header>
+
+  <section class="statusbar" aria-label="État RTK">
+    <div class="stat" id="statFix" data-tone="grey"><span>Solution</span><b>—</b><small>Module déconnecté</small></div>
+    <div class="stat" id="statH" data-tone="grey"><span>Précision</span><b>—</b><small>Verticale —</small></div>
+    <div class="stat" id="statSats" data-tone="grey"><span>Satellites</span><b>—</b><small>HDOP —</small></div>
+    <div class="stat" id="statCorr" data-tone="grey"><span>Correction</span><b>—</b><small>—</small></div>
+    <div class="stat" id="statAge" data-tone="grey"><span>Dernière position</span><b>—</b><small>—</small></div>
+  </section>
+
+  <div class="workspace">
+    <aside class="side">
+      <nav class="sidetabs">
+        <button class="sidetab active" data-side="measure">Mesurer</button>
+        <button class="sidetab" data-side="points">Points <em id="ptCount">0</em></button>
+        <button class="sidetab" data-side="position">Position</button>
+        <button class="sidetab" data-side="tools">Outils</button>
+      </nav>
+
+      <div class="sidepane active" data-side="measure">
+        <section class="card">
+          <h3>Enregistrer un point</h3>
+          <button type="button" id="btnType" class="type-btn" title="Choisir le type de point"></button>
+          <label class="field">Nom du point <input id="ptName"></label>
+          <label class="field">Hauteur de canne (m), du sol à l’antenne <input id="antHeight" inputmode="decimal" autocomplete="off"></label>
+          <div id="attrFields" class="attr-grid"></div>
+          <label class="field">Remarque <input id="ptNote" placeholder="facultatif : numéro, observation…"></label>
+          <div class="row">
+            <label class="field">Époques à moyenner <input id="ptEpochs" type="number" min="1" max="600" value="10"></label>
+            <label class="check"><input type="checkbox" id="ptFixOnly" checked> RTK fixe seulement</label>
+          </div>
+          <label class="check hidden" id="ptMultiWrap"><input type="checkbox" id="ptMulti" checked> <span id="ptMultiLabel"></span></label>
+          <button id="btnCapture" class="btn btn-primary big">Mesurer et enregistrer</button>
+          <div class="progress hidden" id="capProgress"><i></i></div>
+          <p id="captureState" class="hint"></p>
+          <div id="multiBar" class="multi-bar hidden">
+            <p id="multiMsg"></p>
+            <button id="btnMultiFinish" class="btn btn-secondary hidden">Terminer</button>
+            <button id="btnMultiAbort" class="btn btn-secondary">Abandonner</button>
+          </div>
+          <button id="btnPhotoLast" class="btn btn-secondary hidden">Ajouter une photo au dernier point</button>
+        </section>
+
+        <section class="card">
+          <h3>Suivi en temps réel</h3>
+          <div class="row">
+            <label class="field">Intervalle
+              <select id="trkInterval">
+                <option value="1" selected>1 s</option><option value="2">2 s</option>
+                <option value="5">5 s</option><option value="10">10 s</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="trkFixOnly" checked> RTK fixe seulement</label>
+          </div>
+          <button id="btnTrack" class="btn btn-secondary big">Démarrer le suivi</button>
+          <p id="trkState" class="hint"></p>
+        </section>
+      </div>
+
+      <div class="sidepane" data-side="points">
+        <section class="card">
+          <h3>Exporter le projet</h3>
+          <label class="field">Système de coordonnées (Shapefile, GML, DXF, CSV)
+            <select id="exportCrs">
+              <option value="l93">RGF93 / Lambert 93 (EPSG:2154)</option>
+              <option value="cc">RGF93 / Conique conforme, zone automatique (CC42 à CC50)</option>
+              <option value="wgs84">WGS 84, latitude / longitude</option>
+            </select>
+          </label>
+          <div class="exports">
+            <button data-export="shp" class="btn btn-secondary">Shapefile</button>
+            <button data-export="gml" class="btn btn-secondary">GML</button>
+            <button data-export="dxf" class="btn btn-secondary">DXF</button>
+            <button data-export="csv" class="btn btn-secondary">CSV</button>
+            <button data-export="geojson" class="btn btn-secondary">GeoJSON</button>
+            <button data-export="kml" class="btn btn-secondary">KML</button>
+            <button data-export="gpx" class="btn btn-secondary">GPX</button>
+            <button data-export="osm" class="btn btn-secondary wide">OpenStreetMap (fichier pour JOSM)</button>
+            <button id="btnExportFull" class="btn btn-secondary wide">Dossier complet + photos (ZIP)</button>
+            <button id="btnReport" class="btn btn-secondary wide">Rapport de levé (PDF)</button>
+          </div>
+          <p class="hint">Altitude : NGF-IGN69 (grille RAF20 de l’IGN, France continentale), au sol : la hauteur de canne de chaque point est déduite. Ces fichiers ne remplacent pas le GML RecoStaR demandé par Enedis.</p>
+          <p class="hint">OpenStreetMap : les types sont convertis en étiquettes OSM (candélabre, tampon, poteau incendie…). Ouvre le fichier dans JOSM, télécharge les données OSM de la zone pour éviter les doublons, vérifie, puis envoie avec le commentaire « levé RTK » et source=survey. N’envoie que des relevés qui t’appartiennent, jamais ceux faits pour un client.</p>
+        </section>
+        <section class="card hidden" id="shapeCard">
+          <h3>Lignes et surfaces</h3>
+          <ul id="shapeRows" class="shapes"></ul>
+        </section>
+        <p id="pointsEmpty" class="empty">Aucun point dans ce projet.<br>Mesure ton premier point dans l’onglet « Mesurer ».</p>
+        <ul id="pointRows" class="points"></ul>
+      </div>
+
+      <div class="sidepane" data-side="position">
+        <section class="card">
+          <h3>Voyants</h3>
+          <ul id="leds" class="leds"></ul>
+        </section>
+        <section class="card">
+          <h3>Position en direct</h3>
+          <dl id="live" class="kv"></dl>
+        </section>
+      </div>
+
+      <div class="sidepane" data-side="tools">
+        <section class="card">
+          <h3>Implantation</h3>
+          <label class="field">Point à implanter
+            <select id="stakeSelect"><option value="">Choisir un point…</option></select>
+          </label>
+          <div class="row">
+            <button id="btnStakeMap" class="btn btn-secondary">Choisir sur la carte</button>
+            <button id="btnStakeCoords" class="btn btn-secondary">Saisir des coordonnées</button>
+          </div>
+          <div id="stakeCoordsBox" class="hidden">
+            <div class="row">
+              <label class="field">Nom <input id="stakeName" value="Implantation"></label>
+              <label class="field">Système <select id="stakeCrs" class="crs-select"></select></label>
+            </div>
+            <div class="row">
+              <label class="field">X / Est (ou longitude) <input id="stakeX" inputmode="decimal"></label>
+              <label class="field">Y / Nord (ou latitude) <input id="stakeY" inputmode="decimal"></label>
+              <label class="field">Z IGN69 (m) <input id="stakeZ" inputmode="decimal" placeholder="facultatif"></label>
+            </div>
+            <button id="btnStakeGo" class="btn btn-primary">Implanter ce point</button>
+          </div>
+          <label class="field">Tolérance (m) <input id="stakeTol" inputmode="decimal" value="0.02"></label>
+          <p class="hint">L'écran guide vers le point : distance, direction, écart de hauteur et bips de plus en plus rapprochés.</p>
+        </section>
+
+        <section class="card">
+          <h3>Lignes et surfaces</h3>
+          <p class="hint">Relie des points mesurés : touche-les sur la carte, ou mesure-les à la suite. Le type est celui choisi pour la mesure.</p>
+          <div class="row">
+            <button id="btnNewLine" class="btn btn-secondary">Nouvelle ligne</button>
+            <button id="btnNewPolygon" class="btn btn-secondary">Nouvelle surface</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Fichiers importés</h3>
+          <p class="hint">Plans à afficher et à implanter : Shapefile (.zip ou .shp + .dbf + .prj), DXF, GeoJSON, KML, GPX, CSV.</p>
+          <label class="field">Système des coordonnées <select id="importCrs" class="crs-select" data-auto="1"></select></label>
+          <label class="btn btn-secondary file-btn">Importer un fichier
+            <input type="file" id="importFile" multiple accept=".zip,.shp,.dbf,.prj,.cpg,.shx,.dxf,.geojson,.json,.kml,.gpx,.csv,.txt,.xyz">
+          </label>
+          <p id="importMsg" class="hint"></p>
+          <ul id="layerRows" class="layers"></ul>
+        </section>
+
+        <section class="card">
+          <h3>Contrôle sur un repère connu</h3>
+          <p class="hint">Mesure une borne ou un repère dont les coordonnées sont connues : l'écart prouve la précision du levé (et vérifie la hauteur de canne et l'altitude IGN69).</p>
+          <div class="row">
+            <label class="field">Repère <input id="ctlName" placeholder="ex. RN 45-12"></label>
+            <label class="field">Système <select id="ctlCrs" class="crs-select"></select></label>
+          </div>
+          <div class="row">
+            <label class="field">X / Est (ou longitude) <input id="ctlX" inputmode="decimal"></label>
+            <label class="field">Y / Nord (ou latitude) <input id="ctlY" inputmode="decimal"></label>
+            <label class="field">Z IGN69 (m) <input id="ctlZ" inputmode="decimal" placeholder="facultatif"></label>
+          </div>
+          <div class="row">
+            <button id="btnCtlFromStake" class="btn btn-secondary">Reprendre le point d'implantation</button>
+            <label class="field">Époques <input id="ctlEpochs" type="number" min="5" max="600" value="30"></label>
+          </div>
+          <button id="btnCtlMeasure" class="btn btn-primary big">Mesurer le repère</button>
+          <ul id="ctlRows" class="controls"></ul>
+        </section>
+
+        <section class="card">
+          <h3>Sauvegarde des projets</h3>
+          <p class="hint">Une copie de tous les projets (points, lignes, photos, fichiers importés), à garder hors de l'application.</p>
+          <div class="row">
+            <button id="btnBackup" class="btn btn-primary">Sauvegarder tout</button>
+            <label class="btn btn-secondary file-btn">Restaurer<input type="file" id="restoreFile" accept=".json,application/json"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="autoBackup" checked> Sauvegarde automatique dans un dossier de l'appareil</label>
+          <p id="backupMsg" class="hint"></p>
+        </section>
+
+        <section class="card">
+          <h3>Carte hors connexion</h3>
+          <p class="hint">Enregistre d'avance la zone affichée pour travailler sans réseau. Les cartes déjà consultées sont aussi gardées.</p>
+          <label class="check"><input type="checkbox" class="offline-layer" value="plan" checked> Plan IGN</label>
+          <label class="check"><input type="checkbox" class="offline-layer" value="ortho" checked> Photo aérienne IGN</label>
+          <label class="check"><input type="checkbox" class="offline-layer" value="cadastre"> Cadastre IGN</label>
+          <label class="field">Détail maximal
+            <select id="offlineZoom">
+              <option value="17">Moyen (zoom 17)</option>
+              <option value="18" selected>Fin (zoom 18)</option>
+              <option value="19">Très fin (zoom 19, zone réduite)</option>
+            </select>
+          </label>
+          <button id="btnOffline" class="btn btn-primary">Enregistrer la zone affichée</button>
+          <div class="progress hidden" id="offlineProgress"><i></i></div>
+          <p id="offlineMsg" class="hint"></p>
+          <button id="btnClearTiles" class="btn btn-secondary">Vider la carte enregistrée</button>
+        </section>
+
+        <section class="card">
+          <h3>Alertes</h3>
+          <label class="check"><input type="checkbox" id="alertSound" checked> Sons (perte du RTK fixe, des corrections, point enregistré, implantation)</label>
+          <label class="check"><input type="checkbox" id="alertVibrate" checked> Vibrations (téléphone)</label>
+          <button id="btnAlertTest" class="btn btn-secondary">Tester</button>
+        </section>
+      </div>
+      <button id="btnBack" class="menu-back">Retour à la carte</button>
+    </aside>
+
+    <main class="mapwrap">
+      <div id="map"></div>
+      <div class="maptools">
+        <button id="btnCenter" class="mapbtn">Recentrer</button>
+        <label class="mapbtn"><input type="checkbox" id="follow" checked> Suivre la position</label>
+      </div>
+      <div id="coordbar" class="coordbar">En attente d’une position</div>
+      <div id="drawBar" class="drawbar hidden">
+        <span id="drawText"></span>
+        <div class="row">
+          <button id="btnDrawUndo" class="small">Retirer le dernier</button>
+          <button id="btnDrawDone" class="small primary">Terminer</button>
+          <button id="btnDrawCancel" class="small">Annuler</button>
+        </div>
+      </div>
+      <div id="stakePanel" class="stake hidden" aria-live="polite">
+        <div class="stake-head"><b id="stakeTitle"></b><button id="btnStakeStop" class="small">Arrêter</button></div>
+        <div class="stake-body">
+          <svg id="stakeArrow" viewBox="-50 -50 100 100" width="84" height="84" aria-hidden="true"><circle r="46" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><g id="stakeArrowG"><path d="M0 -40 L18 10 L0 2 L-18 10 Z" fill="currentColor"/></g><circle id="stakeDot" r="9" fill="currentColor" class="hidden"/></svg>
+          <div class="stake-figs">
+            <div class="stake-dist" id="stakeDist">—</div>
+            <div id="stakeDir" class="stake-dir"></div>
+            <div id="stakeDh" class="stake-dir"></div>
+          </div>
+        </div>
+        <button id="btnStakeMeasure" class="btn btn-primary">Mesurer le point implanté</button>
+      </div>
+      <!-- Téléphone : seules actions visibles sur la carte -->
+      <div class="dock">
+        <div class="progress hidden" id="dockProgress"><i></i></div>
+        <p id="dockMsg" class="hidden" role="status"></p>
+        <div class="dock-chips">
+          <button type="button" id="dockType" class="type-btn dock-type" title="Choisir le type de point"></button>
+          <button type="button" id="dockHeight" class="dock-height" title="Hauteur de canne"></button>
+        </div>
+        <div id="dockMulti" class="dock-multi hidden">
+          <button id="dockMultiFinish" class="hidden">Terminer</button>
+          <button id="dockMultiAbort">Abandonner</button>
+        </div>
+        <div class="dock-row">
+          <button id="btnMenu" class="dock-menu" aria-label="Ouvrir le menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+            Menu
+          </button>
+          <button id="btnDock" class="dock-main">Créer un point</button>
+          <button id="btnDockPhoto" class="dock-photo hidden" aria-label="Photo du dernier point">Photo</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Panneau de configuration (roue crantée) -->
+  <dialog id="dlgSettings" class="settings">
+    <header class="settings-head">
+      <h3>Configuration</h3>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="conn">Connexion</button>
+        <button class="tab" data-tab="ntrip">Correction NTRIP</button>
+        <button class="tab" data-tab="recv">Récepteur</button>
+        <button class="tab" data-tab="sat">Satellites</button>
+        <button class="tab" data-tab="nmea">Phrases NMEA</button>
+        <button class="tab" data-tab="rtcm">Correction RTCM</button>
+      </nav>
+      <button id="btnCloseSettings" class="small">Fermer</button>
+    </header>
+
+    <div class="settings-body">
+      <div class="panel active" data-panel="conn">
+        <section class="card">
+          <h4>Connexion GNSS</h4>
+          <label>Source
+            <select id="source">
+              <option value="demo">Démonstration (simulée)</option>
+              <option value="usb">Module USB</option>
+              <option value="bt" id="optBt">Bluetooth</option>
+              <option value="tcp">TCP (réseau)</option>
+            </select>
+          </label>
+          <div id="usbBox" class="hidden">
+            <label>Port
+              <select id="usbPort"></select>
+            </label>
+            <div class="row">
+              <label>Débit
+                <select id="baud">
+                  <option>115200</option><option>230400</option><option>38400</option><option>9600</option>
+                </select>
+              </label>
+              <button id="btnRefreshPorts" class="small">Actualiser</button>
+            </div>
+          </div>
+          <div id="btBox" class="hidden">
+            <label>Module Bluetooth
+              <select id="btDevice"></select>
+            </label>
+            <div class="row">
+              <button id="btnBtSearch" class="small">Rechercher</button>
+              <button id="btnBtSettings" class="small">Réglages Bluetooth</button>
+            </div>
+            <p id="btMsg" class="muted"></p>
+            <p class="hint">Module Bluetooth classique : appaire-le d’abord dans les réglages Bluetooth d’Android (code souvent 1234 ou 0000), puis choisis-le ici. Module BLE : appuie sur « Rechercher ». Sur Android 11 et moins, la localisation du téléphone doit être activée pour la recherche BLE. Le débit est celui réglé dans le module Bluetooth.</p>
+          </div>
+          <div id="tcpBox" class="hidden">
+            <div class="row">
+              <label>Hôte <input id="tcpHost"></label>
+              <label>Port <input id="tcpPort"></label>
+            </div>
+          </div>
+          <label class="inline"><input type="checkbox" id="autoConnect" checked> Connexion automatique dès qu’un module USB est détecté</label>
+          <button id="btnConnect" class="primary">Connecter</button>
+          <button id="btnWizard" class="small">Assistant de démarrage</button>
+          <p id="status" class="muted"></p>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="ntrip">
+        <section class="card">
+          <h4>Correction RTK (NTRIP)</h4>
+          <label class="inline"><input type="checkbox" id="ntripOn"> Activer la correction RTK (NTRIP)</label>
+          <div class="row">
+            <label>Serveur <input id="ntripHost"></label>
+            <label>Port <input id="ntripPort"></label>
+          </div>
+          <label>Point de montage <input id="ntripMount"></label>
+          <div class="row">
+            <label>Identifiant <input id="ntripUser"></label>
+            <label>Mot de passe <input id="ntripPass" type="password"></label>
+          </div>
+          <p class="muted">Réseau Centipède (gratuit) : crtk.net, port 2101, point de montage NEAR, identifiants centipede / centipede. Tout autre caster NTRIP fonctionne (réseau commercial, base personnelle).</p>
+          <button id="btnCentipede" class="small">Remettre les réglages Centipède</button>
+          <p id="ntripMsg" class="muted"></p>
+        </section>
+        <section class="card">
+          <h4>Stations du réseau</h4>
+          <div class="row">
+            <button id="btnStations" class="small">Lister les stations du caster</button>
+            <input id="stationFilter" placeholder="Filtrer (nom, pays…)">
+          </div>
+          <p id="stationMsg" class="muted"></p>
+          <div class="scroll"><table class="mini" id="stationList"></table></div>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="recv">
+        <section class="card">
+          <h4>Récepteur GNSS</h4>
+          <label>Modèle
+            <select id="receiver">
+              <option value="unicore">Unicore UM980 / UM981 / UM982</option>
+              <option value="nmea">Autre récepteur NMEA (u-blox ZED-F9P, Septentrio, Emlid…)</option>
+            </select>
+          </label>
+          <div id="unicoreBox">
+            <p class="muted">La case ci-dessous active seulement les phrases (GGA, RMC, GST, GSA, GSV), sans rien enregistrer dans le module. La configuration complète (toutes bandes, mode rover, sauvegarde) peut le redémarrer : à faire une fois.</p>
+            <label class="inline"><input type="checkbox" id="autoConfigure" checked> Activer les phrases du module à chaque connexion USB</label>
+            <button id="btnConfigure" class="primary">Configuration complète du récepteur Unicore</button>
+          </div>
+          <p class="muted">Autres récepteurs : aucune commande n’est envoyée. Active dans leur logiciel la sortie NMEA GGA, RMC, GSA, GSV et GST (précision) sur le port USB, et l’entrée RTCM 3.</p>
+          <label>Commande manuelle
+            <div class="row">
+              <input id="rawCmd" placeholder="ex. gngga 1">
+              <button id="btnRaw" class="small">Envoyer</button>
+            </div>
+          </label>
+          <p class="muted">Réponse du récepteur :</p>
+          <pre id="rawReply" class="log reply">En attente d’une commande.</pre>
+          <button id="btnRawClear" class="small">Effacer la réponse</button>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="sat">
+        <div class="grid2">
+          <section class="card">
+            <h4>Vue du ciel</h4>
+            <svg id="sky" viewBox="0 0 300 300" width="100%" role="img" aria-label="Vue du ciel"></svg>
+            <p class="muted">Centre = zénith, bord = horizon. Plein = utilisé dans la solution, creux = visible seulement.</p>
+          </section>
+          <section class="card">
+            <h4>Par constellation</h4>
+            <table class="mini" id="satSummary"></table>
+          </section>
+        </div>
+        <section class="card">
+          <h4>Satellites reçus</h4>
+          <p id="satHint" class="muted"></p>
+          <div class="scroll"><table class="mini" id="satList"></table></div>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="nmea">
+        <section class="card">
+          <div class="row wrap">
+            <label>Filtre
+              <select id="nmeaFilter">
+                <option value="">Toutes</option>
+                <option>GGA</option><option>GST</option><option>GSA</option><option>GSV</option><option>RMC</option><option value="cmd">Réponses (#)</option><option value="other">Autres</option>
+              </select>
+            </label>
+            <button id="btnNmeaPause" class="small">Pause</button>
+            <button id="btnNmeaClear" class="small">Vider</button>
+          </div>
+          <p id="nmeaCount" class="muted"></p>
+          <pre id="nmeaLog" class="log"></pre>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="rtcm">
+        <div class="grid2">
+          <section class="card">
+            <h4>État de la correction</h4>
+            <ul id="rtcmSummary" class="leds"></ul>
+            <h4>Messages reçus du caster</h4>
+            <table class="mini" id="rtcmMsgs"></table>
+            <p id="rtcmHint" class="muted"></p>
+          </section>
+          <section class="card">
+            <h4>Journal NTRIP</h4>
+            <ul id="ntripLog" class="events"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Choix du type de point -->
+  <dialog id="dlgType" class="picker">
+    <header class="picker-head">
+      <input id="typeSearch" type="search" placeholder="Chercher un type (chambre, regard, coffret…)">
+      <button id="btnCloseType" class="small">Fermer</button>
+    </header>
+    <div id="typeList" class="picker-body"></div>
+    <details class="picker-custom">
+      <summary>Ajouter un type personnalisé</summary>
+      <div class="row">
+        <label>Nom <input id="customName" maxlength="40"></label>
+        <label>Catégorie <select id="customGroup"></select></label>
+      </div>
+      <button id="btnAddType" class="small">Ajouter</button>
+    </details>
+  </dialog>
+
+  <dialog id="dlgHeight">
+    <form method="dialog">
+      <h3 id="heightTitle">Hauteur de canne</h3>
+      <label>Du sol au centre de l’antenne, en mètres <input id="heightValue" inputmode="decimal" autocomplete="off"></label>
+      <p class="muted">Longueur de la canne, plus le décalage du centre de l’antenne indiqué par son fabricant. La canne doit être verticale.</p>
+      <menu>
+        <button value="cancel" formnovalidate>Annuler</button>
+        <button value="ok" class="primary">Valider</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlgProject">
+    <form method="dialog" id="formProject">
+      <h3>Nouveau projet</h3>
+      <label>Nom du projet <input id="projName" required></label>
+      <menu>
+        <button value="cancel" formnovalidate>Annuler</button>
+        <button id="btnCreateProject" value="ok" class="primary">Créer</button>
+      </menu>
+    </form>
+  </dialog>
+
+
+  <dialog id="dlgWizard" class="wizard">
+    <form method="dialog">
+      <h3>Bienvenue dans RTK Terrain</h3>
+      <p class="muted">Levé GNSS au centimètre avec un récepteur RTK branché en USB-C et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans ⚙.</p>
+      <label>1. Ton récepteur
+        <select id="wzReceiver">
+          <option value="unicore">Unicore UM980 / UM981 / UM982</option>
+          <option value="nmea">Autre récepteur NMEA (u-blox ZED-F9P, Septentrio, Emlid…)</option>
+        </select>
+      </label>
+      <label>2. Connexion
+        <select id="wzSource">
+          <option value="usb">Récepteur branché en USB (câble OTG)</option>
+          <option value="bt" id="wzOptBt">Récepteur en Bluetooth</option>
+          <option value="tcp">Récepteur en Wi-Fi (TCP)</option>
+          <option value="demo">Démonstration, sans récepteur</option>
+        </select>
+      </label>
+      <label>3. Correction RTK
+        <select id="wzNtrip">
+          <option value="centipede">Réseau Centipède (gratuit, France)</option>
+          <option value="other">Autre caster NTRIP (réseau commercial, base personnelle)</option>
+          <option value="none">Aucune pour l’instant</option>
+        </select>
+      </label>
+      <div id="wzOther" class="hidden">
+        <div class="row">
+          <label>Serveur <input id="wzHost" placeholder="ex. caster.exemple.fr"></label>
+          <label>Port <input id="wzPort" inputmode="numeric" value="2101"></label>
+        </div>
+        <label>Point de montage <input id="wzMount"></label>
+        <div class="row">
+          <label>Identifiant <input id="wzUser" autocomplete="off"></label>
+          <label>Mot de passe <input id="wzPass" type="password" autocomplete="off"></label>
+        </div>
+      </div>
+      <label>4. Hauteur de canne (m), du sol au centre de l’antenne <input id="wzHeight" inputmode="decimal" placeholder="ex. 1.800"></label>
+      <label>Premier projet (facultatif) <input id="wzProject" placeholder="ex. Rue des Lilas"></label>
+      <menu>
+        <button value="cancel" formnovalidate>Plus tard</button>
+        <button value="ok" class="primary">Commencer</button>
+      </menu>
+    </form>
+  </dialog>
+  <dialog id="dlgAttrs">
+    <form method="dialog">
+      <h3 id="attrsTitle">Attributs</h3>
+      <div id="attrsBody" class="attr-grid"></div>
+      <label>Remarque <input id="attrsNote"></label>
+      <menu>
+        <button value="cancel" formnovalidate>Annuler</button>
+        <button value="ok" class="primary">Enregistrer</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlgPhoto" class="photo-view">
+    <img id="photoBig" alt="Photo du point">
+    <menu>
+      <button id="btnPhotoDelete" class="small">Supprimer la photo</button>
+      <button id="btnPhotoClose" class="small primary">Fermer</button>
+    </menu>
+  </dialog>
+
+  <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="storage.js"></script>
+  <script src="nmea.js"></script>
+  <script src="types.js"></script>
+  <script src="projection.js"></script>
+  <script src="raf20.js"></script>
+  <script src="geoid.js"></script>
+  <script src="exporters.js"></script>
+  <script src="importers.js"></script>
+  <script src="app.js"></script>
+  <script src="tools.js"></script>
+</body>
+</html>

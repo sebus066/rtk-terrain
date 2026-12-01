@@ -1,0 +1,48 @@
+# RTK Terrain
+
+Application gratuite de levé GNSS RTK au centimètre pour **Android** et **Mac**, pensée pour le réseau de correction libre [Centipède](https://www.centipede-rtk.org/) et les récepteurs Unicore UM980 (ou tout récepteur NMEA : u-blox ZED-F9P, Septentrio, Emlid…).
+
+Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP et mesure tes points sur la carte IGN.
+
+## Fonctions
+
+- **Connexion** : USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP. Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster, avec la liste des stations triées par distance.
+- **Mesure** :
+  - mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne ;
+  - altitude NGF-IGN69 (grille RAF20) ;
+  - coordonnées Lambert 93 et CC42 à CC50.
+- **Types de points** : plus de 70 types inspirés du PCRS (réseaux, voirie, mobilier, végétation), plus une catégorie OpenStreetMap.
+- **Mesure guidée** :
+  - centre d'un poteau ou d'un arbre par 2 points opposés ;
+  - chambres et coffrets par leurs angles (centre, longueur, largeur, orientation) ;
+  - axe d'un seuil ;
+  - cote du fil d'eau calculée à partir de la profondeur.
+- **Lignes, surfaces, photos et attributs** : état, matériau, diamètre, profondeur, gestionnaire.
+- **Implantation et contrôle** : guidage vers un point, contrôle sur repère connu.
+- **Import** : Shapefile, DXF, GeoJSON, KML, GPX, CSV.
+- **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX, fichier OpenStreetMap pour JOSM, dossier complet avec photos, rapport de levé PDF.
+- **Terrain** :
+  - cartes IGN enregistrables hors connexion ;
+  - alertes sonores et vibrations ;
+  - fonctionnement écran éteint ;
+  - sauvegarde automatique.
+
+Pas de compte, pas de publicité, pas de suivi : les données restent sur l'appareil.
+
+## Contenu du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
+| [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour une carte UM980 de 48 × 42 mm, avec passage de sangle et berceau pour canne de 32 mm (`final_48x42_canne32/`). |
+| [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? » : tampons, bordures, bâtiments, poteaux, arbres, d'après le PCRS et les cahiers des charges des collectivités. |
+
+## Construire
+
+- **Android** : `cd CentipedeMap/android && ./gradlew assembleDebug` (JDK 17 et SDK Android). Une version signée nécessite ta propre clé dans `android/signature/keystore.properties` (non fournie).
+- **Mac** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33).
+- **Navigateur** : ouvre `CentipedeMap/shared/www/index.html` pour essayer l'interface en mode démonstration.
+
+## Avertissement
+
+RTK Terrain est une application indépendante, non éditée par le réseau Centipède, l'IGN ou Enedis. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels (par exemple le GML RecoStaR d'Enedis).

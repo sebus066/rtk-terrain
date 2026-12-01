@@ -1,0 +1,18 @@
+{
+  "name": "centipede-map",
+  "version": "1.0.0",
+  "description": "Cartographie GNSS RTK (module USB + correction Centipède) : projets, points, export QGIS",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "electron-rebuild"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "electron": "^33.0.0"
+  }
+}

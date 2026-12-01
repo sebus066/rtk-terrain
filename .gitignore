@@ -1,0 +1,37 @@
+# ---- Données privées : ne jamais publier ----
+# Clé de signature Android et son mot de passe
+CentipedeMap/android/signature/
+*.jks
+*.keystore
+keystore.properties
+# Sauvegardes des projets du téléphone (levés personnels et clients)
+Sauvegardes_telephone/
+# Dossier de préparation Google Play (paquets signés, formulaires)
+Play_Store/
+# Réglages locaux
+.claude/
+CentipedeMap/android/local.properties
+
+# ---- Fichiers produits (reconstruits par les commandes du README) ----
+CentipedeMap/build/
+CentipedeMap/dist/
+CentipedeMap/android/build/
+CentipedeMap/android/app/build/
+CentipedeMap/android/.gradle/
+CentipedeMap/android/.kotlin/
+CentipedeMap/mac/node_modules/
+CentipedeMap/mac/www/
+CentipedeMap/CentipedeMap.html
+*.apk
+*.aab
+
+# ---- Ancienne version et fichiers de test ----
+CentipedeSymetrie/
+
+# ---- Système ----
+.DS_Store
+.idea/
+*.iml
+
+# Ancien prototype de l interface (remplacé par shared/www)
+CentipedeMap/shared/CentipedeMap.html

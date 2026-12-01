@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide de levé RTK – où poser la canne</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.4pt/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1c2430; margin: 0; }
+  h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f2a3d; }
+  h2 { font-size: 15pt; color: #0f2a3d; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #0e7490; }
+  h3 { font-size: 11.5pt; color: #0e7490; margin: 12px 0 4px; }
+  p { margin: 0 0 6px; }
+  ul { margin: 2px 0 6px 0; padding-left: 18px; } li { margin: 2px 0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .lead { font-size: 11.5pt; color: #334155; }
+  .rule { background: #ecfeff; border-left: 4px solid #0e7490; padding: 8px 12px; margin: 8px 0; }
+  .warn { background: #fff7ed; border-left: 4px solid #ea580c; padding: 8px 12px; margin: 8px 0; }
+  .app { background: #f1f5f9; border-left: 4px solid #475569; padding: 7px 12px; margin: 8px 0; font-size: 9.8pt; }
+  .app b:first-child { color: #334155; }
+  .row { display: flex; gap: 14px; align-items: flex-start; }
+  .row > .txt { flex: 1 1 0; } .row > figure { flex: 0 0 auto; max-width: 260px; }
+  figure { margin: 4px 0 8px; text-align: center; }
+  figcaption { font-size: 8.6pt; color: #64748b; margin-top: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 6px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #0f2a3d; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .legend { font-size: 8.8pt; color: #475569; margin: 4px 0 10px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #dc2626; vertical-align: middle; margin-right: 3px; }
+  .cover { display: flex; flex-direction: column; justify-content: space-between; min-height: 255mm; }
+  .cover .band { background: #0f2a3d; color: #fff; padding: 26px 26px 22px; border-radius: 6px; }
+  .cover .band h1 { color: #fff; }
+  .cover .band p { color: #cbd5e1; font-size: 12pt; margin: 0; }
+  .toc { font-size: 10.5pt; margin-top: 6px; padding-left: 20px; }
+  .toc li { break-inside: avoid; }
+  .small { font-size: 8.6pt; color: #64748b; }
+  .k { font-weight: 600; color: #0f2a3d; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COUVERTURE ======================= -->
+<section class="page cover">
+  <div>
+    <div class="band">
+      <h1>Où poser la canne ?</h1>
+      <p>Guide de terrain pour un levé GNSS RTK juste : tampons, avaloirs, trottoirs, bâtiments, poteaux, arbres et mobilier.</p>
+    </div>
+    <div style="margin-top:20px" class="row">
+      <div class="txt">
+        <p class="lead">Un récepteur au centimètre ne sert à rien si la pointe de la canne n'est pas posée au bon endroit. Ce guide reprend les règles du <b>PCRS</b> (Plan Corps de Rue Simplifié, standard national du CNIG) et des cahiers des charges de levé des collectivités. Pour chaque objet, il indique où poser la pointe, combien de points prendre et quoi noter.</p>
+        <div class="rule"><b>La règle d'or.</b> La pointe de la canne se pose <b>là où l'objet est défini</b> : au sol, au centre pour un objet rond, aux angles pour un objet carré, au pied (fil d'eau) pour une bordure. Le récepteur mesure l'antenne ; l'application retire la hauteur de canne pour donner le point sous la pointe.</div>
+        <h3>Sommaire</h3>
+        <ol class="toc">
+          <li>Avant de mesurer : la canne et le RTK</li>
+          <li>Tampons, regards et chambres</li>
+          <li>Avaloirs, grilles et caniveaux</li>
+          <li>Bordures et trottoirs</li>
+          <li>Bâtiments, murs, seuils et marches</li>
+          <li>Poteaux, candélabres et arbres</li>
+          <li>Coffrets, bouches à clé, mobilier</li>
+          <li>Tableau récapitulatif</li>
+        </ol>
+      </div>
+      <figure>
+        <svg width="190" height="300" viewBox="0 0 190 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+          <ellipse cx="95" cy="32" rx="34" ry="12" fill="#0e7490"/><rect x="61" y="22" width="68" height="10" fill="#0e7490"/>
+          <ellipse cx="95" cy="22" rx="34" ry="12" fill="#22a3bf"/>
+          <rect x="92" y="44" width="6" height="226" fill="#94a3b8"/>
+          <circle cx="95" cy="150" r="9" fill="#fff" stroke="#334155"/><circle cx="95" cy="150" r="3" fill="#16a34a"/>
+          <path d="M92 270 L95 284 L98 270 Z" fill="#334155"/>
+          <line x1="20" y1="285" x2="170" y2="285" stroke="#334155" stroke-width="2"/>
+          <circle cx="95" cy="285" r="5" fill="#dc2626"/>
+          <line x1="140" y1="22" x2="140" y2="285" stroke="#64748b" stroke-dasharray="3 3"/>
+          <path d="M136 28 L140 22 L144 28 M136 279 L140 285 L144 279" stroke="#64748b" fill="none"/>
+          <text x="146" y="150" fill="#334155">hauteur</text><text x="146" y="162" fill="#334155">de canne</text>
+          <text x="104" y="154" fill="#16a34a">bulle</text>
+          <text x="34" y="18" fill="#0f2a3d">antenne</text>
+          <text x="14" y="276" fill="#dc2626">point mesuré</text>
+        </svg>
+        <figcaption>Le point levé est sous la pointe, à condition que la canne soit verticale et que sa hauteur soit juste.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="small">Guide établi le 30 novembre 2026 pour RTK Terrain. Sources : standard PCRS v1.0 du CNIG ; cahier des charges des levés topographiques de Dijon Métropole ; guides de levé de voirie VRD. Les cahiers des charges varient d'un donneur d'ordre à l'autre : en cas de doute, c'est celui de ton client qui fait foi.</p>
+</section>
+
+<!-- ======================= 1. AVANT DE MESURER ======================= -->
+<section class="page">
+  <h2>1. Avant de mesurer : la canne et le RTK</h2>
+  <div class="row">
+    <div class="txt">
+      <h3>Canne verticale : la première source d'erreur</h3>
+      <p>Une canne penchée déplace l'antenne par rapport à la pointe. L'erreur en plan vaut <span class="k">hauteur × sin(inclinaison)</span>, sans que le récepteur puisse la voir : il affiche toujours « 1 cm ».</p>
+      <table>
+        <tr><th>Inclinaison</th><th>Canne 1,80 m</th><th>Canne 2,00 m</th></tr>
+        <tr><td>0,5° (bulle à peine sortie)</td><td>1,6 cm</td><td>1,7 cm</td></tr>
+        <tr><td>1°</td><td>3,1 cm</td><td>3,5 cm</td></tr>
+        <tr><td>2°</td><td>6,3 cm</td><td>7,0 cm</td></tr>
+        <tr><td>5° (canne tenue « à l'œil »)</td><td>15,7 cm</td><td>17,4 cm</td></tr>
+      </table>
+      <ul>
+        <li><b>Bulle centrée</b> à chaque point, canne tenue à deux mains ou avec un bipied.</li>
+        <li>Vérifie le réglage de la nivelle de temps en temps (canne contre un poteau d'angle bien droit, ou en la tournant de 180°).</li>
+        <li>Une canne plus courte réduit l'erreur d'inclinaison mais masque davantage le ciel : 1,80 à 2,00 m est un bon compromis.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg width="170" height="230" viewBox="0 0 170 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <line x1="10" y1="210" x2="160" y2="210" stroke="#334155" stroke-width="2"/>
+        <line x1="70" y1="210" x2="70" y2="20" stroke="#94a3b8" stroke-dasharray="4 3"/>
+        <line x1="70" y1="210" x2="110" y2="24" stroke="#0e7490" stroke-width="5"/>
+        <ellipse cx="110" cy="20" rx="20" ry="7" fill="#0e7490"/>
+        <circle cx="70" cy="210" r="5" fill="#dc2626"/>
+        <circle cx="110" cy="210" r="5" fill="none" stroke="#ea580c" stroke-width="2"/>
+        <line x1="110" y1="27" x2="110" y2="205" stroke="#ea580c" stroke-dasharray="2 3"/>
+        <path d="M70 216 L110 216" stroke="#ea580c"/><text x="74" y="228" fill="#ea580c">erreur</text>
+        <path d="M70 170 A40 40 0 0 1 79 171" stroke="#334155" fill="none"/>
+        <text x="80" y="160" fill="#334155">θ</text>
+        <text x="8" y="200" fill="#dc2626">pointe</text>
+        <text x="116" y="200" fill="#ea580c">point enregistré</text>
+      </svg>
+      <figcaption>Canne penchée : le point enregistré<br>est sous l'antenne, pas sous la pointe.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Hauteur de canne : l'erreur va directement dans l'altitude</h3>
+  <p>Une hauteur fausse de 5 cm fausse <b>toutes</b> les altitudes de 5 cm, sans changer le plan. Mesure la hauteur jusqu'au point de référence de l'antenne (ARP, en général le bas du filetage), recontrôle-la à chaque rallonge ou raccourcissement, et note-la dans l'application.</p>
+
+  <h3>Qualité du RTK</h3>
+  <ul>
+    <li><b>RTK fixe uniquement</b> pour un point définitif. En « flottant », l'erreur peut atteindre plusieurs décimètres.</li>
+    <li><b>Mesure moyennée</b> : 5 à 10 secondes immobile sur les points importants (tampons, angles de bâti, repères).</li>
+    <li><b>Masques et multitrajets</b> : près d'une façade, sous un arbre ou entre de hauts immeubles, le fix peut être faux tout en restant « fixe ». Méfie-toi d'une précision qui saute, et mesure deux fois en tournant la canne si tu doutes.</li>
+    <li><b>Contrôle sur repère</b> en début et en fin de chantier : un repère de nivellement IGN ou une borne connue. Écart attendu : quelques centimètres en plan, moins de 5 cm en altitude.</li>
+  </ul>
+  <div class="app"><b>Dans RTK Terrain :</b> règle la hauteur de canne dans l'onglet Mesure, coche « RTK fixe obligatoire », choisis 5 à 10 époques pour les points importants, et utilise l'outil « Contrôle sur repère » en début et en fin de levé.</div>
+</section>
+
+<!-- ======================= 2. TAMPONS ======================= -->
+<section class="page">
+  <h2>2. Tampons, regards et chambres</h2>
+  <p>Le PCRS représente un affleurant (tampon, plaque, chambre) par un symbole dont l'origine est <b>le centre</b>. Pour un objet rectangulaire, il retient aussi sa <b>longueur et sa largeur</b>, données par les deux premiers points levés. L'altitude demandée est la <b>cote tampon</b>, c'est-à-dire le dessus du couvercle.</p>
+  <div class="row">
+    <figure>
+      <svg width="200" height="170" viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="200" height="170" fill="#e5e7eb"/>
+        <circle cx="100" cy="80" r="58" fill="#6b7280" stroke="#374151" stroke-width="4"/>
+        <circle cx="100" cy="80" r="50" fill="none" stroke="#4b5563" stroke-width="2"/>
+        <g stroke="#4b5563" stroke-width="2">
+          <line x1="60" y1="60" x2="140" y2="60"/><line x1="55" y1="80" x2="145" y2="80"/><line x1="60" y1="100" x2="140" y2="100"/>
+        </g>
+        <circle cx="100" cy="80" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="100" y="160" text-anchor="middle" fill="#111827">Tampon rond : 1 point au centre</text>
+      </svg>
+    </figure>
+    <figure>
+      <svg width="250" height="170" viewBox="0 0 250 170" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="250" height="170" fill="#e5e7eb"/>
+        <rect x="35" y="30" width="180" height="96" fill="#6b7280" stroke="#374151" stroke-width="4"/>
+        <line x1="95" y1="30" x2="95" y2="126" stroke="#374151" stroke-width="2"/><line x1="155" y1="30" x2="155" y2="126" stroke="#374151" stroke-width="2"/>
+        <circle cx="37" cy="124" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="20" y="145" fill="#dc2626">1</text>
+        <circle cx="213" cy="124" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="222" y="145" fill="#dc2626">2</text>
+        <circle cx="213" cy="32" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="222" y="24" fill="#b45309">3</text>
+        <circle cx="37" cy="32" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="20" y="24" fill="#b45309">4</text>
+        <circle cx="125" cy="78" r="6" fill="#fff" stroke="#dc2626" stroke-width="3"/>
+        <text x="125" y="162" text-anchor="middle" fill="#111827">Chambre / plaque rectangulaire</text>
+      </svg>
+    </figure>
+  </div>
+  <p class="legend"><span class="dot"></span>pointe de la canne. Rond : centre. Rectangle : angles 1 et 2 sur le même grand côté (côté chaussée de préférence), puis 3 et 4 si on veut le contour complet ; le centre se calcule ensuite.</p>
+
+  <h3>Tampon rond (eaux usées, eaux pluviales, eau potable, gaz)</h3>
+  <ul>
+    <li>Pointe <b>au centre du couvercle</b>, sur le métal. Si le centre est un trou ou une ouïe, pose la pointe sur la fonte juste à côté (1 à 2 cm d'écart, sans conséquence).</li>
+    <li>La cote mesurée est la <b>cote tampon</b>. Un regard peut avoir un cadre plus haut que le couvercle : on prend le couvercle.</li>
+  </ul>
+
+  <h3>Chambre télécom, plaque rectangulaire, grande trappe</h3>
+  <ul>
+    <li><b>Deux angles sur le même grand côté</b> (1 et 2), au ras du cadre : ils donnent l'orientation et la longueur. Ajoute les deux autres angles (3 et 4) pour avoir le contour et la largeur.</li>
+    <li>Pour une petite plaque (moins de 40 cm), un seul point au centre suffit, avec la dimension notée en attribut (ex. « L2T », « 60 × 60 »).</li>
+    <li>Plusieurs plaques côte à côte (chambre L3T, L4T…) : lève le contour <b>de l'ensemble</b>, pas chaque plaque.</li>
+  </ul>
+
+  <h3>Fil d'eau, radier et profondeur</h3>
+  <p>Le fond d'un regard (radier, fil d'eau de la canalisation) ne se mesure pas au GNSS : l'antenne n'y verrait plus le ciel. Mesure la <b>cote tampon</b>, puis la <b>profondeur</b> du tampon jusqu'au fil d'eau, au mètre ou avec une canne graduée descendue dans le regard. <span class="k">Cote fil d'eau = cote tampon − profondeur.</span> Ne descends jamais dans un regard : c'est un espace confiné (risque de gaz).</p>
+  <div class="app"><b>Dans RTK Terrain :</b> choisis le type (Tampon eaux usées, Chambre télécom…) et renseigne « Profondeur (m) », « Dimension / modèle », « Matériau » et « Gestionnaire ». Pour une chambre télécom ou électrique, l'application propose la mesure <b>par les angles</b> : 2 angles (milieu du côté), 3 angles (centre exact) ou 4 angles (centre et contrôle des diagonales). Elle enregistre le centre, la longueur, la largeur et l'orientation. La cote du fil d'eau (cote tampon − profondeur) est ajoutée aux exports (colonne <i>z_fe</i>).</div>
+</section>
+
+<!-- ======================= 3. AVALOIRS ======================= -->
+<section class="page">
+  <h2>3. Avaloirs, grilles et caniveaux</h2>
+  <div class="row">
+    <div class="txt">
+      <h3>Grille pluviale (dans la chaussée ou le caniveau)</h3>
+      <ul>
+        <li>Petite grille : <b>1 point au centre</b>, sur un barreau.</li>
+        <li>Grande grille ou grille longue (caniveau à grille) : <b>les angles</b>, comme une chambre, ou les deux extrémités de l'axe pour une grille linéaire.</li>
+        <li>L'altitude d'une grille sert à vérifier les écoulements : prends-la sur le dessus de la grille, pas dans le vide.</li>
+      </ul>
+      <h3>Avaloir (bouche sous la bordure)</h3>
+      <ul>
+        <li>Pointe <b>au fil d'eau, devant l'ouverture</b>, au milieu de la bouche.</li>
+        <li>Pour un avaloir large, ajoute les deux extrémités de l'ouverture au fil d'eau.</li>
+        <li>Le tampon de visite de l'avaloir, s'il existe sur le trottoir, se lève à part comme un tampon.</li>
+      </ul>
+      <h3>Caniveau et points bas</h3>
+      <ul>
+        <li>Le caniveau se lève <b>à son fil d'eau</b> (le point le plus bas du profil), avec des points rapprochés autour des points bas et des avaloirs.</li>
+        <li>Un caniveau central (au milieu d'une voie) se lève de la même façon, à son axe le plus bas.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg width="250" height="250" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="250" height="110" fill="#d6d3d1"/>
+        <text x="8" y="16" fill="#44403c">trottoir</text>
+        <rect x="0" y="110" width="250" height="140" fill="#9ca3af"/>
+        <text x="8" y="242" fill="#1f2937">chaussée</text>
+        <rect x="0" y="96" width="250" height="16" fill="#f5f5f4" stroke="#78716c"/>
+        <text x="200" y="90" fill="#44403c">bordure</text>
+        <rect x="80" y="104" width="90" height="8" fill="#1f2937"/>
+        <text x="86" y="84" fill="#1f2937">ouverture</text>
+        <line x1="0" y1="114" x2="250" y2="114" stroke="#0e7490" stroke-dasharray="5 3"/>
+        <text x="182" y="128" fill="#0e7490">fil d'eau</text>
+        <circle cx="125" cy="116" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <circle cx="82" cy="116" r="4.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="168" cy="116" r="4.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+        <rect x="95" y="160" width="60" height="44" fill="#374151"/>
+        <g stroke="#9ca3af" stroke-width="3"><line x1="105" y1="160" x2="105" y2="204"/><line x1="117" y1="160" x2="117" y2="204"/><line x1="129" y1="160" x2="129" y2="204"/><line x1="141" y1="160" x2="141" y2="204"/></g>
+        <circle cx="125" cy="182" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="160" y="186" fill="#111827">grille</text>
+      </svg>
+      <figcaption>Vue de dessus. Avaloir : point au fil d'eau devant<br>l'ouverture (+ extrémités en orange). Grille : centre.</figcaption>
+    </figure>
+  </div>
+  <div class="app"><b>Dans RTK Terrain :</b> types « Avaloir » et « Grille pluviale » (catégorie Assainissement), « Caniveau » (Topographie, voirie et bâti) relié en « Ligne ».</div>
+</section>
+
+<!-- ======================= 4. BORDURES ======================= -->
+<section class="page">
+  <h2>4. Bordures et trottoirs</h2>
+  <div class="rule"><b>Le point de référence d'une bordure est son fil d'eau</b> : le pied de la bordure côté chaussée, au contact du revêtement ou du caniveau. Le PCRS lève les bordures « le long du fil d'eau uniquement, et jamais sur le nez de bordure ». Beaucoup de collectivités demandent en plus la <b>tête de bordure</b> (le haut, côté trottoir) pour connaître la hauteur de la vue.</div>
+  <figure>
+    <svg width="620" height="210" viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="11">
+      <!-- chaussée -->
+      <path d="M0 150 L300 150 L330 156 L360 152 L360 210 L0 210 Z" fill="#6b7280"/>
+      <text x="20" y="190" fill="#fff">chaussée</text>
+      <!-- caniveau -->
+      <path d="M300 150 L330 156 L360 152 L360 160 L300 160 Z" fill="#a8a29e"/>
+      <!-- bordure -->
+      <path d="M360 152 L360 80 L372 72 L388 72 L388 210 L360 210 Z" fill="#e7e5e4" stroke="#57534e" stroke-width="2"/>
+      <!-- trottoir -->
+      <path d="M388 76 L620 72 L620 210 L388 210 Z" fill="#d6d3d1"/>
+      <text x="470" y="120" fill="#44403c">trottoir</text>
+      <!-- points -->
+      <circle cx="360" cy="152" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <circle cx="388" cy="73" r="7" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <circle cx="330" cy="156" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      <!-- étiquettes -->
+      <line x1="360" y1="152" x2="250" y2="105" stroke="#dc2626"/><text x="120" y="100" fill="#dc2626" font-weight="bold">fil d'eau = pied de bordure</text>
+      <text x="150" y="114" fill="#dc2626">(point obligatoire)</text>
+      <line x1="388" y1="73" x2="430" y2="30" stroke="#2563eb"/><text x="434" y="28" fill="#2563eb" font-weight="bold">tête de bordure</text>
+      <text x="434" y="42" fill="#2563eb">(arête côté trottoir)</text>
+      <line x1="330" y1="156" x2="300" y2="185" stroke="#fde68a"/><text x="150" y="196" fill="#fde68a">fond du caniveau s'il existe</text>
+      <line x1="366" y1="76" x2="320" y2="50" stroke="#57534e"/><text x="230" y="46" fill="#57534e">nez de bordure : jamais</text>
+      <!-- hauteur de vue -->
+      <line x1="400" y1="73" x2="400" y2="152" stroke="#334155" stroke-dasharray="3 3"/><text x="404" y="140" fill="#334155">vue ≈ 14 cm</text>
+    </svg>
+    <figcaption>Coupe en travers d'une bordure avec caniveau. Rouge : point du PCRS. Bleu : demandé par la plupart des cahiers des charges des collectivités.</figcaption>
+  </figure>
+
+  <div class="row">
+    <div class="txt">
+      <h3>Comment lever un alignement de bordure</h3>
+      <ul>
+        <li><b>Par paires</b> : un point au fil d'eau, puis un point en tête juste en face (même profil). Avec la canne, pose la pointe à l'angle formé par la bordure et la chaussée pour le fil d'eau, puis sur l'arête arrière du dessus pour la tête.</li>
+        <li><b>Espacement</b> : en ligne droite, un point tous les 10 à 20 m, plus le début et la fin ; dans une courbe, tous les 1 à 3 m, assez pour que la ligne suive l'arrondi.</li>
+        <li><b>Chaque changement</b> : début et fin de courbe, changement de hauteur, joint avec une autre bordure, passage piéton, avaloir.</li>
+        <li>Une bordure posée sans caniveau : le fil d'eau est l'angle entre la bordure et l'enrobé.</li>
+      </ul>
+      <h3>Abaissés (bateaux, entrées charretières, passages piétons)</h3>
+      <ul>
+        <li>4 points au fil d'eau et 4 en tête : début de la descente, début de la partie basse, fin de la partie basse, fin de la remontée.</li>
+      </ul>
+      <h3>Trottoir lui-même</h3>
+      <ul>
+        <li>Limite arrière du trottoir (pied de façade ou de clôture) et quelques points d'altitude sur la surface pour les pentes.</li>
+        <li>Pour un profil de voirie, la plupart des cahiers des charges demandent un <b>profil en travers tous les 10 m</b> (20 m en campagne), avec un point à l'axe de la chaussée.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg width="200" height="250" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="200" height="250" fill="#9ca3af"/>
+        <path d="M120 0 L120 90 Q120 160 190 170 L200 170 L200 0 Z" fill="#d6d3d1"/>
+        <path d="M120 0 L120 90 Q120 160 190 170 L200 170" fill="none" stroke="#f5f5f4" stroke-width="7"/>
+        <g fill="#dc2626" stroke="#fff" stroke-width="1.5">
+          <circle cx="116" cy="8" r="4.5"/><circle cx="116" cy="88" r="4.5"/><circle cx="118" cy="112" r="4.5"/><circle cx="124" cy="132" r="4.5"/>
+          <circle cx="135" cy="150" r="4.5"/><circle cx="152" cy="163" r="4.5"/><circle cx="172" cy="171" r="4.5"/><circle cx="194" cy="174" r="4.5"/>
+        </g>
+        <text x="40" y="50" fill="#1f2937">20 m max.</text><text x="40" y="62" fill="#1f2937">en ligne droite</text>
+        <text x="20" y="200" fill="#1f2937">1 à 3 m dans</text><text x="20" y="212" fill="#1f2937">les courbes</text>
+        <text x="150" y="30" fill="#44403c">trottoir</text>
+      </svg>
+      <figcaption>Vue de dessus : densité des points<br>au fil d'eau le long d'une bordure.</figcaption>
+    </figure>
+  </div>
+  <div class="app"><b>Dans RTK Terrain :</b> deux types distincts, « Bordure – fil d'eau » et « Bordure – tête », puis « Ligne » pour relier les points d'un même alignement. Seule la ligne au fil d'eau devient une bordure (kerb) dans l'export OpenStreetMap.</div>
+</section>
+
+<!-- ======================= 5. BÂTI ======================= -->
+<section class="page">
+  <h2>5. Bâtiments, murs, seuils et marches</h2>
+  <div class="row">
+    <div class="txt">
+      <h3>Façades et angles de bâtiment</h3>
+      <ul>
+        <li>Le PCRS lève la façade <b>au nu du mur principal</b>, à la hauteur du soubassement, ou au niveau du trottoir s'il n'y a pas de soubassement. Les saillies au sol (perrons, rampes, emmarchements) se lèvent à part, au niveau du trottoir.</li>
+        <li>Pointe <b>au pied de l'angle</b>, au contact du mur. N'appuie pas l'antenne contre le mur : la canne doit rester verticale.</li>
+        <li>Contre une façade, la moitié du ciel est masquée et les signaux rebondissent sur le mur. Le RTK peut rester « fixe » avec plusieurs centimètres d'erreur. Moyenne plus longtemps (10 à 20 s) et vérifie que la précision reste stable.</li>
+      </ul>
+      <h3>Quand l'angle est inaccessible au GNSS</h3>
+      <p>Si le fix se perd au pied du mur, lève <b>deux points au pied de chaque façade</b>, à quelques mètres de l'angle et bien écartés l'un de l'autre, là où le fix tient. L'angle se reconstruit au bureau par l'intersection des deux droites. Une autre solution est de mesurer un point dégagé et le décalage au mètre jusqu'à l'angle.</p>
+      <h3>Murs et murets</h3>
+      <ul>
+        <li>Au sol, <b>des deux côtés</b> si le côté privé est accessible, sinon côté domaine public seulement. Points aux extrémités et à chaque changement de direction.</li>
+        <li>Note la hauteur et l'épaisseur du mur en remarque si elles sont utiles.</li>
+      </ul>
+      <h3>Seuils, portes et portails</h3>
+      <ul>
+        <li><b>Deux points au niveau du seuil</b>, de part et d'autre de l'ouverture (tableaux de la porte). Le point de seuil du PCRS est l'axe, calculé à partir de ces deux points.</li>
+        <li>L'altitude du seuil est importante (écoulement des eaux, accessibilité) : prends-la sur la pierre ou le dormant, pas sur le trottoir.</li>
+      </ul>
+      <h3>Marches et escaliers</h3>
+      <ul><li>Altitude au <b>nez de chaque marche</b> et sur le trottoir au pied de l'escalier ; contour de l'emmarchement par ses angles.</li></ul>
+    </div>
+    <figure>
+      <svg width="210" height="300" viewBox="0 0 210 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="210" height="300" fill="#e7e5e4"/>
+        <path d="M0 0 L120 0 L120 120 L0 120 Z" fill="#a8a29e" stroke="#44403c" stroke-width="3"/>
+        <text x="20" y="60" fill="#1c1917">bâtiment</text>
+        <circle cx="120" cy="120" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="130" y="118" fill="#dc2626">angle au pied</text>
+        <!-- prolongement -->
+        <line x1="120" y1="120" x2="120" y2="260" stroke="#2563eb" stroke-dasharray="4 3"/>
+        <line x1="120" y1="120" x2="0" y2="120" stroke="#2563eb" stroke-dasharray="4 3"/>
+        <circle cx="122" cy="40" r="5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/><circle cx="122" cy="80" r="5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="30" cy="122" r="5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/><circle cx="75" cy="122" r="5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+        <text x="130" y="60" fill="#2563eb">2 points sur</text><text x="130" y="72" fill="#2563eb">chaque façade</text>
+        <text x="8" y="140" fill="#2563eb">si le fix se perd</text>
+        <!-- seuil -->
+        <rect x="40" y="200" width="100" height="8" fill="#78716c"/>
+        <rect x="70" y="196" width="40" height="12" fill="#f5f5f4" stroke="#57534e"/>
+        <circle cx="70" cy="208" r="5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="110" cy="208" r="5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="90" cy="208" r="4" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="54" y="228" fill="#1c1917">seuil : 2 points,</text><text x="54" y="240" fill="#1c1917">axe calculé</text>
+      </svg>
+      <figcaption>Vue de dessus : angle de bâtiment<br>et seuil de porte.</figcaption>
+    </figure>
+  </div>
+  <div class="app"><b>Dans RTK Terrain :</b> « Angle de bâtiment » et « Angle de mur » se mesurent au moins 10 époques. « Seuil » se mesure <b>en 2 points</b> : l'application enregistre l'axe et la largeur de l'ouverture. Relie les angles avec « Surface » pour fermer un bâtiment ; l'export OpenStreetMap en fait un bâtiment.</div>
+</section>
+
+<!-- ======================= 6. POTEAUX & ARBRES ======================= -->
+<section class="page">
+  <h2>6. Poteaux, candélabres et arbres</h2>
+  <p>Ces objets sont définis par <b>leur axe</b> (le centre du fût ou du tronc) au niveau du sol. La pointe ne peut pas aller au centre : il faut le reconstituer.</p>
+  <div class="row">
+    <div class="txt">
+      <h3>Méthode recommandée : deux points opposés</h3>
+      <ul>
+        <li>Pose la pointe <b>au pied du fût</b>, contre lui, d'un côté, puis <b>exactement à l'opposé</b>. Le centre est le milieu des deux points, et leur distance donne à peu près le diamètre.</li>
+        <li>Prends les deux points perpendiculairement à la chaussée (côté route et côté trottoir) ou parallèlement, mais toujours bien opposés.</li>
+      </ul>
+      <h3>Méthode rapide : un point plus le rayon</h3>
+      <ul>
+        <li>Un seul point au pied, côté chaussée, et le <b>diamètre</b> noté en attribut. Le centre est à un rayon derrière le point, côté opposé à la chaussée. C'est suffisant pour un poteau fin (moins de 20 cm), où l'écart reste de quelques centimètres.</li>
+      </ul>
+      <h3>Candélabres, poteaux électriques et télécom</h3>
+      <ul>
+        <li>Au <b>pied du fût, au sol</b>, pas sur le massif de fondation ni sur la platine.</li>
+        <li>Poteau carré ou rectangulaire (PCRS) : deux angles d'un même côté, puis la largeur.</li>
+        <li>Note le type (simple, double crosse), la hauteur approximative et le gestionnaire.</li>
+      </ul>
+      <h3>Arbres</h3>
+      <ul>
+        <li>Le PCRS place l'arbre « en axe du tronc, à hauteur du terrain naturel, hors éventuel monticule au pied ». Utilise les deux points opposés au pied du tronc, sur le sol naturel.</li>
+        <li>Certaines collectivités demandent aussi un point de sol à 0,50 m de l'arbre côté voie, le <b>diamètre du tronc à 1,50 m</b> du sol et l'inclinaison éventuelle.</li>
+        <li>Sous un grand arbre, le feuillage coupe les satellites : attends un fix stable, ou lève un point dégagé avec le décalage mesuré au mètre.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg width="210" height="320" viewBox="0 0 210 320" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial" font-size="10">
+        <rect x="0" y="0" width="210" height="150" fill="#e7e5e4"/>
+        <circle cx="105" cy="75" r="30" fill="#78716c" stroke="#44403c" stroke-width="3"/>
+        <circle cx="75" cy="75" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="40" y="60" fill="#dc2626">A</text>
+        <circle cx="135" cy="75" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="160" y="60" fill="#dc2626">B</text>
+        <line x1="75" y1="75" x2="135" y2="75" stroke="#dc2626" stroke-dasharray="3 2"/>
+        <circle cx="105" cy="75" r="5" fill="#fff" stroke="#0e7490" stroke-width="3"/>
+        <text x="105" y="125" text-anchor="middle" fill="#0e7490">centre = milieu de A et B</text>
+        <text x="105" y="140" text-anchor="middle" fill="#1c1917">vue de dessus</text>
+        <!-- vue de côté candélabre -->
+        <rect x="0" y="150" width="210" height="170" fill="#f8fafc"/>
+        <rect x="98" y="170" width="14" height="120" fill="#94a3b8"/>
+        <path d="M112 174 Q140 168 160 176" stroke="#94a3b8" stroke-width="6" fill="none"/>
+        <rect x="80" y="290" width="50" height="10" fill="#cbd5e1"/>
+        <line x1="20" y1="300" x2="190" y2="300" stroke="#334155" stroke-width="2"/>
+        <circle cx="97" cy="300" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <circle cx="113" cy="300" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="20" y="284" fill="#dc2626">au pied du fût</text>
+        <text x="138" y="294" fill="#64748b">massif : non</text>
+        <text x="105" y="315" text-anchor="middle" fill="#1c1917">vue de côté</text>
+      </svg>
+      <figcaption>Deux points opposés au pied :<br>le centre est leur milieu.</figcaption>
+    </figure>
+  </div>
+  <div class="app"><b>Dans RTK Terrain :</b> poteaux, candélabres, feux, poteaux incendie, arbres et souches se mesurent <b>en 2 points opposés</b> : « Mesurer A », puis « Mesurer B ». L'application enregistre un seul point au centre et remplit le diamètre (ou la dimension pour un arbre). Pour un poteau fin, décoche la case de mesure en 2 points pour revenir à un seul point.</div>
+</section>
+
+<!-- ======================= 7. COFFRETS & MOBILIER ======================= -->
+<section class="page">
+  <h2>7. Coffrets, bouches à clé, poteaux incendie et mobilier</h2>
+  <h3>Coffrets et armoires (électricité, télécom, gaz, éclairage)</h3>
+  <ul>
+    <li><b>Deux angles de la face avant</b> (côté porte), au sol. La profondeur se note en attribut, ou se mesure avec les deux angles arrière s'ils sont accessibles.</li>
+    <li>Coffret encastré dans un mur ou une clôture : les deux angles de la façade du coffret, au niveau du sol.</li>
+    <li>Note le gestionnaire (Enedis, GRDF, Orange…) et le modèle s'il est lisible.</li>
+  </ul>
+  <div class="app"><b>Dans RTK Terrain :</b> coffrets et armoires se mesurent <b>par les angles</b>, comme les chambres. Avec seulement les deux angles de la face avant, le point est placé au milieu de cette face et la longueur est enregistrée.</div>
+  <h3>Bouches à clé (eau, gaz)</h3>
+  <ul><li>Pointe <b>au centre du couvercle</b>. Cote sur le dessus du couvercle. Indique le réseau (eau ou gaz) : la couleur ou l'inscription du couvercle le dit souvent.</li></ul>
+  <h3>Poteaux et bouches incendie</h3>
+  <ul>
+    <li>Poteau incendie : au pied, comme un poteau (deux points opposés ou un point plus le rayon). Bouche incendie enterrée : centre du couvercle.</li>
+    <li>Note le diamètre nominal (80, 100, 150) inscrit sur l'appareil.</li>
+  </ul>
+  <h3>Mobilier urbain</h3>
+  <table>
+    <tr><th>Objet</th><th>Où poser la pointe</th></tr>
+    <tr><td>Potelet, borne, plot</td><td>Centre au pied (petit diamètre : un point contre le fût suffit)</td></tr>
+    <tr><td>Panneau de signalisation</td><td>Pied du mât, au sol ; note le code du panneau</td></tr>
+    <tr><td>Banc, table</td><td>Deux angles du côté le plus long, au sol (sous l'assise)</td></tr>
+    <tr><td>Corbeille, borne de recharge, boîte aux lettres</td><td>Centre au pied</td></tr>
+    <tr><td>Abribus</td><td>Angles au sol des montants (au moins deux, côté chaussée)</td></tr>
+    <tr><td>Conteneur enterré</td><td>Angles de la plateforme ou centre de la trappe</td></tr>
+    <tr><td>Passage piéton</td><td>Points de la ligne d'arrêt ou angles des bandes extrêmes ; abaissés comme au §4</td></tr>
+  </table>
+  <h3>Repères et bornes de propriété</h3>
+  <ul>
+    <li>Repère de nivellement, clou, borne : <b>au centre exact</b> du repère (le trou de la borne, la croix du clou), avec mesure moyennée longue (20 à 30 s). RTK Terrain impose 30 époques pour un repère et 20 pour une borne.</li>
+    <li>Une borne de propriété ne se « fixe » pas par GNSS : un relevé de bornes ne remplace pas le travail du géomètre-expert.</li>
+  </ul>
+</section>
+
+<!-- ======================= 8. RÉCAPITULATIF ======================= -->
+<section class="page">
+  <h2>8. Tableau récapitulatif</h2>
+  <table>
+    <tr><th style="width:21%">Objet</th><th style="width:33%">Où poser la pointe</th><th style="width:12%">Points</th><th>À noter</th></tr>
+    <tr><td>Tampon rond</td><td>Centre du couvercle</td><td>1</td><td>Réseau, profondeur, matériau, diamètre</td></tr>
+    <tr><td>Chambre / plaque rectangulaire</td><td>Angles au ras du cadre (1 et 2 sur le grand côté)</td><td>2 à 4</td><td>Modèle (L2T…), profondeur, gestionnaire</td></tr>
+    <tr><td>Grille</td><td>Centre (petite) ou angles (grande)</td><td>1 à 4</td><td>Dimension</td></tr>
+    <tr><td>Avaloir</td><td>Fil d'eau devant l'ouverture, au milieu</td><td>1 à 3</td><td>Longueur de l'ouverture</td></tr>
+    <tr><td>Bordure</td><td>Fil d'eau (pied côté chaussée) + tête (arête côté trottoir)</td><td>par paires, 10–20 m, 1–3 m en courbe</td><td>Hauteur de vue, type</td></tr>
+    <tr><td>Abaissé, bateau</td><td>Fil d'eau et tête aux 4 changements de pente</td><td>8</td><td>—</td></tr>
+    <tr><td>Caniveau</td><td>Fil d'eau (point bas du profil)</td><td>tous les 10–20 m</td><td>—</td></tr>
+    <tr><td>Angle de bâtiment</td><td>Pied de l'angle, nu du mur ; sinon 2 points par façade</td><td>1 (ou 4)</td><td>Moyenne longue</td></tr>
+    <tr><td>Mur, muret</td><td>Au sol, de chaque côté accessible</td><td>extrémités + changements</td><td>Hauteur, épaisseur</td></tr>
+    <tr><td>Seuil, porte</td><td>Deux tableaux au niveau du seuil</td><td>2</td><td>Altitude du seuil</td></tr>
+    <tr><td>Marche</td><td>Nez de marche + trottoir au pied</td><td>2 par marche</td><td>—</td></tr>
+    <tr><td>Poteau, candélabre</td><td>Pied du fût, deux points opposés</td><td>2 (ou 1 + rayon)</td><td>Diamètre, type, gestionnaire</td></tr>
+    <tr><td>Arbre</td><td>Pied du tronc sur le sol naturel, deux points opposés</td><td>2</td><td>Diamètre à 1,50 m, essence</td></tr>
+    <tr><td>Coffret, armoire</td><td>Deux angles de la face avant, au sol</td><td>2</td><td>Profondeur, gestionnaire</td></tr>
+    <tr><td>Bouche à clé</td><td>Centre du couvercle</td><td>1</td><td>Eau ou gaz</td></tr>
+    <tr><td>Poteau incendie</td><td>Pied, deux points opposés</td><td>2</td><td>Diamètre nominal</td></tr>
+    <tr><td>Repère, borne</td><td>Centre exact, moyenne 20–30 s</td><td>1</td><td>Numéro, altitude connue</td></tr>
+  </table>
+
+  <p class="small">Les types de la catégorie OpenStreetMap se mesurent toujours en un seul point.</p>
+  <h3>Les cinq réflexes</h3>
+  <ol>
+    <li><b>Bulle centrée</b> à chaque point : 1° d'inclinaison sur une canne de 2 m, c'est 3,5 cm d'erreur.</li>
+    <li><b>Hauteur de canne juste</b>, revérifiée à chaque changement.</li>
+    <li><b>RTK fixe</b> et précision stable ; moyenne plus longue près des murs et sous les arbres.</li>
+    <li><b>Pointe au sol</b>, à l'endroit qui définit l'objet : centre, angle, fil d'eau ou pied.</li>
+    <li><b>Contrôle sur repère</b> au début et à la fin du levé.</li>
+  </ol>
+
+  <h3>Sources</h3>
+  <ul class="small">
+    <li>CNIG, <i>PCRS – Plan Corps de Rue Simplifié, standard de données v1.0</i> : bordures au fil d'eau, façades au nu du mur, affleurants centrés, arbres en axe du tronc, seuils, classes de précision. cnig.gouv.fr</li>
+    <li>Dijon Métropole, <i>cahier des charges des levés topographiques</i> : bordures nivelées au fil d'eau et en tête, regards au tampon et au radier, arbres, seuils et marches, profils tous les 10 m.</li>
+    <li>Guides de relevé de voirie VRD (géomètres) : haut et pied de bordure, cote tampon et fil d'eau des regards.</li>
+    <li>Le tableau d'inclinaison est un calcul (hauteur × sinus de l'angle), pas une mesure.</li>
+  </ul>
+</section>
+
+</body>
+</html>
