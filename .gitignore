@@ -9,7 +9,6 @@ Sauvegardes_telephone/
 # Dossier de préparation Google Play (paquets signés, formulaires)
 Play_Store/
 # Réglages locaux
-.claude/
 CentipedeMap/android/local.properties
 
 # ---- Fichiers produits (reconstruits par les commandes du README) ----
