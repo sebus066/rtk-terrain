@@ -415,6 +415,83 @@ class MainActivity : Activity() {
         mainHandler.post { startActivity(Intent.createChooser(send, "Exporter le projet")) }
     }
 
+    // ---------- Mise à jour depuis GitHub ----------
+
+    fun appVersionFromJs(): String = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }.getOrDefault("")
+
+    /**
+     * Télécharge l'APK de la nouvelle version (adresse GitHub uniquement), vérifie qu'il s'agit bien de
+     * cette application et de la version annoncée, puis ouvre l'installateur d'Android.
+     */
+    fun installUpdateFromJs(json: String) {
+        Thread {
+            try {
+                val o = JSONObject(json)
+                val url = o.getString("url")
+                val expected = o.optString("version")
+                if (!url.startsWith("https://github.com/sebus066/rtk-terrain/releases/download/")) throw IOException("adresse de téléchargement refusée")
+                if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                    emit("update", JSONObject().put("state", "permission").put("text",
+                        "Autorise « RTK Terrain » à installer des applications dans la fenêtre qui s'ouvre, reviens, puis appuie de nouveau sur « Mettre à jour »."))
+                    mainHandler.post {
+                        runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                    }
+                    return@Thread
+                }
+                val dir = File(cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+                val file = File(dir, "RTK-Terrain-$expected.apk")
+                var link = java.net.URL(url)
+                var conn: java.net.HttpURLConnection
+                var hops = 0
+                while (true) {
+                    conn = link.openConnection() as java.net.HttpURLConnection
+                    conn.instanceFollowRedirects = false
+                    conn.connectTimeout = 15_000
+                    conn.readTimeout = 30_000
+                    conn.setRequestProperty("User-Agent", "RtkTerrain/${appVersionFromJs()}")
+                    val code = conn.responseCode
+                    if (code in 300..399 && hops < 5) {
+                        val next = java.net.URL(link, conn.getHeaderField("Location"))
+                        if (next.protocol != "https") throw IOException("redirection non sécurisée")
+                        conn.disconnect(); link = next; hops++; continue
+                    }
+                    if (code != 200) throw IOException("téléchargement refusé (code $code)")
+                    break
+                }
+                val total = conn.contentLengthLong
+                var done = 0L
+                var lastPct = -1
+                conn.inputStream.use { input ->
+                    file.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            val pct = if (total > 0) (done * 100 / total).toInt() else 0
+                            if (pct != lastPct) { lastPct = pct; emit("update", JSONObject().put("state", "progress").put("percent", pct)) }
+                        }
+                    }
+                }
+                conn.disconnect()
+                if (total > 0 && done != total) throw IOException("fichier incomplet")
+                // Contrôle du paquet : même application, version annoncée (Android vérifie ensuite la signature)
+                @Suppress("DEPRECATION")
+                val info = packageManager.getPackageArchiveInfo(file.path, 0) ?: throw IOException("fichier APK illisible")
+                if (info.packageName != packageName) throw IOException("ce fichier n'est pas une mise à jour de cette application (${info.packageName})")
+                if (expected.isNotEmpty() && info.versionName != expected) throw IOException("version ${info.versionName} au lieu de $expected")
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                val install = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                emit("update", JSONObject().put("state", "ready"))
+                mainHandler.post { startActivity(install) }
+            } catch (e: Exception) {
+                emit("update", JSONObject().put("state", "error").put("text", e.message ?: "erreur"))
+            }
+        }.start()
+    }
+
     // ---------- Bluetooth ----------
 
     /** Autorisations Bluetooth : « appareils à proximité » (Android 12+) ou localisation pour la recherche BLE (Android 11 et moins). */
@@ -701,6 +778,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun vibrate(json: String) = activity.vibrateFromJs(json)
         @JavascriptInterface fun autoBackup(json: String) = activity.autoBackupFromJs(json)
         @JavascriptInterface fun printPdf(json: String) = activity.printPdfFromJs(json)
+        @JavascriptInterface fun appVersion(): String = activity.appVersionFromJs()
+        @JavascriptInterface fun installUpdate(json: String) = activity.installUpdateFromJs(json)
         @JavascriptInterface fun listBluetooth(scan: Boolean) = activity.listBluetoothFromJs(scan)
         @JavascriptInterface fun openBluetoothSettings() = activity.openBluetoothSettingsFromJs()
     }

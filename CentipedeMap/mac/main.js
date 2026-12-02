@@ -1,5 +1,5 @@
 // CentipedeMap pour Mac : fenêtre Electron + module GNSS (USB ou TCP) + correction NTRIP Centipède.
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const net = require('net');
@@ -112,6 +112,11 @@ function connect(cfg) {
   }
 }
 
+// Mises à jour : version installée et page de téléchargement GitHub (seule adresse autorisée)
+ipcMain.on('native:appVersion', e => { e.returnValue = app.getVersion(); });
+ipcMain.on('native:openExternal', (_e, url) => {
+  if (typeof url === 'string' && url.startsWith('https://github.com/sebus066/rtk-terrain/')) shell.openExternal(url);
+});
 ipcMain.on('native:connect', (_e, json) => connect(JSON.parse(json)));
 
 // Commande texte envoyée au récepteur (ex. « gngga 1 », « saveconfig »)

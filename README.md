@@ -6,7 +6,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 
 ## Télécharger
 
-**Android** : [dernière version (APK)](https://github.com/sebus066/rtk-terrain/releases/latest). Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande.
+**Android** : [dernière version (APK)](https://github.com/sebus066/rtk-terrain/releases/latest). Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande. À partir de la version 1.1.0, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (Outils › Application).
 
 ## Fonctions
 

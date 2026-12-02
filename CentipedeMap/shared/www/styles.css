@@ -365,3 +365,8 @@ dialog#dlgAttrs menu button { width: auto; margin: 0; }
 .dock-multi { display: flex; gap: 8px; margin-bottom: 8px; }
 .dock .dock-multi button { flex: 1; height: 40px; background: rgba(255,255,255,.96); color: var(--accent-2); font-weight: 600; font-size: 14px; }
 body.multi-on #btnDockPhoto, body.multi-on #btnPhotoLast { display: none !important; }
+
+/* Mises à jour */
+#dlgUpdate { max-width: 460px; }
+.upd-notes { max-height: 40vh; overflow: auto; white-space: pre-wrap; font-size: 13px; background: #f1f5f9; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+#dlgUpdate .progress { margin: 8px 0; }

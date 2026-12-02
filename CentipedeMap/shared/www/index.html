@@ -228,6 +228,14 @@
           <label class="check"><input type="checkbox" id="alertVibrate" checked> Vibrations (téléphone)</label>
           <button id="btnAlertTest" class="btn btn-secondary">Tester</button>
         </section>
+
+        <section class="card" id="updCard">
+          <h3>Application</h3>
+          <p class="hint" id="updVersion">RTK Terrain</p>
+          <label class="check"><input type="checkbox" id="updAuto" checked> Rechercher les mises à jour automatiquement (sur GitHub, une fois par jour)</label>
+          <button id="btnUpdCheck" class="btn btn-secondary">Rechercher une mise à jour</button>
+          <p class="hint" id="updState"></p>
+        </section>
       </div>
       <button id="btnBack" class="menu-back">Retour à la carte</button>
     </aside>
@@ -561,6 +569,19 @@
     </menu>
   </dialog>
 
+  <dialog id="dlgUpdate">
+    <h3 id="updTitle">Nouvelle version</h3>
+    <p id="updIntro" class="hint"></p>
+    <div id="updNotes" class="upd-notes"></div>
+    <div class="progress hidden" id="updProgress"><i></i></div>
+    <p id="updMsg" class="hint"></p>
+    <menu>
+      <button id="btnUpdSkip" class="small">Ignorer cette version</button>
+      <button id="btnUpdLater" class="small">Plus tard</button>
+      <button id="btnUpdGo" class="small primary">Mettre à jour</button>
+    </menu>
+  </dialog>
+
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
 
   <div id="toast" class="toast hidden"></div>
@@ -576,5 +597,6 @@
   <script src="importers.js"></script>
   <script src="app.js"></script>
   <script src="tools.js"></script>
+  <script src="updater.js"></script>
 </body>
 </html>

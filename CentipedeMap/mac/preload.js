@@ -9,7 +9,9 @@ contextBridge.exposeInMainWorld('native', {
   sourceTable: json => ipcRenderer.send('native:sourceTable', json),
   saveFile: json => ipcRenderer.send('native:saveFile', json),
   autoBackup: json => ipcRenderer.send('native:autoBackup', json),
-  printPdf: json => ipcRenderer.send('native:printPdf', json)
+  printPdf: json => ipcRenderer.send('native:printPdf', json),
+  appVersion: () => ipcRenderer.sendSync('native:appVersion'),
+  openExternal: url => ipcRenderer.send('native:openExternal', url)
 });
 
 // Événements natifs -> page (window.postMessage, lu par app.js)
