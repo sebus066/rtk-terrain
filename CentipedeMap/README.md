@@ -32,7 +32,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 - **Lignes et surfaces** : relient des points mesurés ; longueur, surface et périmètre sur l'ellipsoïde (vraie grandeur au sol).
 - **Attributs** : état, matériau, diamètre, dimension, profondeur, gestionnaire selon la catégorie du type.
 - **Contrôle sur repère** : écart plan et Z entre mesure et coordonnées connues (conforme : 3 cm en plan, 5 cm en Z).
-- **Cimetière** : catégorie dédiée ; tombe mesurée par 2 à 4 angles (méthode « tombe ») avec numérotation automatique ; gabarit (largeur, longueur, écart, passage) calculé en médiane sur les tombes relevées ; emplacements disponibles calculés par rang dans chaque limite de carré, en évitant allées et obstacles ; tableau des concessions en CSV ; contours des tombes en couche `_tombes` (Shapefile), polygones (GeoJSON, KML) et calques `TOMBE_<STATUT>` (DXF).
+- **Cimetière** : catégorie dédiée ; tombe mesurée par 2 à 4 angles (méthode « tombe ») avec numérotation automatique ; tombe à croix seule en un point, contour estimé au gabarit et aligné sur les tombes voisines ; gabarit (largeur, longueur, écart, passage) calculé en médiane sur les tombes relevées ; emplacements disponibles calculés par rang dans chaque limite de carré, en évitant allées et obstacles ; tableau des concessions en CSV ; contours des tombes en couche `_tombes` (Shapefile), polygones (GeoJSON, KML) et calques `TOMBE_<STATUT>` (DXF).
 - **Rapport de levé** : synthèse, plan, contrôles, points, lignes, implantations et photos ; PDF sur Mac, « Enregistrer au format PDF » sur Android.
 
 ## Contrat entre l'interface et le natif

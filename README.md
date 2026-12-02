@@ -23,7 +23,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
   - cote du fil d'eau calculée à partir de la profondeur.
 - **Cimetière** :
   - sépultures (tombe, caveau, cavurne, columbarium…) numérotées automatiquement carré / rang / numéro ;
-  - tombe mesurée par ses angles (2 angles et la profondeur au ruban suffisent), point déporté ;
+  - tombe mesurée par ses angles (2 angles et la profondeur au ruban suffisent), tombe à croix seule en un point (contour estimé), point déporté ;
   - taille standard d'une tombe calculée depuis les relevés et recherche des emplacements encore disponibles ;
   - tableau des concessions (CSV) et contours des tombes dans les exports.
 - **Lignes, surfaces, photos et attributs** : état, matériau, diamètre, profondeur, gestionnaire.

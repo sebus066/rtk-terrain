@@ -10,8 +10,8 @@
   const { map, esc, toast } = CM;
 
   // Objets numérotés (carré-rang-numéro) ; les autres objets du cimetière gardent la numérotation par type
-  const NUMBERED = ['CIM_TOMBE', 'CIM_CAVEAU', 'CIM_LIBRE', 'CIM_CAVURNE', 'CIM_COLUMBARIUM', 'CIM_OSSUAIRE'];
-  const SEPULTURE = { CIM_TOMBE: 'Pleine terre', CIM_CAVEAU: 'Caveau', CIM_CAVURNE: 'Cavurne', CIM_COLUMBARIUM: 'Case de columbarium', CIM_OSSUAIRE: 'Ossuaire' };
+  const NUMBERED = ['CIM_TOMBE', 'CIM_CROIX', 'CIM_CAVEAU', 'CIM_LIBRE', 'CIM_CAVURNE', 'CIM_COLUMBARIUM', 'CIM_OSSUAIRE'];
+  const SEPULTURE = { CIM_TOMBE: 'Pleine terre', CIM_CROIX: 'Pleine terre', CIM_CAVEAU: 'Caveau', CIM_CAVURNE: 'Cavurne', CIM_COLUMBARIUM: 'Case de columbarium', CIM_OSSUAIRE: 'Ossuaire' };
   // Obstacles ponctuels pour la recherche de places (rayon en mètres)
   const OBSTACLES = { CIM_COLUMBARIUM: 1.0, CIM_OSSUAIRE: 1.0, CIM_JARDIN: 2.0, CIM_POINT_EAU: 0.6, CIM_MONUMENT: 1.0, CIM_PORTAIL: 1.0, VEG_ARBRE: 0.6, VEG_SOUCHE: 0.4, MOB_BANC: 1.0, MOB_CORBEILLE: 0.4 };
   const STATUS_COLORS = { 'Occupée': '#475569', 'Libre': '#16a34a', 'Réservée': '#ea580c', 'À reprendre': '#dc2626' };
@@ -66,6 +66,10 @@
       ? `Carré ${a.cim_carre || '?'} · rang ${a.cim_rang || '?'} · n° ${a.cim_num || '?'}${num($('cimRuban').value) > 0 ? ` · ruban ${num($('cimRuban').value).toFixed(2)} m` : ''}`
       : '';
     $('cimRubanWrap').classList.toggle('hidden', !(t.method === 'tomb'));
+    const croix = t.code === 'CIM_CROIX';
+    $('cimCroixHint').classList.toggle('hidden', !croix);
+    $('cimTombHint').classList.toggle('hidden', croix);
+    renderCroixBar();
   }
   let lastType = null;
   CM.hooks.tick.push(() => { if (CM.typeStore.current !== lastType) { lastType = CM.typeStore.current; renderCimUi(); CM.refreshName(); } });
@@ -129,6 +133,7 @@
       if (cimOpts.keep) CM.attrForm.set(reset);
       else { CM.attrForm.clear(['cim_carre', 'cim_rang', 'cim_num']); if (reset.cim_num) CM.attrForm.set({ cim_num: reset.cim_num }); }
       $('cimRuban').value = '';
+      if (pt.type_code === 'CIM_CROIX' && !Array.isArray(pt.cim_poly)) placeCross(p, pt);
     } else {
       // Allées, limites, murs… : pas de rang ni d'occupation
       ['cim_rang', 'cim_num', 'cim_statut', 'cim_type', 'cim_duree', 'cim_echeance', 'cim_places', 'cim_concession'].forEach(k => delete pt.attrs[k]);
@@ -152,13 +157,108 @@
       if (!Array.isArray(q.cim_poly)) return;
       const st = (q.attrs && q.attrs.cim_statut) || '';
       const c = STATUS_COLORS[st] || '#6d28d9';
-      L.polygon(q.cim_poly, { color: c, weight: 2, fillColor: c, fillOpacity: st === 'Libre' ? 0.35 : 0.18, dashArray: q.calcule ? '5 4' : null })
+      L.polygon(q.cim_poly, { color: c, weight: 2, fillColor: c, fillOpacity: st === 'Libre' ? 0.35 : 0.18, dashArray: q.calcule ? '5 4' : (q.cim_croix ? '2 4' : null) })
         .bindTooltip(`${esc(q.name)} · ${esc(q.type)}${st ? ` · ${esc(st)}` : ''}${q.largeur_m ? ` · ${f2(q.largeur_m)} × ${f2(q.longueur_m)} m` : ''}${q.calcule ? ' · calculé, à vérifier' : ''}`)
         .addTo(tombLayer);
     });
   }
   CM.hooks.pointsRendered.push(p => { drawTombs(p); renderGabFields(p); });
   CM.hooks.projectChanged.push(() => { proposal = null; freeLayer.clearLayers(); $('cimFreeMsg').textContent = ''; $('cimFreeList').innerHTML = ''; $('cimFreeActions').classList.add('hidden'); });
+
+  // ---------------------------------------------------------------------
+  // Croix seule : un point au pied de la croix, la tombe est dessinée à la taille du gabarit,
+  // dans le sens des tombes voisines déjà levées (la croix se trouve sur le même bord qu'elles)
+  // ---------------------------------------------------------------------
+  let lastCross = null;   // {projectId, id}
+  const deg = th => ((th * 180 / Math.PI) % 360 + 360) % 360;
+
+  function orientCross(p, pt) {
+    const F = frame(pt);
+    const a = pt.attrs || {};
+    const near = measuredTombs(p, F).filter(t => t.q !== pt && !t.q.calcule)
+      .map(t => {
+        const sameRow = t.q.attrs && a.cim_rang && String(t.q.attrs.cim_rang) === String(a.cim_rang) && String(t.q.attrs.cim_carre || '') === String(a.cim_carre || '');
+        const d = Math.hypot(t.center[0], t.center[1]);
+        return { t, d, score: d + (sameRow ? 0 : 3) };
+      })
+      .filter(x => x.d < 12).sort((x, y) => x.score - y.score);
+    if (near.length) {
+      const n = near[0].t;
+      // Position de la croix dans le repère de la voisine : plus près de son bord avant ou de son bord arrière ?
+      const [, v] = toUV([-n.center[0], -n.center[1]], n.theta);
+      const half = (n.l || gabOf(p).l) / 2;
+      return { theta: n.theta, side: Math.abs(v + half) <= Math.abs(v - half) ? 1 : -1, src: `alignée sur ${n.q.name}` };
+    }
+    // Aucune voisine : rangs parallèles au plus long côté du carré, sinon le sens de la dernière croix
+    const byId = new Map(p.points.map(q => [q.id, q]));
+    const reg = (p.shapes || []).filter(s => s.kind === 'polygon' && s.type_code === 'CIM_CARRE')
+      .map(s => s.vertices.map(id => byId.get(id)).filter(Boolean).map(q => F.xy(q.lat, q.lon)))
+      .find(poly => poly.length >= 3 && insidePoly([0, 0], poly));
+    const prev = cimOpts.lastCross || null;
+    if (reg) {
+      let best = 0, bl = 0;
+      reg.forEach((q1, i) => { const q2 = reg[(i + 1) % reg.length]; const L = Math.hypot(q2[0] - q1[0], q2[1] - q1[1]); if (L > bl) { bl = L; best = Math.atan2(q2[0] - q1[0], q2[1] - q1[1]) + Math.PI / 2; } });
+      return { theta: best, side: prev ? prev.side : 1, src: 'sens du carré, à vérifier', guess: true };
+    }
+    if (prev) return { theta: prev.theta, side: prev.side, src: 'sens de la croix précédente, à vérifier', guess: true };
+    return { theta: 0, side: 1, src: 'sens par défaut (nord), à vérifier', guess: true };
+  }
+
+  function drawCross(p, pt) {
+    const g = gabOf(p);
+    const { theta, side } = pt.cim_croix;
+    const F = frame(pt);
+    const v0 = side > 0 ? 0 : -g.l, v1 = side > 0 ? g.l : 0;
+    // Avant gauche, avant droit, arrière droit, arrière gauche (axe de profondeur = theta)
+    pt.cim_poly = [[-g.w / 2, v0], [g.w / 2, v0], [g.w / 2, v1], [-g.w / 2, v1]].map(c => F.ll(fromUV(c, theta)));
+    pt.largeur_m = g.w;
+    pt.longueur_m = g.l;
+    pt.orientation_deg = deg(theta);
+    pt.methode = `croix seule : contour estimé (gabarit ${f2(g.w)} × ${f2(g.l)} m, ${pt.cim_croix.src})`;
+  }
+
+  function placeCross(p, pt) {
+    pt.cim_croix = orientCross(p, pt);
+    drawCross(p, pt);
+    cimOpts.lastCross = { theta: pt.cim_croix.theta, side: pt.cim_croix.side };
+    saveOpts();
+    lastCross = { projectId: p.id, id: pt.id };
+    setTimeout(() => toast(`${pt.name} : tombe dessinée, ${pt.cim_croix.src}`), 1600);
+  }
+
+  function currentCross() {
+    const p = CM.active();
+    if (!p || !lastCross || lastCross.projectId !== p.id) return null;
+    const pt = p.points.find(q => q.id === lastCross.id);
+    return pt && pt.cim_croix ? { p, pt } : null;
+  }
+  function renderCroixBar() {
+    const c = currentCross();
+    const on = !!c && CM.currentType().code === 'CIM_CROIX';
+    $('cimCroixBar').classList.toggle('hidden', !on);
+    $('dockCroixFlip').classList.toggle('hidden', !on);
+    if (on) $('cimCroixMsg').textContent = `Dernière croix ${c.pt.name} : ${c.pt.cim_croix.src}. Orientation ${Math.round(c.pt.orientation_deg)}°.`;
+  }
+  function fixCross(change) {
+    const c = currentCross();
+    if (!c) return;
+    const k = c.pt.cim_croix;
+    if (change === 'flip') k.side = -k.side;
+    else k.theta = (k.theta + Math.PI / 2) % (2 * Math.PI);
+    k.src = 'sens corrigé à la main';
+    delete k.guess;
+    drawCross(c.p, c.pt);
+    cimOpts.lastCross = { theta: k.theta, side: k.side };
+    saveOpts();
+    CM.save();
+    CM.renderPoints();
+    renderCroixBar();
+    toast(change === 'flip' ? `${c.pt.name} : tombe retournée` : `${c.pt.name} : tombe pivotée d’un quart de tour`);
+  }
+  $('btnCroixFlip').addEventListener('click', () => fixCross('flip'));
+  $('dockCroixFlip').addEventListener('click', () => fixCross('flip'));
+  $('btnCroixTurn').addEventListener('click', () => fixCross('turn'));
+  CM.hooks.projectChanged.push(() => { lastCross = null; renderCroixBar(); });
 
   // ---------------------------------------------------------------------
   // Gabarit de tombe : réglé à la main ou calculé d'après les tombes levées
@@ -188,7 +288,7 @@
     // Axe de profondeur : du milieu de l'avant (A, B) au milieu de l'arrière
     const front = [(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2], backM = [(c[2][0] + c[3][0]) / 2, (c[2][1] + c[3][1]) / 2];
     const theta = Math.atan2(backM[0] - front[0], backM[1] - front[1]);
-    return { q, c, center, theta, w: q.largeur_m, l: q.longueur_m, estimated: /estimée/.test(q.methode || ''), libre: (q.attrs && q.attrs.cim_statut) === 'Libre' };
+    return { q, c, center, theta, w: q.largeur_m, l: q.longueur_m, estimated: /estim/.test(q.methode || ''), libre: (q.attrs && q.attrs.cim_statut) === 'Libre' };
   }
   const toUV = (pt, th) => [pt[0] * Math.cos(th) - pt[1] * Math.sin(th), pt[0] * Math.sin(th) + pt[1] * Math.cos(th)];   // u le long du rang, v en profondeur
   const fromUV = ([u, v], th) => [u * Math.cos(th) + v * Math.sin(th), -u * Math.sin(th) + v * Math.cos(th)];
