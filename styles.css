@@ -370,3 +370,9 @@ body.multi-on #btnDockPhoto, body.multi-on #btnPhotoLast { display: none !import
 #dlgUpdate { max-width: 460px; }
 .upd-notes { max-height: 40vh; overflow: auto; white-space: pre-wrap; font-size: 13px; background: #f1f5f9; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
 #dlgUpdate .progress { margin: 8px 0; }
+/* Fenêtre de mise à jour : tient dans la largeur d'un téléphone */
+dialog#dlgUpdate { width: min(calc(100% - 24px), 520px); max-width: calc(100% - 24px); box-sizing: border-box; }
+dialog#dlgUpdate .upd-notes { overflow-wrap: anywhere; }
+dialog#dlgUpdate menu { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0; margin: 14px 0 0; }
+dialog#dlgUpdate menu button { width: auto; margin: 0; height: 40px; }
+dialog#dlgUpdate menu button.primary { flex: 1 1 100%; }
