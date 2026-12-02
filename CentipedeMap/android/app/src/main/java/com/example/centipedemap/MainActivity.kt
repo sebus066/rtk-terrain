@@ -84,12 +84,20 @@ class MainActivity : Activity() {
     @Volatile private var rtcmBytes = 0L
     @Volatile private var rxBytes = 0L      // octets reçus du module
     @Volatile private var rxLines = 0L      // phrases NMEA reçues du module
+    @Volatile private var linkStartAt = 0L  // début de la connexion (diagnostic)
     private var linkText = ""
     /** Statut du module toutes les 2 s : octets et phrases reçus, pour diagnostiquer un mauvais port ou débit. */
     private val rxTick = object : Runnable {
         override fun run() {
             if (link != null) {
-                status(true, "$linkText · reçu $rxBytes octets, $rxLines phrases NMEA")
+                val secs = (SystemClock.elapsedRealtime() - linkStartAt) / 1000
+                val hint = when {
+                    secs < 6 -> ""
+                    rxBytes == 0L -> " · Rien n'arrive : vérifie que le récepteur envoie du NMEA sur ce port (ou sur ce Bluetooth)"
+                    rxLines == 0L -> " · Données illisibles : mauvais débit, essaie 115200, 38400 ou 9600 bauds"
+                    else -> ""
+                }
+                status(true, "$linkText · reçu $rxBytes octets, $rxLines phrases NMEA$hint")
                 mainHandler.postDelayed(this, 2000)
             }
         }
@@ -634,6 +642,9 @@ class MainActivity : Activity() {
         val port: UsbSerialPort = driver.ports[portIndex]
         port.open(connection)
         port.setParameters(baud, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
+        // Beaucoup de récepteurs en USB natif (CDC) n'envoient rien tant que DTR n'est pas levé (le Mac le fait d'office)
+        runCatching { port.setDTR(true) }
+        runCatching { port.setRTS(true) }
         startLink(UsbLink(port), cfg.getJSONObject("ntrip"), "Module USB connecté ($baud bauds)")
     }
 
@@ -651,6 +662,7 @@ class MainActivity : Activity() {
         linkText = text
         rxBytes = 0
         rxLines = 0
+        linkStartAt = SystemClock.elapsedRealtime()
         status(true, text)
         mainHandler.post(rxTick)
         lastRxAt = SystemClock.elapsedRealtime()
