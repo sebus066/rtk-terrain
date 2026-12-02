@@ -12,7 +12,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 ## Structure
 
 - `shared/www/` : interface commune.
-  - `app.js` : carte, connexion, voyants, mesure, suivi, projets et points.
+  - `app.js` : carte, connexion, voyants, mesure, projets et points.
   - `tools.js` : outils de terrain (sauvegarde, hors connexion, alertes, import, implantation, photos, lignes et surfaces, attributs, contrôle sur repère, rapport).
   - `exporters.js` (Shapefile, GML + XSD, DXF, CSV, GeoJSON, KML, GPX, dossier complet), `importers.js`, `projection.js` (Lambert 93, CC42 à CC50, sens direct et inverse), `geoid.js` + `raf20.js` (IGN69), `types.js` (types et attributs), `storage.js` (IndexedDB).
   - `vendor/leaflet/` : moteur de carte intégré (démarrage sans réseau).
@@ -24,7 +24,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 - **Sauvegarde** : « Sauvegarder tout » (fichier JSON avec photos et fichiers importés) et « Restaurer » (fusion, rien n'est effacé). Sauvegarde automatique : Android dans `Téléchargements/CentipedeMap/`, Mac dans `Documents/CentipedeMap/`.
 - **Hors connexion** : moteur de carte intégré ; tuiles consultées gardées ; « Enregistrer la zone affichée » pour Plan IGN, photo aérienne et cadastre (8 000 tuiles au plus par zone).
 - **Alertes** : sons et vibrations à la perte et au retour du RTK fixe, des corrections, des positions ; bip à chaque point enregistré.
-- **Arrière-plan (Android)** : un service de premier plan avec notification garde la lecture du module, la correction et le suivi actifs écran éteint.
+- **Arrière-plan (Android)** : un service de premier plan avec notification garde la lecture du module et la correction actives écran éteint.
 - **Import** : Shapefile (.zip ou .shp + .dbf + .prj), DXF, GeoJSON, KML, GPX, CSV ; système détecté (Lambert 93, CC, WGS 84) ou choisi.
 - **Implantation** : point du projet, d'un fichier importé, saisi ou touché sur la carte ; distance, direction (boussole du téléphone si disponible), écart de hauteur, bips ; mesure du point implanté avec son écart.
 - **Photos** : appareil photo du téléphone, redimensionnées (1600 px), exportées dans `photos/` avec la colonne `photos`.

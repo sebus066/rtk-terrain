@@ -1,6 +1,6 @@
 {
   "name": "centipede-map",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Cartographie GNSS RTK (module USB + correction Centipède) : projets, points, export QGIS",
   "main": "main.js",
   "private": true,

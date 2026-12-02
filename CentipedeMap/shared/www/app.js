@@ -40,13 +40,12 @@
       localStorage.setItem(STORE_KEY, JSON.stringify(db));
       fire('dataChanged');
     } catch (e) {
-      // Quota dépassé : on arrête le suivi, les points déjà enregistrés restent disponibles
-      if (track) stopTracking('Stockage plein : suivi arrêté.');
+      // Quota dépassé : les points déjà enregistrés restent disponibles
       toast('Stockage du navigateur plein : exporte tes projets');
     }
   }
   const active = () => db.projects.find(p => p.id === db.activeId) || null;
-  // Nombre de mesures ponctuelles (les positions du suivi ne sont pas comptées ici)
+  // Nombre de mesures ponctuelles (les anciennes positions de suivi ne sont pas comptées ici)
   const pointCount = p => p.points.filter(q => q.kind !== 'track').length;
 
   // ---------- Configuration (persistée, saisie dans le panneau ⚙) ----------
@@ -415,15 +414,12 @@
     map.fitBounds(L.latLngBounds(pts.map(q => [q.lat, q.lon])).pad(0.3), { maxZoom: 19 });
   }
 
-  /** Trace du projet affiché sur la carte. */
+  /** Trace enregistrée par une ancienne version (le suivi en temps réel a été retiré) : toujours affichée. */
   function drawTrack(p) {
     trackLayer.clearLayers();
     const pts = p ? p.points.filter(q => q.kind === 'track') : [];
     if (!p) fire('pointsRendered', null);
-    const line = pts.length
-      ? L.polyline(pts.map(q => [q.lat, q.lon]), { color: '#e53935', weight: 3, opacity: 0.85 }).addTo(trackLayer)
-      : null;
-    if (track && p && track.projectId === p.id) track.line = line;
+    if (pts.length) L.polyline(pts.map(q => [q.lat, q.lon]), { color: '#e53935', weight: 3, opacity: 0.85 }).addTo(trackLayer);
   }
 
   /** Altitude affichée : au sol si la hauteur de canne est connue ; IGN69 si calculable, sinon celle du module. */
@@ -528,7 +524,6 @@
   }
 
   $('projectSelect').addEventListener('change', e => {
-    stopTracking('Suivi arrêté (changement de projet).');
     db.activeId = e.target.value || null;
     save();
     renderPoints();
@@ -559,7 +554,6 @@
   confirmButton($('btnDeleteProject'), () => {
     const p = active();
     if (!p) return;
-    if (track && track.projectId === p.id) stopTracking('Suivi arrêté (projet supprimé).');
     db.projects = db.projects.filter(x => x.id !== p.id);
     db.activeId = db.projects.length ? db.projects[0].id : null;
     save();
@@ -728,7 +722,6 @@
               : 'aucune position exploitable';
       setCaptureText(`Mesure bloquée depuis ${Math.round((now - capture.startedAt) / 1000)} s : ${why}.`);
     }
-    if (track) updateTrackStatus();
     if ($('dlgSettings').open) renderDiag(now);
     fire('tick', now, fresh);
   }
@@ -746,7 +739,6 @@
       live.ggaLine = line.trim();
       sys.lastGgaAt = Date.now();
       feedCapture(s);
-      recordTrackEpoch(s);
       fire('gga', s);
     } else if (s.type === 'GST') {
       live.gst = s;
@@ -1100,102 +1092,6 @@
   ['btnMultiAbort', 'dockMultiAbort'].forEach(id => $(id).addEventListener('click', () => abortMulti('Mesure en plusieurs points abandonnée.')));
   $('ptMulti').addEventListener('change', updateMultiUi);
 
-  // ---------- Suivi en temps réel : chaque position reçue du module est enregistrée ----------
-  let track = null;          // {projectId, intervalMs, rtkOnly, lastAt, n, line, dirty, startedAt}
-  let trackSaveTimer = null;
-
-  function updateTrackStatus(extra) {
-    if (!track) { if (extra) $('trkState').textContent = extra; return; }
-    const secs = Math.round((Date.now() - track.startedAt) / 1000);
-    const parts = [`Suivi actif : ${track.n} positions, ${secs} s`];
-    if (track.rtkOnly && live.gga && live.gga.fixQ !== 4) parts.push('en attente du RTK fixe');
-    if (extra) parts.push(extra);
-    $('trkState').textContent = parts.join(' · ');
-  }
-
-  function startTracking() {
-    const p = active();
-    if (!p) { toast('Crée d’abord un projet'); return; }
-    if (capture) cancelCapture('Mesure annulée (suivi démarré).');
-    track = {
-      projectId: p.id,
-      intervalMs: parseInt($('trkInterval').value, 10) * 1000,
-      rtkOnly: $('trkFixOnly').checked,
-      antHeight: parseHeight(cfg.antHeight) || 0,
-      lastAt: 0,
-      n: p.points.filter(q => q.kind === 'track').length,
-      line: null,
-      dirty: false,
-      startedAt: Date.now()
-    };
-    drawTrack(p);
-    trackSaveTimer = setInterval(flushTrack, 5000);
-    $('btnTrack').textContent = 'Arrêter le suivi';
-    $('btnTrack').classList.add('danger');
-    updateTrackStatus();
-  }
-
-  function flushTrack() {
-    if (track && track.dirty) { save(); track.dirty = false; }
-  }
-
-  function stopTracking(msg) {
-    if (!track) return;
-    clearInterval(trackSaveTimer);
-    trackSaveTimer = null;
-    track = null;      // avant save() : évite une boucle si le stockage est plein
-    save();
-    $('btnTrack').textContent = 'Démarrer le suivi';
-    $('btnTrack').classList.remove('danger');
-    $('trkState').textContent = msg || 'Suivi arrêté.';
-    renderProjects();
-    renderPoints();
-  }
-
-  /** Appelé à chaque phrase GGA : ajoute une position si l'intervalle et le filtre de fix le permettent. */
-  function recordTrackEpoch(g) {
-    if (!track) return;
-    const p = db.projects.find(x => x.id === track.projectId);
-    if (!p) { stopTracking('Projet introuvable : suivi arrêté.'); return; }
-    if (!g.fixQ || g.lat === null || g.lon === null) return;
-    if (track.rtkOnly && g.fixQ !== 4) return;
-    const now = Date.now();
-    if (now - track.lastAt < track.intervalMs) return;
-    track.lastAt = now;
-    track.n++;
-    p.points.push({
-      id: uid(),
-      kind: 'track',
-      name: `T${track.n}`,
-      lat: g.lat,
-      lon: g.lon,
-      h_ellips: g.alt !== null && g.geoid !== null ? g.alt + g.geoid : null,
-      alt_msl: g.alt,
-      geoid_sep: g.geoid,
-      fix: g.fix,
-      fix_q: g.fixQ,
-      sats: g.sats,
-      hdop: g.hdop,
-      pdop: live.gsa ? live.gsa.pdop : null,
-      vdop: live.gsa ? live.gsa.vdop : null,
-      h_acc: live.gst ? Math.hypot(live.gst.stdLat, live.gst.stdLon) : null,
-      v_acc: live.gst ? live.gst.stdH : null,
-      age_diff: g.ageDiff,
-      station: g.station,
-      utc: g.utc,
-      epochs: 1,
-      h_antenne: track.antHeight,
-      created: new Date(now).toISOString(),
-      notes: ''
-    });
-    if (!track.line) track.line = L.polyline([], { color: '#e53935', weight: 3, opacity: 0.85 }).addTo(trackLayer);
-    track.line.addLatLng([g.lat, g.lon]);
-    track.dirty = true;
-    updateTrackStatus();
-  }
-
-  $('btnTrack').addEventListener('click', () => (track ? stopTracking('Suivi arrêté.') : startTracking()));
-
   // ---------- Connexion ----------
   function setConn(connected, text, moduleState) {
     live.connected = connected;
@@ -1214,7 +1110,6 @@
 
   function disconnect() {
     stopDemo();
-    stopTracking('Suivi arrêté (déconnexion).');
     if (native) native.disconnect();
     sys.ntrip = { state: 'off', bytes: 0, kbps: 0 };
     sys.prevBytes = 0;
