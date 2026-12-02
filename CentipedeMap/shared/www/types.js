@@ -19,6 +19,7 @@
     { id: 'TOPO', label: 'Topographie, voirie et bâti', color: '#334155' },
     { id: 'MOB', label: 'Mobilier et signalisation', color: '#0e7490' },
     { id: 'VEG', label: 'Végétation', color: '#4d7c0f' },
+    { id: 'CIM', label: 'Cimetière', color: '#6d28d9' },
     { id: 'OSM', label: 'OpenStreetMap', color: '#2f855a' },
     { id: 'DIV', label: 'Divers', color: '#64748b' }
   ];
@@ -89,6 +90,21 @@
     ['VEG_HAIE', 'Haie', 'VEG', 'HA', '', '', 'round'],
     ['VEG_SOUCHE', 'Souche', 'VEG', 'SO', '', '', 'round'],
 
+    // Cimetière : tombes et emplacements levés par leurs angles (polygone), le reste en un point
+    ['CIM_TOMBE', 'Tombe (pleine terre)', 'CIM', 'T', '', '', 'square'],
+    ['CIM_CAVEAU', 'Caveau', 'CIM', 'CV', '', '', 'square'],
+    ['CIM_LIBRE', 'Emplacement libre', 'CIM', 'EL', '', '', 'square'],
+    ['CIM_COLUMBARIUM', 'Columbarium', 'CIM', 'COL', '', '', 'square'],
+    ['CIM_CAVURNE', 'Cavurne', 'CIM', 'CU', '', '', 'square'],
+    ['CIM_OSSUAIRE', 'Ossuaire', 'CIM', 'OSS', '', '', 'square'],
+    ['CIM_JARDIN', 'Jardin du souvenir', 'CIM', 'JS', '', '', 'round'],
+    ['CIM_CARRE', 'Limite de carré (sommet)', 'CIM', 'LC', '', '', 'diamond'],
+    ['CIM_ALLEE', 'Allée (point de bord ou d’axe)', 'CIM', 'AL', '', '', 'round'],
+    ['CIM_MUR', 'Mur d’enceinte', 'CIM', 'ME', '', '', 'square'],
+    ['CIM_PORTAIL', 'Portail du cimetière', 'CIM', 'PO', '', '', 'diamond'],
+    ['CIM_POINT_EAU', 'Point d’eau', 'CIM', 'PE', '', '', 'round'],
+    ['CIM_MONUMENT', 'Croix / monument aux morts', 'CIM', 'MO', '', '', 'diamond'],
+
     // Objets OpenStreetMap (étiquettes dans exporters.js, OSM_TAGS)
     ['OSM_PASSAGE_PIETON', 'Passage piéton', 'OSM', 'PPI', '', '', 'square'],
     ['OSM_RALENTISSEUR', 'Ralentisseur', 'OSM', 'RAL', '', '', 'square'],
@@ -120,13 +136,15 @@
   const METHODS = {
     center2: { label: 'Centre par 2 points opposés au pied (diamètre calculé)', min: 2, max: 2 },
     corners: { label: 'Par les angles (2 à 4) : centre, longueur, largeur', min: 2, max: 4 },
-    axis2: { label: 'Axe par 2 points, de part et d’autre de l’ouverture', min: 2, max: 2 }
+    axis2: { label: 'Axe par 2 points, de part et d’autre de l’ouverture', min: 2, max: 2 },
+    tomb: { label: 'Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)', min: 2, max: 4 }
   };
   const METHOD_OF = {
     center2: ['ELEC_POTEAU', 'TEL_POTEAU', 'ECL_CANDELABRE', 'ECL_FEU', 'INCE_POTEAU', 'MOB_POTEAU', 'VEG_ARBRE', 'VEG_SOUCHE'],
     corners: ['TEL_CHAMBRE', 'TEL_ARMOIRE', 'TEL_COFFRET', 'ELEC_CHAMBRE', 'ELEC_COFFRET', 'ELEC_ARMOIRE', 'ELEC_TRANSFO',
       'ECL_ARMOIRE', 'GAZ_COFFRET'],
-    axis2: ['TOPO_SEUIL']
+    axis2: ['TOPO_SEUIL'],
+    tomb: ['CIM_TOMBE', 'CIM_CAVEAU', 'CIM_LIBRE', 'CIM_CAVURNE']
   };
   // Époques minimales par type : mesure plus longue là où la précision compte ou le ciel est masqué
   const MIN_EPOCHS = { TOPO_REPERE: 30, TOPO_BORNE: 20, TOPO_ANGLE_BATI: 10, TOPO_ANGLE_MUR: 10, TOPO_SEUIL: 10 };
@@ -152,7 +170,18 @@
     dimension: { label: 'Dimension / modèle', kind: 'text', placeholder: 'ex. L2T, 60 × 60' },
     profondeur: { label: 'Profondeur (m)', kind: 'number' },
     proprietaire: { label: 'Gestionnaire', kind: 'text', placeholder: 'ex. Enedis, commune, Orange' },
-    osm_tag: { label: 'Étiquettes OSM en plus', kind: 'text', placeholder: 'ex. amenity=bicycle_repair_station ; name=…' }
+    osm_tag: { label: 'Étiquettes OSM en plus', kind: 'text', placeholder: 'ex. amenity=bicycle_repair_station ; name=…' },
+    // Cimetière (numéro carré / rang / numéro : relie le levé au registre des concessions de la mairie)
+    cim_carre: { label: 'Carré', kind: 'text', placeholder: 'ex. A' },
+    cim_rang: { label: 'Rang', kind: 'text', placeholder: 'ex. 3' },
+    cim_num: { label: 'Numéro', kind: 'text', placeholder: 'ex. 12' },
+    cim_statut: { label: 'Occupation', kind: 'select', options: ['Occupée', 'Libre', 'Réservée', 'À reprendre'] },
+    cim_type: { label: 'Type de sépulture', kind: 'select', options: ['Pleine terre', 'Caveau', 'Case de columbarium', 'Cavurne', 'Terrain commun', 'Ossuaire'] },
+    cim_duree: { label: 'Durée de concession', kind: 'select', options: ['Temporaire', '15 ans', '30 ans', '50 ans', 'Perpétuelle', 'Inconnue'] },
+    cim_echeance: { label: 'Échéance (année)', kind: 'text', placeholder: 'ex. 2041' },
+    cim_places: { label: 'Nombre de places', kind: 'number' },
+    cim_etat: { label: 'État de la sépulture', kind: 'select', options: ['Bon', 'Dégradé', 'État d’abandon', 'À vérifier'] },
+    cim_concession: { label: 'N° de concession (registre)', kind: 'text', placeholder: 'ex. 1987-045' }
   };
   const GROUP_ATTRS = {
     ASSA: ['etat', 'materiau', 'diametre', 'profondeur', 'proprietaire'],
@@ -167,6 +196,7 @@
     VEG: ['etat', 'dimension'],
     OSM: ['osm_tag', 'etat', 'materiau', 'proprietaire'],
     TOPO: ['materiau'],
+    CIM: ['cim_carre', 'cim_rang', 'cim_num', 'cim_statut', 'cim_type', 'cim_duree', 'cim_echeance', 'cim_places', 'cim_etat', 'materiau', 'cim_concession'],
     DIV: ['etat', 'materiau', 'dimension', 'proprietaire']
   };
   const attrsFor = group => (GROUP_ATTRS[group] || GROUP_ATTRS.DIV).map(k => ({ key: k, ...ATTRS[k] }));

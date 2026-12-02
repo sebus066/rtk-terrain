@@ -14,6 +14,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 - `shared/www/` : interface commune.
   - `app.js` : carte, connexion, voyants, mesure, projets et points.
   - `tools.js` : outils de terrain (sauvegarde, hors connexion, alertes, import, implantation, photos, lignes et surfaces, attributs, contrôle sur repère, rapport).
+  - `cemetery.js` : cimetière (numérotation carré / rang / numéro, gabarit de tombe, emplacements disponibles, tableau des concessions, point déporté).
   - `exporters.js` (Shapefile, GML + XSD, DXF, CSV, GeoJSON, KML, GPX, dossier complet), `importers.js`, `projection.js` (Lambert 93, CC42 à CC50, sens direct et inverse), `geoid.js` + `raf20.js` (IGN69), `types.js` (types et attributs), `storage.js` (IndexedDB).
   - `vendor/leaflet/` : moteur de carte intégré (démarrage sans réseau).
 - `mac/` : application Electron (port série, NTRIP, sauvegarde automatique, rapport PDF).
@@ -31,6 +32,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 - **Lignes et surfaces** : relient des points mesurés ; longueur, surface et périmètre sur l'ellipsoïde (vraie grandeur au sol).
 - **Attributs** : état, matériau, diamètre, dimension, profondeur, gestionnaire selon la catégorie du type.
 - **Contrôle sur repère** : écart plan et Z entre mesure et coordonnées connues (conforme : 3 cm en plan, 5 cm en Z).
+- **Cimetière** : catégorie dédiée ; tombe mesurée par 2 à 4 angles (méthode « tombe ») avec numérotation automatique ; gabarit (largeur, longueur, écart, passage) calculé en médiane sur les tombes relevées ; emplacements disponibles calculés par rang dans chaque limite de carré, en évitant allées et obstacles ; tableau des concessions en CSV ; contours des tombes en couche `_tombes` (Shapefile), polygones (GeoJSON, KML) et calques `TOMBE_<STATUT>` (DXF).
 - **Rapport de levé** : synthèse, plan, contrôles, points, lignes, implantations et photos ; PDF sur Mac, « Enregistrer au format PDF » sur Android.
 
 ## Contrat entre l'interface et le natif

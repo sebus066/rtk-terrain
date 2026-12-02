@@ -17,7 +17,10 @@
     'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', 'photos',
     'implante', 'ecart_e', 'ecart_n', 'ecart_h', 'ecart_v', 'methode', 'longueur_m', 'largeur_m', 'orientation_deg'
   ];
-  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag'];
+  // Cimetière : colonnes ajoutées seulement si le projet contient des objets de cimetière
+  const CIM_KEYS = ['cim_carre', 'cim_rang', 'cim_num', 'cim_statut', 'cim_type', 'cim_duree', 'cim_echeance', 'cim_places', 'cim_etat', 'cim_concession'];
+  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', ...CIM_KEYS];
+  const isCim = p => String(p.type_code || '').startsWith('CIM_');
   const SHAPE_COLUMNS = ['kind', 'name', 'type', 'categorie', 'reseau', 'type_code', 'sommets', 'longueur_m', 'surface_m2', 'perimetre_m', 'notes', 'created',
     'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'];
 
@@ -85,11 +88,25 @@
     return global.Projection.system(kind || 'l93', lat);
   }
 
+  /** Contours des tombes et emplacements (angles levés) : surfaces, avec les attributs du point. */
+  function tombsOf(points, sys) {
+    return points.filter(p => Array.isArray(p.cim_poly) && p.cim_poly.length >= 3).map(p => {
+      const pts = p.cim_poly.map(([lat, lon], i) => enrich({ id: `${p.id}_${i}`, lat, lon, h_ellips: p.h_ellips, h_antenne: p.h_antenne, type_code: p.type_code }, sys));
+      const m = global.Projection.measureLine(pts, true);
+      const out = { ...p, pts, closed: true, tomb: true, kind: 'surface', sommets: '', surface_m2: m.area, perimetre_m: m.perimeter };
+      return out;
+    });
+  }
+
   const all = (project, opts) => {
     const sys = systemFor(project, opts && opts.crs);
     const points = project.points.map(p => enrich(p, sys));
-    return { sys, points, shapes: shapesOf(project, points) };
+    const tombs = tombsOf(points, sys);
+    const cim = points.some(isCim);
+    return { sys, points, shapes: [...shapesOf(project, points), ...tombs], tombs, cim };
   };
+  const colsFor = cim => (cim ? [...COLUMNS, ...CIM_KEYS] : COLUMNS);
+  const shapeColsFor = cim => (cim ? [...SHAPE_COLUMNS, 'largeur_m', 'longueur_m', 'orientation_deg', ...CIM_KEYS] : SHAPE_COLUMNS);
   const measures = pts => pts.filter(p => p.kind !== 'track');
   const tracks = pts => pts.filter(p => p.kind === 'track');
 
@@ -99,26 +116,28 @@
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
   function csv(project, opts) {
-    const { sys, points } = all(project, opts);
+    const { sys, points, cim } = all(project, opts);
     const digits = sys.geographic ? 9 : 3;
+    const cols = colsFor(cim);
     const cell = (p, k) => (k === 'lat' || k === 'lon' ? p[k].toFixed(9) : k === 'x' || k === 'y' ? p[k].toFixed(digits) : csvCell(p[k]));
-    return [COLUMNS.join(','), ...points.map(p => COLUMNS.map(k => cell(p, k)).join(','))].join('\n') + '\n';
+    return [cols.join(','), ...points.map(p => cols.map(k => cell(p, k)).join(','))].join('\n') + '\n';
   }
 
   // ---------- GeoJSON ----------
   function geojson(project, opts) {
-    const { points, shapes } = all(project, { crs: (opts && opts.crs) || 'l93' });
+    const { points, shapes, cim } = all(project, { crs: (opts && opts.crs) || 'l93' });
+    const COLS = colsFor(cim), SCOLS = shapeColsFor(cim);
     const pos = p => [p.lon, p.lat, isNum(p.h_ellips) ? p.h_ellips - (p.h_antenne || 0) : 0];
     const features = points.map(p => {
       const props = {};
-      COLUMNS.forEach(k => { if (k !== 'lat' && k !== 'lon') props[k] = p[k] ?? null; });
+      COLS.forEach(k => { if (k !== 'lat' && k !== 'lon') props[k] = p[k] ?? null; });
       props.color = p.color || null;
       props.project = project.name;
       return { type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: pos(p) } };
     });
     shapes.forEach(s => {
       const props = {};
-      SHAPE_COLUMNS.forEach(k => { props[k] = s[k] ?? null; });
+      SCOLS.forEach(k => { props[k] = s[k] ?? null; });
       props.color = s.color || null;
       props.project = project.name;
       const ring = s.pts.map(pos);
@@ -178,7 +197,8 @@
   // ---------- KML (un dossier par catégorie, couleur du type conservée) ----------
   const kmlColor = hex => { const h = (hex || '#64748b').slice(1); return `ff${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`; };
   function kml(project, opts) {
-    const { points, shapes } = all(project, opts);
+    const { points, shapes, cim } = all(project, opts);
+    const COLS = colsFor(cim), SCOLS = shapeColsFor(cim);
     const list = measures(points);
     const colors = [...new Set(list.map(p => p.color || '#64748b'))];
     const styles = colors.map(c => `    <Style id="c${c.slice(1)}"><IconStyle><color>${kmlColor(c)}</color><scale>0.9</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>`);
@@ -188,7 +208,7 @@
       `        <description>${xml(p.type)}${p.notes ? ` - ${xml(p.notes)}` : ''}</description>`,
       `        <styleUrl>#c${(p.color || '#64748b').slice(1)}</styleUrl>`,
       '        <ExtendedData>',
-      ...COLUMNS.filter(k => k !== 'name').map(k => `          <Data name="${k}"><value>${xml(val(p[k]))}</value></Data>`),
+      ...COLS.filter(k => k !== 'name').map(k => `          <Data name="${k}"><value>${xml(val(p[k]))}</value></Data>`),
       '        </ExtendedData>',
       `        <Point><coordinates>${p.lon.toFixed(9)},${p.lat.toFixed(9)},${isNum(p.z) ? p.z.toFixed(3) : 0}</coordinates></Point>`,
       '      </Placemark>'
@@ -209,7 +229,7 @@
         '      <Placemark>', `        <name>${xml(s.name)}</name>`,
         `        <description>${xml(s.type || s.kind)}${s.surface_m2 ? ` - ${s.surface_m2.toFixed(2)} m²` : s.longueur_m ? ` - ${s.longueur_m.toFixed(2)} m` : ''}</description>`,
         `        <Style><LineStyle><color>${kmlColor(s.color)}</color><width>3</width></LineStyle><PolyStyle><color>55${kmlColor(s.color).slice(2)}</color></PolyStyle></Style>`,
-        '        <ExtendedData>', ...SHAPE_COLUMNS.filter(k => k !== 'name').map(k => `          <Data name="${k}"><value>${xml(val(s[k]))}</value></Data>`), '        </ExtendedData>',
+        '        <ExtendedData>', ...SCOLS.filter(k => k !== 'name').map(k => `          <Data name="${k}"><value>${xml(val(s[k]))}</value></Data>`), '        </ExtendedData>',
         s.closed
           ? `        <Polygon><outerBoundaryIs><LinearRing><coordinates>${[...s.pts, s.pts[0]].map(c).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon>`
           : `        <LineString><tessellate>1</tessellate><coordinates>${s.pts.map(c).join(' ')}</coordinates></LineString>`,
@@ -237,7 +257,7 @@
       layers.set(`${layerOf(p)}_TXT`, color);
     });
     if (tracks(points).length) layers.set('SUIVI', 1);
-    const shapeLayer = s => `${s.closed ? 'SURF' : 'LIGNE'}_${layerOf(s)}`.slice(0, 31);
+    const shapeLayer = s => (s.tomb ? `TOMBE_${ascii(s.cim_statut || 'NON_RENSEIGNE').toUpperCase().replace(/[^A-Z0-9_-]/g, '_')}` : `${s.closed ? 'SURF' : 'LIGNE'}_${layerOf(s)}`).slice(0, 31);
     shapes.forEach(s => layers.set(shapeLayer(s), ACI[s.color] || 7));
     g(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC');
     g(0, 'SECTION', 2, 'TABLES');
@@ -290,6 +310,18 @@
     ['ECART_H', 'N', 10, 3, p => p.ecart_h], ['ECART_V', 'N', 10, 3, p => p.ecart_v], ['Z_FE', 'N', 12, 3, p => p.z_fe],
     ['METHODE', 'C', 60, 0, p => p.methode], ['LONGUEUR', 'N', 10, 3, p => p.longueur_m], ['LARGEUR', 'N', 10, 3, p => p.largeur_m],
     ['ORIENT', 'N', 7, 2, p => p.orientation_deg]];
+  const CIM_DBF = [
+    ['CARRE', 'C', 20, 0, p => p.cim_carre], ['RANG', 'C', 20, 0, p => p.cim_rang], ['NUMERO', 'C', 20, 0, p => p.cim_num],
+    ['OCCUPATION', 'C', 20, 0, p => p.cim_statut], ['SEPULTURE', 'C', 30, 0, p => p.cim_type], ['DUREE', 'C', 20, 0, p => p.cim_duree],
+    ['ECHEANCE', 'C', 12, 0, p => p.cim_echeance], ['PLACES', 'N', 4, 0, p => (p.cim_places === null || p.cim_places === undefined ? null : Number(p.cim_places))],
+    ['ETAT_SEP', 'C', 20, 0, p => p.cim_etat], ['CONCESSION', 'C', 40, 0, p => p.cim_concession]
+  ];
+  const TOMB_DBF = [
+    ['NUM', 'C', 40, 0, s => s.name], ['TYPE', 'C', 80, 0, s => s.type], ['CODE', 'C', 32, 0, s => s.type_code],
+    ...CIM_DBF, ['LARGEUR', 'N', 10, 3, s => s.largeur_m], ['LONGUEUR', 'N', 10, 3, s => s.longueur_m],
+    ['SURFACE', 'N', 12, 3, s => s.surface_m2], ['ORIENT', 'N', 7, 2, s => s.orientation_deg], ['METHODE', 'C', 80, 0, s => s.methode],
+    ['MATERIAU', 'C', 30, 0, s => s.materiau], ['PHOTOS', 'C', 254, 0, s => s.photos], ['DATE', 'C', 24, 0, s => s.created], ['REMARQUE', 'C', 254, 0, s => s.notes]
+  ];
   const SHAPE_DBF = [
     ['NOM', 'C', 60, 0, s => s.name], ['TYPE', 'C', 80, 0, s => s.type], ['CATEGORIE', 'C', 60, 0, s => s.categorie],
     ['CODE', 'C', 32, 0, s => s.type_code], ['RESEAU', 'C', 10, 0, s => s.reseau], ['SOMMETS', 'C', 254, 0, s => s.sommets],
@@ -341,7 +373,7 @@
     return buf;
   }
 
-  function shapeFiles(points) {
+  function shapeFiles(points, fields) {
     const n = points.length;
     const zs = points.map(p => (isNum(p.z) ? p.z : 0));
     const range = values => [Math.min(...values), Math.max(...values)];
@@ -370,11 +402,11 @@
       b.setInt32(100 + 8 * i, o / 2);
       b.setInt32(104 + 8 * i, 18);
     });
-    return { shp, shx, dbf: dbf(points) };
+    return { shp, shx, dbf: dbf(points, fields) };
   }
 
   /** Lignes (PolyLineZ, 13) ou surfaces (PolygonZ, 15) : une partie par objet. */
-  function polyFiles(shapes, type) {
+  function polyFiles(shapes, type, fields) {
     const parts = shapes.map(s => {
       let pts = s.pts.slice();
       if (type === 15) {
@@ -413,7 +445,7 @@
       zs.forEach(z => { a.setFloat64(c, z, true); c += 8; });
       o += 8 + sizes[i];
     });
-    return { shp, shx, dbf: dbf(shapes, SHAPE_DBF) };
+    return { shp, shx, dbf: dbf(shapes, fields || SHAPE_DBF) };
   }
 
   const CRC_TABLE = Array.from({ length: 256 }, (_, i) => {
@@ -456,13 +488,13 @@
   }
 
   function shapefileEntries(project, opts) {
-    const { sys, points, shapes } = all(project, opts);
+    const { sys, points, shapes, tombs, cim } = all(project, opts);
     const base = ascii(project.name).replace(/[^A-Za-z0-9_-]+/g, '_') || 'projet';
     const files = [];
-    const lines = shapes.filter(s => !s.closed), polys = shapes.filter(s => s.closed);
-    [['points', measures(points)], ['suivi', tracks(points)], ['lignes', lines, 13], ['surfaces', polys, 15]].forEach(([suffix, list, type]) => {
+    const lines = shapes.filter(s => !s.closed), polys = shapes.filter(s => s.closed && !s.tomb);
+    [['points', measures(points)], ['suivi', tracks(points)], ['lignes', lines, 13], ['surfaces', polys, 15], ['tombes', tombs, 15, TOMB_DBF]].forEach(([suffix, list, type, fields]) => {
       if (!list.length) return;
-      const s = type ? polyFiles(list, type) : shapeFiles(list);
+      const s = type ? polyFiles(list, type, fields) : shapeFiles(list, cim ? [...POINT_DBF, ...CIM_DBF] : POINT_DBF);
       const stem = `${base}_${suffix}`;
       files.push([`${stem}.shp`, s.shp], [`${stem}.shx`, s.shx], [`${stem}.dbf`, s.dbf],
         [`${stem}.prj`, utf8.encode(global.Projection.wkt(sys))], [`${stem}.cpg`, utf8.encode('UTF-8')]);
@@ -727,7 +759,7 @@
       if (tags && Object.keys(tags).length) nodeOf(p, tags); else skippedPoints++;
     });
     const ways = [];
-    shapes.forEach(s => {
+    shapes.filter(s => !s.tomb).forEach(s => {
       const base = (OSM_SHAPE_TAGS[s.closed ? 'polygon' : 'line'] || {})[s.type_code];
       if (!base) { skippedShapes++; return; }
       const refs = s.pts.map(p => nodeOf(p));

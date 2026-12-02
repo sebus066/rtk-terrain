@@ -21,7 +21,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   // Points d'extension utilisés par tools.js (outils de terrain)
-  const hooks = { tick: [], gga: [], pointSaved: [], pointRow: [], pointsRendered: [], captureMeta: [], projectChanged: [], dataChanged: [] };
+  const hooks = { tick: [], gga: [], pointSaved: [], pointRow: [], pointsRendered: [], captureMeta: [], projectChanged: [], dataChanged: [], nextName: [] };
   const fire = (name, ...args) => hooks[name].forEach(fn => {
     try { fn(...args); } catch (e) { console.error(`hook ${name}`, e); }
   });
@@ -499,6 +499,8 @@
 
   /** Nom suivant : abréviation du type choisi et numéro (ex. CT3 pour la troisième chambre télécom). */
   function nextName(p) {
+    // Nom imposé par un module (ex. cimetière : carré-rang-numéro)
+    for (const fn of hooks.nextName) { const n = fn(p); if (n) return n; }
     const prefix = currentType().prefix || 'P';
     const pattern = new RegExp(`^${prefix}(\\d+)$`);
     const last = p.points.reduce((max, q) => {
@@ -885,6 +887,8 @@
       raw_gga: live.ggaLine,
       raw_gst: live.gstLine
     };
+    delete point._cim_ruban;
+    delete point._cim_gab_l;
     if (!p) { cancelCapture('Projet introuvable.'); return; }
     if (c.onDone) {
       cancelCapture('');
@@ -926,6 +930,10 @@
   function partLabels(m) {
     const k = m.parts.length;
     if (m.method === 'center2') return k === 0 ? ['point A, au pied contre le fût', 'Mesurer A'] : ['point B, à l’opposé du point A', 'Mesurer B'];
+    if (m.method === 'tomb') {
+      return [['angle avant gauche, face à la tombe', 'Avant gauche'], ['angle avant droit', 'Avant droit'],
+        ['angle arrière droit', 'Arrière droit'], ['angle arrière gauche', 'Arrière gauche']][Math.min(k, 3)];
+    }
     if (m.method === 'axis2') return k === 0 ? ['point A, au seuil contre un côté de l’ouverture', 'Mesurer A'] : ['point B, au seuil contre l’autre côté', 'Mesurer B'];
     const hint = k < 2 ? ', sur le grand côté' : k === 2 ? ', à côté de l’angle 2' : '';
     return [`angle ${k + 1}${hint}`, `Mesurer l’angle ${k + 1}`];
@@ -1016,8 +1024,40 @@
     const avg = list => [list.reduce((s, q) => s + q[0], 0) / list.length, list.reduce((s, q) => s + q[1], 0) / list.length];
     const attrs = { ...((m.meta && m.meta.attrs) || {}) };
     const keys = PointTypes.attrsFor(t.group).map(x => x.key);
-    let center, longueur = null, largeur = null, orient = null, methode, warn = '';
-    if (m.method === 'center2' || m.method === 'axis2') {
+    let center, longueur = null, largeur = null, orient = null, methode, warn = '', poly = null;
+    if (m.method === 'tomb') {
+      // A avant gauche, B avant droit (face à la tombe) ; C arrière droit ; D arrière gauche.
+      const A = xy[0], B = xy[1];
+      const w = dist(0, 1);
+      const u = w > 0 ? [(B[0] - A[0]) / w, (B[1] - A[1]) / w] : [1, 0];
+      let nrm = [-u[1], u[0]];     // vers l'avant (la tombe est devant soi)
+      let depth;
+      if (parts.length === 2) {
+        // Ruban saisi pendant la mesure (après les 2 angles avant) : relu au moment de terminer
+        const now = Object.assign({}, ...hooks.captureMeta.map(fn => fn() || {}));
+        const ruban = Number(now._cim_ruban ?? (m.meta && m.meta._cim_ruban));
+        const gab = Number(m.meta && m.meta._cim_gab_l);
+        if (ruban > 0) { depth = ruban; methode = 'tombe : 2 angles avant + profondeur au ruban'; }
+        else { depth = gab > 0 ? gab : 2; methode = 'tombe : 2 angles avant, profondeur du gabarit (estimée)'; warn = ` Profondeur estimée à ${depth.toFixed(2)} m (gabarit) : saisis-la au ruban si possible.`; }
+      } else {
+        const C = xy[2];
+        let d = (C[0] - B[0]) * nrm[0] + (C[1] - B[1]) * nrm[1];
+        if (d < 0) { nrm = [-nrm[0], -nrm[1]]; d = -d; }
+        depth = parts.length === 4 ? (dist(1, 2) + dist(0, 3)) / 2 : d;
+        methode = parts.length === 4 ? 'tombe : 4 angles' : 'tombe : 3 angles';
+      }
+      poly = parts.length === 4 ? xy.slice(0, 4)
+        : [A, B, [B[0] + nrm[0] * depth, B[1] + nrm[1] * depth], [A[0] + nrm[0] * depth, A[1] + nrm[1] * depth]];
+      if (parts.length === 4) {
+        const diag = Math.abs(dist(0, 2) - dist(1, 3));
+        if (diag > 0.08) warn = ` Attention : diagonales différentes de ${(diag * 100).toFixed(0)} cm, vérifie l’ordre des angles.`;
+      }
+      center = avg(poly);
+      largeur = w;
+      longueur = depth;
+      orient = ((Math.atan2(nrm[0], nrm[1]) * 180 / Math.PI) + 360) % 360;
+      if (w < 0.3 || w > 6) warn += ` Attention : ${w.toFixed(2)} m entre les deux angles avant.`;
+    } else if (m.method === 'center2' || m.method === 'axis2') {
       center = avg(xy);
       const d = dist(0, 1);
       if (m.method === 'center2') {
@@ -1061,16 +1101,19 @@
       ...typeFields(t), ...m.meta,
       attrs: Object.keys(attrs).length ? attrs : undefined,
       methode, longueur_m: longueur, largeur_m: largeur, orientation_deg: orient,
+      ...(poly ? { cim_poly: poly.map(q => { const b = back(q); return [b.lat, b.lon]; }) } : {}),
       construction: parts.map(q => ({ lat: q.lat, lon: q.lon, h_ellips: q.h_ellips, h_acc: q.h_acc, fix: q.fix, epochs: q.epochs }))
     };
     if (!point.attrs) delete point.attrs;
+    delete point._cim_ruban;
+    delete point._cim_gab_l;
     p.points.push(point);
     save();
     typeStore.recent = [point.type_code, ...typeStore.recent.filter(x => x !== point.type_code)].slice(0, 6);
     saveTypes();
     nameIsAuto = true;
     $('ptNote').value = '';
-    const size = m.method === 'center2' ? ` · Ø ${(dist(0, 1) * 100).toFixed(0)} cm` :
+    const size = m.method === 'tomb' ? ` · ${largeur.toFixed(2)} × ${longueur.toFixed(2)} m` : m.method === 'center2' ? ` · Ø ${(dist(0, 1) * 100).toFixed(0)} cm` :
       longueur !== null ? ` · ${longueur.toFixed(2)}${largeur !== null ? ` × ${largeur.toFixed(2)}` : ''} m` : largeur !== null ? ` · ${largeur.toFixed(2)} m` : '';
     updateMultiUi();
     setCaptureText(`${point.type} « ${point.name} » enregistré : ${methode}${size}.${warn}`);
@@ -1693,7 +1736,8 @@
     get capture() { return capture; },
     get typeStore() { return typeStore; },
     active, save, renderAll, renderPoints, renderProjects, fitProject, parseHeight, altitudeText,
-    typeByCode, currentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName,
+    typeByCode, currentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName, localXY,
+    refreshName: () => { const p = active(); if (p && nameIsAuto) $('ptName').value = nextName(p); },
     startCapture, cancelCapture, setCaptureText, layers: { plan, ortho, cadastre, osm, topo },
     slug: name => String(name).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet',
     tileKey, STALE_MS, APP_NAME, readFormToCfg, applyCfgToForm, connect, setHeight,

@@ -21,6 +21,11 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
   - chambres et coffrets par leurs angles (centre, longueur, largeur, orientation) ;
   - axe d'un seuil ;
   - cote du fil d'eau calculée à partir de la profondeur.
+- **Cimetière** :
+  - sépultures (tombe, caveau, cavurne, columbarium…) numérotées automatiquement carré / rang / numéro ;
+  - tombe mesurée par ses angles (2 angles et la profondeur au ruban suffisent), point déporté ;
+  - taille standard d'une tombe calculée depuis les relevés et recherche des emplacements encore disponibles ;
+  - tableau des concessions (CSV) et contours des tombes dans les exports.
 - **Lignes, surfaces, photos et attributs** : état, matériau, diamètre, profondeur, gestionnaire.
 - **Implantation et contrôle** : guidage vers un point, contrôle sur repère connu.
 - **Import** : Shapefile, DXF, GeoJSON, KML, GPX, CSV.

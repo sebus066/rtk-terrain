@@ -168,6 +168,15 @@
     Object.assign(attrValues, readAttrs($('attrFields')));
   });
   CM.hooks.tick.push(() => { if (CM.currentType().code !== attrType) renderAttrFields(); });
+  // Accès pour les autres modules (cimetière : numéro suivant, rang suivant)
+  CM.attrForm = {
+    get: () => ({ ...attrValues, ...readAttrs($('attrFields')) }),
+    set: values => {
+      Object.entries(values).forEach(([k, v]) => { if (v === null || v === undefined || v === '') delete attrValues[k]; else attrValues[k] = v; });
+      renderAttrFields();
+    },
+    clear: keep => { Object.keys(attrValues).forEach(k => { if (!(keep || []).includes(k)) delete attrValues[k]; }); renderAttrFields(); }
+  };
   CM.hooks.captureMeta.push(() => {
     const a = readAttrs($('attrFields'));
     return Object.keys(a).length ? { attrs: a } : {};

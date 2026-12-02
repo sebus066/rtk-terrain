@@ -49,6 +49,14 @@
           <label class="field">Nom du point <input id="ptName"></label>
           <label class="field">Hauteur de canne (m), du sol à l’antenne <input id="antHeight" inputmode="decimal" autocomplete="off"></label>
           <div id="attrFields" class="attr-grid"></div>
+          <div id="cimBox" class="cim-box hidden">
+            <div class="row">
+              <label class="field" id="cimRubanWrap">Profondeur au ruban (m) <input id="cimRuban" inputmode="decimal" placeholder="si 2 angles seulement"></label>
+              <button type="button" id="btnCimRow" class="btn btn-secondary">Rang suivant</button>
+            </div>
+            <label class="check"><input type="checkbox" id="cimKeep" checked> Garder type, durée, état et matériau pour la tombe suivante</label>
+            <p class="hint">Face à la tombe, depuis l’allée : angle avant gauche, puis avant droit, puis les angles arrière si tu peux les atteindre. Sinon, « Terminer » après les 2 angles avant et saisis la profondeur au ruban. Canne au sol, au pied de la semelle ou de l’entourage, jamais sur la pierre. Le numéro avance tout seul.</p>
+          </div>
           <label class="field">Remarque <input id="ptNote" placeholder="facultatif : numéro, observation…"></label>
           <div class="row">
             <label class="field">Époques à moyenner <input id="ptEpochs" type="number" min="1" max="600" value="10"></label>
@@ -113,6 +121,41 @@
       </div>
 
       <div class="sidepane" data-side="tools">
+        <section class="card">
+          <h3>Cimetière : places disponibles</h3>
+          <p class="hint">Gabarit d’une tombe standard. « Calculer depuis mes relevés » prend la médiane des tombes levées par leurs angles (au moins 3).</p>
+          <div class="attr-grid">
+            <label class="field">Largeur (m) <input id="cimW" inputmode="decimal"></label>
+            <label class="field">Profondeur (m) <input id="cimL" inputmode="decimal"></label>
+            <label class="field">Espace entre tombes (m) <input id="cimGap" inputmode="decimal"></label>
+            <label class="field">Passage entre rangs (m) <input id="cimPass" inputmode="decimal"></label>
+            <label class="field">Largeur des allées (m) <input id="cimAllee" inputmode="decimal"></label>
+          </div>
+          <button id="btnCimGabarit" class="btn btn-secondary wide">Calculer le gabarit depuis mes relevés</button>
+          <p id="cimGabMsg" class="hint"></p>
+          <button id="btnCimFree" class="btn btn-primary wide">Chercher les places disponibles</button>
+          <p id="cimFreeMsg" class="hint"></p>
+          <ul id="cimFreeList" class="cim-list"></ul>
+          <div id="cimFreeActions" class="row hidden">
+            <button id="btnCimFreeAdd" class="btn btn-secondary">Ajouter au projet</button>
+            <button id="btnCimFreeClear" class="btn btn-secondary">Effacer de la carte</button>
+          </div>
+          <button id="btnCimTable" class="btn btn-secondary wide">Tableau des concessions (CSV)</button>
+          <p class="hint">Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.</p>
+        </section>
+        <section class="card">
+          <h3>Point déporté</h3>
+          <p class="hint">Quand la canne ne capte pas (sous un arbre, contre un mur) : choisis deux points levés A et B, mesure au ruban la distance depuis A dans la direction de B, puis le décalage perpendiculaire (à droite +, à gauche −). Le point prend le type choisi pour la mesure et l’altitude de A.</p>
+          <div class="attr-grid">
+            <label class="field">Point A (départ) <select id="offA"></select></label>
+            <label class="field">Point B (direction) <select id="offB"></select></label>
+            <label class="field">Distance depuis A (m) <input id="offAlong" inputmode="decimal"></label>
+            <label class="field">Décalage droite + / gauche − (m) <input id="offSide" inputmode="decimal" placeholder="0"></label>
+            <label class="field">Nom (facultatif) <input id="offName"></label>
+          </div>
+          <button id="btnOffset" class="btn btn-secondary wide">Créer le point déporté</button>
+          <p id="offMsg" class="hint"></p>
+        </section>
         <section class="card">
           <h3>Implantation</h3>
           <label class="field">Point à implanter
@@ -260,6 +303,10 @@
         <div class="dock-chips">
           <button type="button" id="dockType" class="type-btn dock-type" title="Choisir le type de point"></button>
           <button type="button" id="dockHeight" class="dock-height" title="Hauteur de canne"></button>
+        </div>
+        <div id="dockCim" class="dock-cim hidden">
+          <button type="button" id="dockCimRef" title="Carré, rang, numéro"></button>
+          <button type="button" id="dockCimRow">Rang +1</button>
         </div>
         <div id="dockMulti" class="dock-multi hidden">
           <button id="dockMultiFinish" class="hidden">Terminer</button>
@@ -555,6 +602,23 @@
     </menu>
   </dialog>
 
+  <dialog id="dlgCim">
+    <form method="dialog">
+      <h3>Numérotation du cimetière</h3>
+      <div class="attr-grid">
+        <label class="field">Carré <input id="dcCarre"></label>
+        <label class="field">Rang <input id="dcRang" inputmode="numeric"></label>
+        <label class="field">Numéro <input id="dcNum" inputmode="numeric"></label>
+        <label class="field">Profondeur au ruban (m) <input id="dcRuban" inputmode="decimal" placeholder="si 2 angles"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="dcKeep"> Garder type, durée, état et matériau pour la tombe suivante</label>
+      <menu>
+        <button value="cancel" class="small">Annuler</button>
+        <button value="ok" class="small primary">Valider</button>
+      </menu>
+    </form>
+  </dialog>
+
   <dialog id="dlgUpdate">
     <h3 id="updTitle">Nouvelle version</h3>
     <p id="updIntro" class="hint"></p>
@@ -583,6 +647,7 @@
   <script src="importers.js"></script>
   <script src="app.js"></script>
   <script src="tools.js"></script>
+  <script src="cemetery.js"></script>
   <script src="updater.js"></script>
 </body>
 </html>
