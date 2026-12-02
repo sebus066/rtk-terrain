@@ -391,3 +391,8 @@ dialog#dlgCim menu button { width: auto; margin: 0; height: 40px; }
 /* Téléphone en paysage : la fenêtre de mise à jour défile au lieu de couper ses boutons */
 dialog#dlgUpdate { max-height: calc(100dvh - 24px); overflow: auto; }
 @media (max-height: 500px) { dialog#dlgUpdate .upd-notes { max-height: 22vh; } }
+/* Croix seule : correction du sens de la dernière tombe dessinée */
+.cim-croix { background: #fff; border: 1px dashed #a78bfa; border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: 13px; color: #4c1d95; }
+.cim-croix .row { margin-top: 6px; gap: 8px; }
+.cim-croix .row .btn { flex: 1; }
+.dock .dock-cim #dockCroixFlip { width: 96px; }

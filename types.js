@@ -92,6 +92,7 @@
 
     // Cimetière : tombes et emplacements levés par leurs angles (polygone), le reste en un point
     ['CIM_TOMBE', 'Tombe (pleine terre)', 'CIM', 'T', '', '', 'square'],
+    ['CIM_CROIX', 'Tombe à croix seule (1 point)', 'CIM', 'TC', '', '', 'diamond'],
     ['CIM_CAVEAU', 'Caveau', 'CIM', 'CV', '', '', 'square'],
     ['CIM_LIBRE', 'Emplacement libre', 'CIM', 'EL', '', '', 'square'],
     ['CIM_COLUMBARIUM', 'Columbarium', 'CIM', 'COL', '', '', 'square'],

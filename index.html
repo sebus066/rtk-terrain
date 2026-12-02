@@ -55,7 +55,15 @@
               <button type="button" id="btnCimRow" class="btn btn-secondary">Rang suivant</button>
             </div>
             <label class="check"><input type="checkbox" id="cimKeep" checked> Garder type, durée, état et matériau pour la tombe suivante</label>
-            <p class="hint">Face à la tombe, depuis l’allée : angle avant gauche, puis avant droit, puis les angles arrière si tu peux les atteindre. Sinon, « Terminer » après les 2 angles avant et saisis la profondeur au ruban. Canne au sol, au pied de la semelle ou de l’entourage, jamais sur la pierre. Le numéro avance tout seul.</p>
+            <div id="cimCroixBar" class="cim-croix hidden">
+              <span id="cimCroixMsg"></span>
+              <div class="row">
+                <button type="button" id="btnCroixFlip" class="btn btn-secondary">Retourner</button>
+                <button type="button" id="btnCroixTurn" class="btn btn-secondary">Pivoter ¼ de tour</button>
+              </div>
+            </div>
+            <p class="hint hidden" id="cimCroixHint">Canne au pied de la croix, côté tombe. L’application dessine une tombe de la taille standard (Outils › gabarit) derrière la croix, dans le sens des tombes voisines déjà levées. Si le dessin part du mauvais côté : « Retourner » ; s’il est en travers : « Pivoter ».</p>
+            <p class="hint" id="cimTombHint">Face à la tombe, depuis l’allée : angle avant gauche, puis avant droit, puis les angles arrière si tu peux les atteindre. Sinon, « Terminer » après les 2 angles avant et saisis la profondeur au ruban. Canne au sol, au pied de la semelle ou de l’entourage, jamais sur la pierre. Le numéro avance tout seul.</p>
           </div>
           <label class="field">Remarque <input id="ptNote" placeholder="facultatif : numéro, observation…"></label>
           <div class="row">
@@ -307,6 +315,7 @@
         <div id="dockCim" class="dock-cim hidden">
           <button type="button" id="dockCimRef" title="Carré, rang, numéro"></button>
           <button type="button" id="dockCimRow">Rang +1</button>
+          <button type="button" id="dockCroixFlip" class="hidden" title="Retourner la dernière croix">Retourner</button>
         </div>
         <div id="dockMulti" class="dock-multi hidden">
           <button id="dockMultiFinish" class="hidden">Terminer</button>
