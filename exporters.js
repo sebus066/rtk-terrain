@@ -38,7 +38,7 @@
       Object.assign(base, { type_code: t.code, type: t.label, categorie: 'Topographie, voirie et bâti', color: t.color });
     }
     base.classe_pcrs = types.precisionClass(base.h_acc);
-    // Indication seulement : seuils de précision Enedis classe A (11 cm en plan, 15 cm en altitude), RTK fixe
+    // Indication seulement : seuils de précision de la classe A des réseaux sensibles (11 cm en plan, 15 cm en altitude), RTK fixe
     base.classe_a_indic = isNum(base.h_acc)
       ? (base.fix_q === 4 && base.h_acc <= 0.11 && (!isNum(base.v_acc) || base.v_acc <= 0.15) ? 'oui' : 'non')
       : null;
@@ -517,8 +517,8 @@
   const shapefile = (project, opts) => zip(shapefileEntries(project, opts));
 
   // ---------- GML 3.2 (avec son schéma XSD), dans une archive ZIP ----------
-  // Format d'échange général. Ce n'est pas le modèle RecoStaR d'Enedis.
-  const GML_NS = 'urn:centipedemap:leve';
+  // Format d'échange général.
+  const GML_NS = 'urn:rtkterrain:leve';
   // [élément, type XSD, valeur]
   const GML_FIELDS = [
     ['numero', 'string', p => p.name], ['type', 'string', p => p.type], ['categorie', 'string', p => p.categorie],

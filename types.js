@@ -170,7 +170,7 @@
     diametre: { label: 'Diamètre (mm)', kind: 'number' },
     dimension: { label: 'Dimension / modèle', kind: 'text', placeholder: 'ex. L2T, 60 × 60' },
     profondeur: { label: 'Profondeur (m)', kind: 'number' },
-    proprietaire: { label: 'Gestionnaire', kind: 'text', placeholder: 'ex. Enedis, commune, Orange' },
+    proprietaire: { label: 'Gestionnaire', kind: 'text', placeholder: 'ex. distributeur d’énergie, commune, opérateur télécom' },
     osm_tag: { label: 'Étiquettes OSM en plus', kind: 'text', placeholder: 'ex. amenity=bicycle_repair_station ; name=…' },
     // Cimetière (numéro carré / rang / numéro : relie le levé au registre des concessions de la mairie)
     cim_carre: { label: 'Carré', kind: 'text', placeholder: 'ex. A' },

@@ -1,4 +1,4 @@
-/* RTK Terrain (projet CentipedeMap) : interface commune Mac (Electron) et Android (WebView).
+/* RTK Terrain : interface commune Mac (Electron) et Android (WebView).
  * Contrat natif :
  *   JS -> natif : window.native.connect(json), disconnect(), listPorts(), saveFile(json), sendRaw(texte)
  *   natif -> JS : window.postMessage({__native:true, type, payload}, '*')
