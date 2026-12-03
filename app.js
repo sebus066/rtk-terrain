@@ -53,9 +53,9 @@
   const CFG_DEFAULTS = {
     source: native ? 'usb' : 'demo', receiver: 'unicore', baseLayer: 'plan', onboarded: false, usbPort: '', baud: '115200', tcpHost: '192.168.4.1', tcpPort: '9001',
     autoConnect: true, autoConfigure: true, ntripOn: true, ntripHost: 'crtk.net', ntripPort: '2101', ntripMount: 'NEAR',
-    ntripUser: 'centipede', ntripPass: 'centipede', exportCrs: 'l93', antHeight: '0.000', btDevice: ''
+    ntripUser: 'centipede', ntripPass: 'centipede', exportCrs: 'l93', antHeight: '0.000', btDevice: '', phoneGps: true
   };
-  const CFG_FIELDS = ['receiver', 'source', 'usbPort', 'btDevice', 'baud', 'tcpHost', 'tcpPort', 'autoConnect', 'autoConfigure', 'ntripOn', 'ntripHost', 'ntripPort', 'ntripMount', 'ntripUser', 'ntripPass', 'exportCrs', 'antHeight'];
+  const CFG_FIELDS = ['receiver', 'source', 'usbPort', 'btDevice', 'baud', 'tcpHost', 'tcpPort', 'autoConnect', 'autoConfigure', 'ntripOn', 'ntripHost', 'ntripPort', 'ntripMount', 'ntripUser', 'ntripPass', 'exportCrs', 'antHeight', 'phoneGps'];
   let cfg = loadCfg();
   function loadCfg() {
     try { return { ...CFG_DEFAULTS, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; } catch (e) { return { ...CFG_DEFAULTS }; }
@@ -211,6 +211,7 @@
     count: 0, hz: 0,                                 // trames NMEA reçues dans la seconde
     lastNmeaAt: 0,
     lastGgaAt: 0,                                    // dernière position (phrase GGA)
+    phoneAt: 0,                                      // dernière position du GPS du téléphone (relais, Android)
     ntrip: { state: 'off', bytes: 0, kbps: 0 },
     prevBytes: 0
   };
@@ -653,11 +654,13 @@
     const age = sys.lastGgaAt ? (now - sys.lastGgaAt) / 1000 : null;
     const fresh = age !== null && age * 1000 < STALE_MS;
     const moduleText = sys.source === 'demo' && sys.module === 'on' ? 'Démonstration (position simulée)'
-      : sys.module === 'on' ? 'Module connecté' : sys.module === 'connecting' ? 'Connexion…' : 'Module déconnecté';
+      : sys.module === 'on' ? 'Module connecté' : sys.module === 'connecting' ? 'Connexion…' : phoneActive() ? 'GPS du téléphone (relais)' : 'Module déconnecté';
+    if (!live.connected && sys.module === 'off') $('connState').textContent = phoneActive() ? 'GPS du téléphone' : 'Non connecté';
 
     if (!g) setStat('statFix', 'grey', '—', moduleText);
     else if (!fresh) setStat('statFix', 'red', 'Position figée', `Dernière solution : ${g.fix}`);
-    else setStat('statFix', FIX_TONE[g.fixQ] || 'grey', g.fix, moduleText);
+    // Bandeau étroit sur téléphone : « Téléphone » (le point garde « GPS du téléphone »)
+    else setStat('statFix', FIX_TONE[g.fixQ] || 'grey', g.fix === 'GPS du téléphone' ? 'Téléphone' : g.fix, moduleText);
 
     const h = fresh && live.gst ? Math.hypot(live.gst.stdLat, live.gst.stdLon) : null;
     setStat('statH', h === null ? 'grey' : h < 0.03 ? 'green' : h < 0.5 ? 'orange' : 'red', length(h),
@@ -728,6 +731,13 @@
     fire('tick', now, fresh);
   }
 
+  // GPS du téléphone (Android) : relais quand aucun module n'est connecté
+  let phoneFeed = false;
+  const phoneActive = () => !live.connected && Date.now() - sys.phoneAt < STALE_MS;
+  function syncPhoneGps() {
+    if (native && native.phoneGps) native.phoneGps(!!cfg.phoneGps && !(sys.source === 'demo' && live.connected));
+  }
+
   function handleLine(line) {
     // Réponse du récepteur à une commande : fenêtre « Réponse » sous la commande manuelle
     if (line[0] === '#' || line.startsWith('$command')) { logNmea(line); appendReply(line); return; }
@@ -737,6 +747,7 @@
     const s = NMEA.parse(line);
     if (!s) return;
     if (s.type === 'GGA') {
+      if (phoneFeed) s.fix = 'GPS du téléphone';
       live.gga = s;
       live.ggaLine = line.trim();
       sys.lastGgaAt = Date.now();
@@ -780,7 +791,8 @@
       setCaptureText(`Position trop ancienne (${Math.round((Date.now() - sys.lastGgaAt) / 1000)} s) : vérifie la connexion du module.`);
       return false;
     }
-    const pole = parseHeight(cfg.antHeight);
+    // GPS du téléphone : l'altitude est celle du téléphone, pas de canne à déduire
+    const pole = phoneActive() ? 0 : parseHeight(cfg.antHeight);
     if (pole === null) { setCaptureText('Saisis la hauteur de canne (0 à 20 m).'); return false; }
     const epochs = Math.min(600, Math.max(1, opts.epochs || parseInt($('ptEpochs').value, 10) || 1));
     const meta = opts.onDone ? {} : Object.assign({}, ...hooks.captureMeta.map(fn => fn() || {}));
@@ -792,7 +804,8 @@
       antHeight: pole,
       note: opts.onDone ? '' : $('ptNote').value.trim(),
       epochs,
-      fixOnly: opts.fixOnly ?? $('ptFixOnly').checked,
+      // GPS du téléphone (aucun module branché) : jamais de RTK fixe, la mesure se fait quand même
+      fixOnly: phoneActive() ? false : (opts.fixOnly ?? $('ptFixOnly').checked),
       onDone: opts.onDone || null,
       label: opts.label || 'Mesure',
       meta,
@@ -1144,6 +1157,7 @@
     $('connState').classList.toggle('busy', !connected && sys.module === 'connecting');
     $('btnConnect').textContent = connected ? 'Déconnecter' : 'Connecter';
     $('status').textContent = text || '';
+    syncPhoneGps();
   }
 
   function stopDemo() {
@@ -1281,6 +1295,22 @@
         if (!wasConnected && live.connected && (cfg.source === 'usb' || cfg.source === 'bt') && cfg.autoConfigure && cfg.receiver === 'unicore') {
           setTimeout(() => sendUm980Config(true), 1500);
         }
+        break;
+      }
+      case 'phonenmea':
+        // Ignoré dès qu'un module (ou la démonstration) fournit la position
+        if (live.connected || sys.module === 'connecting') break;
+        sys.phoneAt = Date.now();
+        phoneFeed = true;
+        try { handleLine(m.payload); } finally { phoneFeed = false; }
+        break;
+      case 'phonegps': {
+        const msg = {
+          on: 'GPS du téléphone en relais : précision de quelques mètres, sans correction RTK.',
+          disabled: 'Active la localisation du téléphone pour que son GPS prenne le relais.',
+          denied: 'Localisation refusée : le GPS du téléphone ne peut pas prendre le relais.'
+        }[m.payload.state];
+        if (msg && !live.connected) $('status').textContent = msg;
         break;
       }
       case 'ports': fillPorts(m.payload); break;
@@ -1750,6 +1780,12 @@
 
   // ---------- Démarrage ----------
   applyCfgToForm();
+  // GPS du téléphone en relais : réglage proposé seulement dans l'application Android
+  if (native && native.phoneGps) {
+    $('phoneGpsRow').classList.remove('hidden');
+    $('phoneGps').addEventListener('change', () => { readFormToCfg(); syncPhoneGps(); });
+  }
+  syncPhoneGps();
   renderHeight();
   renderTypeButtons();
   applyTypeEpochs();
