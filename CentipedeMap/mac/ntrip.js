@@ -131,9 +131,13 @@ function fetchSourceTable({ host, port, user, pass }, timeoutMs = 8000) {
     sock.on('error', e => { clearTimeout(timer); reject(e); });
     sock.on('close', () => {
       clearTimeout(timer);
-      const i = data.indexOf('SOURCETABLE');
-      if (i < 0) return reject(new Error(data.split('\r\n')[0] || 'réponse vide du caster'));
-      resolve(data.slice(i));
+      // NTRIP 1 : « SOURCETABLE 200 OK » ; NTRIP 2 : « HTTP/1.1 200 OK » puis les lignes CAS/NET/STR.
+      // La réponse entière est transmise : l'interface ne garde que les lignes STR.
+      const first = data.split('\r\n')[0];
+      if (!/^(SOURCETABLE 200|HTTP\/1\.[01] 200)/.test(first) || !data.includes('STR;')) {
+        return reject(new Error(first || 'réponse vide du caster'));
+      }
+      resolve(data);
     });
   });
 }

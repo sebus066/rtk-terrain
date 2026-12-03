@@ -1292,7 +1292,7 @@
           $('stationMsg').textContent = `${stations.length} sources reçues du caster.`;
           renderStations();
         } else {
-          $('stationMsg').textContent = `Erreur : ${m.payload.text}`;
+          $('stationMsg').textContent = `Erreur : ${explainNtrip(m.payload.text)}`;
         }
         break;
       case 'ntrip':
@@ -1300,6 +1300,7 @@
         sys.ntrip.bytes = m.payload.rtcmBytes || 0;
         if (m.payload.rtcm) rtcmStats = m.payload.rtcm;
         if (m.payload.text) {
+          m.payload.text = explainNtrip(m.payload.text);
           $('ntripMsg').textContent = m.payload.text;
           if (m.payload.text !== lastNtripText) {
             lastNtripText = m.payload.text;
@@ -1381,20 +1382,25 @@
   const CONST_TAG = { GP: 'GPS', GL: 'GLONASS', GA: 'Galileo', GB: 'BeiDou', BD: 'BeiDou', GQ: 'QZSS', GI: 'NavIC' };
   const CONST_COLORS = { GPS: '#2563eb', GLONASS: '#f97316', Galileo: '#16a34a', BeiDou: '#dc2626', QZSS: '#9333ea', NavIC: '#0d9488' };
   const RTCM_NAMES = {
-    1005: 'Position de la station de base', 1006: 'Position + hauteur de la station', 1008: 'Description de la station',
-    1019: 'Éphémérides GPS', 1020: 'Éphémérides GLONASS', 1033: 'Description récepteur / antenne',
-    1074: 'Observations GPS (MSM4)', 1077: 'Observations GPS (MSM7)',
-    1084: 'Observations GLONASS (MSM4)', 1087: 'Observations GLONASS (MSM7)',
-    1094: 'Observations Galileo (MSM4)', 1097: 'Observations Galileo (MSM7)',
-    1124: 'Observations BeiDou (MSM4)', 1127: 'Observations BeiDou (MSM7)', 1230: 'Biais GLONASS'
+    1004: 'Observations GPS (ancien format)', 1005: 'Position de la station de base', 1006: 'Position + hauteur de la station',
+    1007: 'Description de l’antenne', 1008: 'Description de la station', 1012: 'Observations GLONASS (ancien format)',
+    1013: 'Paramètres du système', 1019: 'Éphémérides GPS', 1020: 'Éphémérides GLONASS', 1033: 'Description récepteur / antenne',
+    1042: 'Éphémérides BeiDou', 1044: 'Éphémérides QZSS', 1045: 'Éphémérides Galileo (F/NAV)', 1046: 'Éphémérides Galileo (I/NAV)',
+    1074: 'Observations GPS (MSM4)', 1075: 'Observations GPS (MSM5)', 1077: 'Observations GPS (MSM7)',
+    1084: 'Observations GLONASS (MSM4)', 1085: 'Observations GLONASS (MSM5)', 1087: 'Observations GLONASS (MSM7)',
+    1094: 'Observations Galileo (MSM4)', 1095: 'Observations Galileo (MSM5)', 1097: 'Observations Galileo (MSM7)',
+    1104: 'Observations SBAS (MSM4)', 1107: 'Observations SBAS (MSM7)',
+    1114: 'Observations QZSS (MSM4)', 1117: 'Observations QZSS (MSM7)',
+    1124: 'Observations BeiDou (MSM4)', 1125: 'Observations BeiDou (MSM5)', 1127: 'Observations BeiDou (MSM7)', 1230: 'Biais GLONASS'
   };
-  // Familles de messages nécessaires au RTK
-  const RTK_NEEDED = [
-    ['Position de la station (1005/1006)', [1005, 1006]],
-    ['Observations GPS (1074/1077)', [1074, 1077]],
-    ['Observations Galileo (1094/1097)', [1094, 1097]],
-    ['Observations GLONASS (1084/1087)', [1084, 1087]],
-    ['Observations BeiDou (1124/1127)', [1124, 1127]]
+  // Indispensables au RTK : la position de la station et les observations d'au moins une constellation.
+  // Les autres constellations ajoutent des satellites mais ne conditionnent pas le RTK fixe.
+  const RTCM_POSITION = [1005, 1006];
+  const RTCM_OBS = [
+    ['GPS', [1004, 1074, 1075, 1077]],
+    ['Galileo', [1094, 1095, 1097]],
+    ['GLONASS', [1012, 1084, 1085, 1087]],
+    ['BeiDou', [1124, 1125, 1127]]
   ];
 
   function appendReply(line) {
@@ -1520,12 +1526,17 @@
       ? `<tr><th>N°</th><th>Contenu</th><th>Reçus</th></tr>${msgRows.join('')}`
       : '<tr><td>Aucun message RTCM reçu.</td></tr>';
 
-    const missing = RTK_NEEDED.filter(([, arr]) => !has(arr)).map(([name]) => name);
+    const present = RTCM_OBS.filter(([, arr]) => has(arr)).map(([name]) => name);
+    const absent = RTCM_OBS.filter(([, arr]) => !has(arr)).map(([name]) => name);
+    const noPos = !has(RTCM_POSITION);
     $('rtcmHint').textContent = !nt.state || nt.state === 'off'
       ? 'Correction désactivée.'
-      : missing.length
-        ? `Messages manquants : ${missing.join(' ; ')}. Sans eux, le RTK fixe est impossible.`
-        : 'Tous les messages nécessaires au RTK sont présents.';
+      : rtcmStats.valid === 0
+        ? 'Aucun message RTCM reçu pour l’instant.'
+        : noPos || !present.length
+          ? `Messages manquants : ${[noPos ? 'position de la station (1005/1006)' : '', !present.length ? 'observations des satellites (MSM 1074 à 1127)' : ''].filter(Boolean).join(' ; ')}. Sans eux, le RTK fixe est impossible.`
+          : `Corrections complètes pour le RTK : ${present.join(', ')}.` +
+            (absent.length ? ` La station ne diffuse pas ${absent.join(', ')} : le RTK fonctionne quand même, avec un peu moins de satellites.` : '');
 
     $('ntripLog').innerHTML = ntripLog.length
       ? ntripLog.map(e => `<li><time>${e.at.toLocaleTimeString('fr-FR')}</time>${esc(e.text)}</li>`).join('')
@@ -1553,11 +1564,34 @@
   $('btnNmeaClear').addEventListener('click', () => { logLines.length = 0; renderNmea(); });
   $('btnSettings').addEventListener('click', () => renderDiag(Date.now()));
 
+  /** Réponses de refus du caster traduites en consigne. */
+  function explainNtrip(text) {
+    const mount = (cfg.ntripMount || '').trim();
+    if (/\b404\b/.test(text)) return `${text} : le point de montage « ${mount} » n’existe pas sur ce caster. Les majuscules comptent (NEAR, pas near) : choisis-le dans « Lister les stations du caster ».`;
+    if (/\b401\b/.test(text)) return `${text} : identifiant ou mot de passe refusé (Centipède : centipede / centipede).`;
+    if (/\b400\b/.test(text)) return `${text} : requête refusée, vérifie qu’il n’y a ni espace ni accent dans le point de montage « ${mount} ».`;
+    return text;
+  }
+
   // ---------- Liste des stations du caster ----------
   let stations = [];
 
   /** Lignes « STR » de la table des sources : point de montage, nom, format, pays, latitude, longitude, NMEA. */
   function parseSourceTable(text) {
+    const sep = text.indexOf('\r\n\r\n');
+    if (sep > 0 && /transfer-encoding:\s*chunked/i.test(text.slice(0, sep))) {
+      // NTRIP 2 en blocs : « taille en hexadécimal », données, …, « 0 »
+      let body = '', i = sep + 4;
+      while (i < text.length) {
+        const eol = text.indexOf('\r\n', i);
+        if (eol < 0) break;
+        const n = parseInt(text.slice(i, eol), 16);
+        if (!(n > 0)) break;
+        body += text.substr(eol + 2, n);
+        i = eol + 2 + n + 2;
+      }
+      text = body;
+    }
     return text.split(/\r?\n/).filter(l => l.startsWith('STR;')).map(l => {
       const f = l.split(';');
       return { mount: f[1], name: f[2] || '', format: f[3] || '', country: f[8] || '',

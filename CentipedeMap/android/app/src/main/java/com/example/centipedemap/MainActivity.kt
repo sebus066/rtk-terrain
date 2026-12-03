@@ -328,8 +328,30 @@ class MainActivity : Activity() {
                 }
                 s.close()
                 val all = acc.toString(Charsets.ISO_8859_1.name())
-                if (!all.contains("SOURCETABLE")) throw IOException(all.substringBefore("\r\n").ifEmpty { "réponse vide du caster" })
-                Pair(true, all.substring(all.indexOf("SOURCETABLE")))
+                // NTRIP 1 : « SOURCETABLE 200 OK » ; NTRIP 2 : « HTTP/1.1 200 OK » puis les lignes CAS/NET/STR.
+                // La réponse entière est transmise : l'interface ne garde que les lignes STR.
+                val first = all.substringBefore("\r\n")
+                if (!(first.startsWith("SOURCETABLE 200") || Regex("^HTTP/1\\.[01] 200").containsMatchIn(first)) || !all.contains("STR;")) {
+                    throw IOException(first.ifEmpty { "réponse vide du caster" })
+                }
+                // Seules les lignes STR servent à l'interface : réponse allégée (la table complète dépasse 290 ko)
+                val sep = all.indexOf("\r\n\r\n")
+                var body = if (sep >= 0) all.substring(sep + 4) else all
+                if (sep >= 0 && Regex("(?i)transfer-encoding:\\s*chunked").containsMatchIn(all.substring(0, sep))) {
+                    // NTRIP 2 en blocs : « taille en hexadécimal », données, …, « 0 »
+                    val out = StringBuilder()
+                    var i = 0
+                    while (i < body.length) {
+                        val eol = body.indexOf("\r\n", i)
+                        if (eol < 0) break
+                        val n = body.substring(i, eol).trim().toIntOrNull(16) ?: break
+                        if (n <= 0) break
+                        out.append(body, eol + 2, minOf(body.length, eol + 2 + n))
+                        i = eol + 2 + n + 2
+                    }
+                    body = out.toString()
+                }
+                Pair(true, body.split("\r\n", "\n").filter { it.startsWith("STR;") }.joinToString("\n"))
             } catch (e: Exception) {
                 Pair(false, e.message ?: "erreur")
             }
