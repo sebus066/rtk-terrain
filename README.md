@@ -1,75 +1,192 @@
-# RTK Terrain
+<p align="center">
+  <img src="docs/assets/banniere.jpg" alt="RTK Terrain : levé GNSS au centimètre sur Android et Mac" width="100%">
+</p>
 
-Application gratuite de levé GNSS RTK au centimètre pour **Android** et **Mac**, pensée pour le réseau de correction libre [Centipède](https://www.centipede-rtk.org/) et les récepteurs Unicore UM980 (ou tout récepteur NMEA : u-blox ZED-F9P, Septentrio, Emlid…).
+<p align="center">
+  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/github/v/release/sebus066/rtk-terrain?style=flat-square&label=version&color=38bdf8" alt="Dernière version"></a>
+  <a href="https://github.com/sebus066/rtk-terrain/releases"><img src="https://img.shields.io/github/downloads/sebus066/rtk-terrain/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=0ea5e9" alt="Téléchargements"></a>
+  <img src="https://img.shields.io/badge/Android-8%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8 et plus">
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS Apple Silicon">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-a855f7?style=flat-square" alt="Licence GPL v3"></a>
+  <a href="https://www.centipede-rtk.org/"><img src="https://img.shields.io/badge/r%C3%A9seau-Centip%C3%A8de-f59e0b?style=flat-square" alt="Réseau Centipède"></a>
+</p>
 
-Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP et mesure tes points sur la carte IGN.
+<p align="center">
+  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Android%20(APK)-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Télécharger pour Android" height="38"></a>
+  &nbsp;
+  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Mac%20(DMG)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour Mac" height="38"></a>
+</p>
 
-## Télécharger
+<p align="center">
+  <b>Application gratuite de levé GNSS RTK au centimètre</b>, pensée pour le réseau de correction libre
+  <a href="https://www.centipede-rtk.org/">Centipède</a> et les récepteurs Unicore UM980<br>
+  (ou tout récepteur NMEA : u-blox ZED-F9P, Septentrio, Emlid…).
+</p>
 
-**Android** : [dernière version (APK)](https://github.com/sebus066/rtk-terrain/releases/latest). Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande. À partir de la version 1.1.0, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (Outils › Application).
+<p align="center">
+  🔒 Pas de compte &nbsp;·&nbsp; 🚫 Pas de publicité &nbsp;·&nbsp; 👁️ Pas de suivi &nbsp;·&nbsp; 📱 Les données restent sur l'appareil
+</p>
 
-## Captures
+---
 
-Prises sur Android en mode démonstration, avec des données fictives.
+## 📸 Aperçu
 
-| Carte et réseaux | Voyants RTK | Position en direct |
-|---|---|---|
-| <img src="docs/captures/01_carte_reseaux.png" width="220" alt="Carte avec les points levés le long d'une rue"> | <img src="docs/captures/03_voyants.png" width="220" alt="Voyants : RTK fixe, précision 1,4 cm"> | <img src="docs/captures/04_position.png" width="220" alt="Position en direct : altitudes, DOP, précisions"> |
-| **Mesurer un point** | **Types de points** | **Exports** |
-| <img src="docs/captures/02_mesurer.png" width="220" alt="Formulaire d'enregistrement d'un point"> | <img src="docs/captures/06_types.png" width="220" alt="Recherche d'un type de point"> | <img src="docs/captures/05_export.png" width="220" alt="Formats d'export"> |
-| **Cimetière** | **Places disponibles** | **Outils cimetière** |
-| <img src="docs/captures/07_cimetiere.png" width="220" alt="Tombes colorées selon l'occupation"> | <img src="docs/captures/08_places_libres.png" width="220" alt="Emplacements libres calculés entre les carrés"> | <img src="docs/captures/09_outils_cimetiere.png" width="220" alt="Gabarit de tombe et tableau des concessions"> |
+<p align="center"><sub>Captures prises sur Android en mode démonstration, avec des données fictives.</sub></p>
 
-## Fonctions
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/captures/01_carte_reseaux.png" width="230" alt="Carte avec les points levés le long d'une rue"><br><b>Carte et réseaux</b></td>
+    <td align="center"><img src="docs/captures/03_voyants.png" width="230" alt="Voyants : RTK fixe, précision 1,4 cm"><br><b>Voyants RTK</b></td>
+    <td align="center"><img src="docs/captures/04_position.png" width="230" alt="Position en direct : altitudes, DOP, précisions"><br><b>Position en direct</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/captures/02_mesurer.png" width="230" alt="Formulaire d'enregistrement d'un point"><br><b>Mesurer un point</b></td>
+    <td align="center"><img src="docs/captures/06_types.png" width="230" alt="Recherche d'un type de point"><br><b>Types de points</b></td>
+    <td align="center"><img src="docs/captures/05_export.png" width="230" alt="Formats d'export"><br><b>Exports</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/captures/07_cimetiere.png" width="230" alt="Tombes colorées selon l'occupation"><br><b>Cimetière</b></td>
+    <td align="center"><img src="docs/captures/08_places_libres.png" width="230" alt="Emplacements libres calculés entre les carrés"><br><b>Places disponibles</b></td>
+    <td align="center"><img src="docs/captures/09_outils_cimetiere.png" width="230" alt="Gabarit de tombe et tableau des concessions"><br><b>Outils cimetière</b></td>
+  </tr>
+</table>
 
-- **Connexion** : USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP. Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster, avec la liste des stations triées par distance.
-- **Mesure** :
-  - mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne ;
-  - altitude NGF-IGN69 (grille RAF20) ;
-  - coordonnées Lambert 93 et CC42 à CC50.
-- **Types de points** : plus de 70 types inspirés du PCRS (réseaux, voirie, mobilier, végétation), plus une catégorie OpenStreetMap.
-- **Mesure guidée** :
-  - centre d'un poteau ou d'un arbre par 2 points opposés ;
-  - chambres et coffrets par leurs angles (centre, longueur, largeur, orientation) ;
-  - axe d'un seuil ;
-  - cote du fil d'eau calculée à partir de la profondeur.
-- **Cimetière** :
-  - sépultures (tombe, caveau, cavurne, columbarium…) numérotées automatiquement carré / rang / numéro ;
-  - tombe mesurée par ses angles (2 angles et la profondeur au ruban suffisent), tombe à croix seule en un point (contour estimé), point déporté ;
-  - taille standard d'une tombe calculée depuis les relevés et recherche des emplacements encore disponibles ;
-  - tableau des concessions (CSV) et contours des tombes dans les exports.
-- **Lignes, surfaces, photos et attributs** : état, matériau, diamètre, profondeur, gestionnaire.
-- **Implantation et contrôle** : guidage vers un point, contrôle sur repère connu.
+## 🛰️ Comment ça marche
+
+```mermaid
+flowchart LR
+    SAT["🛰️ Satellites<br>GPS · Galileo · GLONASS · BeiDou"] --> REC["📡 Récepteur UM980<br>sur la canne"]
+    NET["🌐 Base Centipède<br>NTRIP"] -- "corrections RTCM" --> APP
+    REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · Mac"]
+    APP --> OUT["🗂️ Exports<br>QGIS · DXF · OSM · PDF"]
+```
+
+Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP, attends le **RTK fixe** et mesure tes points sur la carte IGN.
+
+## ✨ Fonctions
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+
+### 🔌 Connexion
+- USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP.
+- Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster.
+- Liste des stations triées par distance.
+
+### 📏 Mesure
+- Mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne.
+- Altitude NGF-IGN69 (grille RAF20).
+- Coordonnées Lambert 93 et CC42 à CC50.
+
+### 🏷️ Types de points
+- Plus de 70 types inspirés du PCRS : réseaux, voirie, mobilier, végétation.
+- Une catégorie OpenStreetMap.
+- Attributs : état, matériau, diamètre, profondeur, gestionnaire.
+
+### 🧭 Mesure guidée
+- Centre d'un poteau ou d'un arbre par 2 points opposés.
+- Chambres et coffrets par leurs angles : centre, longueur, largeur, orientation.
+- Axe d'un seuil.
+- Cote du fil d'eau calculée à partir de la profondeur.
+
+</td>
+    <td width="50%" valign="top">
+
+### ⚱️ Cimetière
+- Sépultures (tombe, caveau, cavurne, columbarium…) numérotées carré / rang / numéro.
+- Tombe mesurée par ses angles, ou à croix seule en un point.
+- Point déporté au ruban, sous les arbres ou contre un mur.
+- Recherche des emplacements encore disponibles.
+- Tableau des concessions (CSV) et contours des tombes dans les exports.
+
+### 🎯 Implantation et contrôle
+- Guidage vers un point avec distance, direction et bips.
+- Contrôle sur repère connu.
+
+### 🔄 Import et export
 - **Import** : Shapefile, DXF, GeoJSON, KML, GPX, CSV.
-- **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX, fichier OpenStreetMap pour JOSM, dossier complet avec photos, rapport de levé PDF.
-- **Terrain** :
-  - cartes IGN enregistrables hors connexion ;
-  - alertes sonores et vibrations ;
-  - fonctionnement écran éteint ;
-  - sauvegarde automatique.
+- **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX.
+- Fichier OpenStreetMap pour JOSM.
+- Dossier complet avec photos, rapport de levé PDF.
 
-Pas de compte, pas de publicité, pas de suivi : les données restent sur l'appareil.
+### 🌲 Sur le terrain
+- Cartes IGN enregistrables hors connexion.
+- Alertes sonores et vibrations.
+- Fonctionnement écran éteint.
+- Sauvegarde automatique.
 
-## Contenu du dépôt
+</td>
+  </tr>
+</table>
+
+## 📥 Installation
+
+<details open>
+<summary><b>🤖 Android</b></summary>
+
+1. Télécharge `RTK-Terrain-x.y.z.apk` depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
+2. Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande.
+3. Ensuite, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (**Outils › Application**).
+
+</details>
+
+<details open>
+<summary><b>🍎 Mac (Apple Silicon)</b></summary>
+
+1. Télécharge `RTK-Terrain-x.y.z-mac-arm64.dmg` depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
+2. Ouvre-le et glisse **RTK Terrain** dans **Applications**.
+3. Au premier lancement, macOS indique qu'Apple ne peut pas vérifier l'app (elle n'est pas certifiée par Apple) : ouvre **Réglages Système › Confidentialité et sécurité**, puis clique sur **Ouvrir quand même**.
+
+</details>
+
+<details>
+<summary><b>🌐 Navigateur (démonstration)</b></summary>
+
+Ouvre `CentipedeMap/shared/www/index.html` pour essayer l'interface en mode démonstration, sans récepteur.
+
+</details>
+
+## 🧰 Matériel et guides
+
+<table>
+  <tr>
+    <td width="40%"><img src="Boitier_UM980/apercu_sangle.png" alt="Boîtier imprimable pour carte UM980" width="100%"></td>
+    <td valign="top">
+
+**[Boîtier UM980](Boitier_UM980/)** : boîtier imprimable en 3D (STEP) pour une carte UM980 de 48 × 42 mm, avec passage de sangle et berceau pour canne de 32 mm (`final_48x42_canne32/`).
+
+**[Guide de terrain](Guide_terrain/)** : guide PDF « Où poser la canne ? » pour les tampons, bordures, bâtiments, poteaux et arbres, d'après le PCRS et les cahiers des charges des collectivités.
+
+</td>
+  </tr>
+</table>
+
+## 📂 Contenu du dépôt
 
 | Dossier | Contenu |
 |---|---|
 | [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
-| [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour une carte UM980 de 48 × 42 mm, avec passage de sangle et berceau pour canne de 32 mm (`final_48x42_canne32/`). |
-| [`docs/captures/`](docs/captures/) | Captures d'écran de l'application (mode démonstration, données fictives). |
-| [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? » : tampons, bordures, bâtiments, poteaux, arbres, d'après le PCRS et les cahiers des charges des collectivités. |
+| [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
+| [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
+| [`docs/`](docs/) | Captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
 
-## Construire
+## 🔧 Construire
+
+<details>
+<summary>Afficher les commandes</summary>
 
 - **Android** : `cd CentipedeMap/android && ./gradlew assembleDebug` (JDK 17 et SDK Android). Une version signée nécessite ta propre clé dans `android/signature/keystore.properties` (non fournie).
-- **Mac** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33).
-- **Navigateur** : ouvre `CentipedeMap/shared/www/index.html` pour essayer l'interface en mode démonstration.
+- **Mac** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33). Re-signe ensuite l'application (`codesign --force --deep --sign - RTK\ Terrain.app`), sinon macOS la déclare « endommagée ».
+- **Navigateur** : ouvre `CentipedeMap/shared/www/index.html`.
 
-## Avertissement
+</details>
 
-RTK Terrain est une application indépendante, non éditée par le réseau Centipède, l'IGN ou Enedis. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels (par exemple le GML RecoStaR d'Enedis).
+## ⚠️ Avertissement
 
-## Licences
+> RTK Terrain est une application indépendante, non éditée par le réseau Centipède, l'IGN ou Enedis. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels (par exemple le GML RecoStaR d'Enedis).
+
+## 📜 Licences
 
 | Partie | Licence |
 |---|---|
