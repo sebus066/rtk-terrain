@@ -16,15 +16,18 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
   - `tools.js` : outils de terrain (sauvegarde, hors connexion, alertes, import, implantation, photos, lignes et surfaces, attributs, contrôle sur repère, rapport).
   - `cemetery.js` : cimetière (numérotation carré / rang / numéro, gabarit de tombe, emplacements disponibles, tableau des concessions, point déporté).
   - `exporters.js` (Shapefile, GML + XSD, DXF, CSV, GeoJSON, KML, GPX, dossier complet), `importers.js`, `projection.js` (Lambert 93, CC42 à CC50, sens direct et inverse), `geoid.js` + `raf20.js` (IGN69), `types.js` (types et attributs), `storage.js` (IndexedDB).
+  - `i18n.js` + `locales/` (en, es, ca, de) : traduction de l'interface et des exports. Le texte français sert de clé ; `{0}`, `{1}`… marquent les parties variables. La langue suit celle du système (`navigator.languages`), ou le choix fait dans Outils › Application.
   - `vendor/leaflet/` : moteur de carte intégré (démarrage sans réseau).
 - `mac/` : application Electron (port série, NTRIP, sauvegarde automatique, rapport PDF).
-- `android/` : application Kotlin (USB, Bluetooth classique SPP et BLE (`Bluetooth.kt`), NTRIP, service de premier plan, vibrations, appareil photo, sauvegarde automatique, impression PDF).
+- `android/` : application Kotlin (USB, Bluetooth classique SPP et BLE (`Bluetooth.kt`), GPS du téléphone en relais (`PhoneGps.kt`), NTRIP, service de premier plan, vibrations, appareil photo, sauvegarde automatique, impression PDF). Textes système (notification, fenêtres de choix) dans `res/values*/strings.xml`.
 
 ## Fonctions de terrain
 
 - **Sauvegarde** : « Sauvegarder tout » (fichier JSON avec photos et fichiers importés) et « Restaurer » (fusion, rien n'est effacé). Sauvegarde automatique : Android dans `Téléchargements/CentipedeMap/`, Mac dans `Documents/CentipedeMap/`.
 - **Hors connexion** : moteur de carte intégré ; tuiles consultées gardées ; « Enregistrer la zone affichée » pour Plan IGN, photo aérienne et cadastre (8 000 tuiles au plus par zone).
 - **Alertes** : sons et vibrations à la perte et au retour du RTK fixe, des corrections, des positions ; bip à chaque point enregistré.
+- **GPS du téléphone (Android)** : sans module connecté, les positions du GPS du téléphone sont converties en phrases NMEA (GGA, GST, RMC) et traitées comme celles d'un module, avec la solution « GPS du téléphone » (quelques mètres, jamais RTK). Le module reprend la main dès qu'il se connecte.
+- **Langues** : français, anglais, espagnol, catalan, allemand (interface, rapport PDF, valeurs des exports ; les noms de colonnes restent fixes).
 - **Arrière-plan (Android)** : un service de premier plan avec notification garde la lecture du module et la correction actives écran éteint.
 - **Import** : Shapefile (.zip ou .shp + .dbf + .prj), DXF, GeoJSON, KML, GPX, CSV ; système détecté (Lambert 93, CC, WGS 84) ou choisi.
 - **Implantation** : point du projet, d'un fichier importé, saisi ou touché sur la carte ; distance, direction (boussole du téléphone si disponible), écart de hauteur, bips ; mesure du point implanté avec son écart.
@@ -37,8 +40,8 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 
 ## Contrat entre l'interface et le natif
 
-- JS vers natif : `connect(json)` (source `usb`, `bt` ou `tcp`), `disconnect()`, `listPorts()`, `listBluetooth(recherche)` et `openBluetoothSettings()` (Android), `saveFile(json)`, `sendRaw(texte)`, `sourceTable(json)`, `autoBackup(json)`, `printPdf(json)`, `vibrate(json)` (Android).
-- Natif vers JS : `window.postMessage({__native: true, type, payload}, '*')` avec les types `nmea`, `status`, `ports`, `btdevices`, `ntrip`, `sourcetable`, `toast`, `backup`.
+- JS vers natif : `connect(json)` (source `usb`, `bt` ou `tcp`), `disconnect()`, `listPorts()`, `listBluetooth(recherche)` et `openBluetoothSettings()` (Android), `saveFile(json)`, `sendRaw(texte)`, `sourceTable(json)`, `autoBackup(json)`, `printPdf(json)`, `vibrate(json)`, `phoneGps(actif)` (Android).
+- Natif vers JS : `window.postMessage({__native: true, type, payload}, '*')` avec les types `nmea`, `phonenmea` et `phonegps` (GPS du téléphone, Android), `status`, `ports`, `btdevices`, `ntrip`, `sourcetable`, `toast`, `backup`.
 
 ## Construire
 

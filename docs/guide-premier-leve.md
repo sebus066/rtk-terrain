@@ -2,6 +2,8 @@
 
 Ce guide part de zéro : un téléphone Android, un récepteur UM980 et une connexion Internet mobile. Pas de récepteur sous la main ? Choisis **Démonstration** à l'étape 2 pour tout essayer avec une position simulée, ou [essaie l'application dans le navigateur](https://sebus066.github.io/rtk-terrain/).
 
+> 📱 Sans antenne branchée, l'application Android utilise le GPS du téléphone : pratique pour repérer ou noter des objets, mais la précision n'est que de quelques mètres (environ 2 m dehors). Pour le centimètre, il faut le récepteur RTK.
+
 <table>
   <tr>
     <td align="center"><b>1. Installer</b></td>
@@ -119,6 +121,15 @@ Les altitudes sont exportées en NGF-IGN69, au sol (la hauteur de canne est déd
 - Éloigne-toi des murs, des arbres et des véhicules.
 - Vérifie l'**âge de la correction** dans l'onglet Position : au-delà de 5 s, la connexion Internet est trop lente.
 - Choisis une base plus proche (moins de 20 km si possible).
+
+</details>
+
+<details>
+<summary><b>Le bandeau affiche « Téléphone » au lieu de « RTK fixe »</b></summary>
+
+- Aucun module n'est connecté : c'est le GPS du téléphone qui fournit la position (quelques mètres de précision).
+- Branche le récepteur et touche **Connecter** : il reprend la main automatiquement.
+- Pour ne jamais utiliser le GPS du téléphone, décoche la case dans **⚙ › Connexion**.
 
 </details>
 

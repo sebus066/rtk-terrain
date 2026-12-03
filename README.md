@@ -36,6 +36,10 @@
   🔒 Pas de compte &nbsp;·&nbsp; 🚫 Pas de publicité &nbsp;·&nbsp; 👁️ Pas de suivi &nbsp;·&nbsp; 📱 Les données restent sur l'appareil
 </p>
 
+<p align="center">
+  🌍 Français &nbsp;·&nbsp; English &nbsp;·&nbsp; Español &nbsp;·&nbsp; Català &nbsp;·&nbsp; Deutsch <sub>(suit la langue du téléphone ou du Mac)</sub>
+</p>
+
 ---
 
 ## 📸 Aperçu
@@ -82,6 +86,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP.
 - Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster.
 - Liste des stations triées par distance.
+- Sans antenne branchée (Android) : le GPS du téléphone prend le relais, avec une précision de quelques mètres.
 
 ### 📏 Mesure
 - Mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne.
@@ -124,6 +129,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - Alertes sonores et vibrations.
 - Fonctionnement écran éteint.
 - Sauvegarde automatique.
+- Interface et exports en 5 langues : français, anglais, espagnol, catalan, allemand.
 
 </td>
   </tr>

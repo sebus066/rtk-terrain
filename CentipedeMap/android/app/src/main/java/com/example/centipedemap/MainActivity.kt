@@ -58,6 +58,7 @@ import java.util.concurrent.Executors
 private const val ACTION_USB_PERMISSION = "com.example.centipedemap.USB_PERMISSION"
 private const val REQ_FILE = 41
 private const val REQ_BT = 43
+private const val REQ_LOC = 44
 private const val BACKUP_DIR = "RTK Terrain"
 private val GGA_LINE = Regex("^\\$[A-Z]{2}GGA,")
 private val CRLF = "\r\n".toByteArray(Charsets.ISO_8859_1)
@@ -71,6 +72,11 @@ class MainActivity : Activity() {
     private var btAfterPermission: (() -> Unit)? = null
     private var bleScanning = false
     private val mainHandler = Handler(Looper.getMainLooper())
+    // GPS du téléphone : relais quand aucun module n'est connecté (réglage de la page, écran au premier plan)
+    private val phoneGps by lazy { PhoneGps(this, mainHandler) { line -> emit("phonenmea", line) } }
+    @Volatile private var phoneGpsWanted = false
+    private var foreground = false
+    private var locationAsked = false
 
     @Volatile private var link: Link? = null
     @Volatile private var ntrip: NtripClient? = null
@@ -254,7 +260,20 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+        updatePhoneGps()
+    }
+
+    override fun onStop() {
+        foreground = false
+        updatePhoneGps()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        phoneGps.stop()
         io.shutdownNow()
         disconnectInternal()
         runCatching { unregisterReceiver(permissionReceiver) }
@@ -540,6 +559,11 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOC) {
+            // Demande annulée (autre fenêtre d'autorisation déjà ouverte) : nouvel essai un peu plus tard
+            if (grantResults.isEmpty()) { locationAsked = false; mainHandler.postDelayed({ updatePhoneGps() }, 1500) } else updatePhoneGps()
+            return
+        }
         if (requestCode != REQ_BT) return
         val action = btAfterPermission
         btAfterPermission = null
@@ -782,6 +806,33 @@ class MainActivity : Activity() {
 
     private fun status(connected: Boolean, text: String) {
         emit("status", JSONObject().put("connected", connected).put("text", text))
+        mainHandler.post { updatePhoneGps() }
+    }
+
+    // ---------- GPS du téléphone (relais) ----------
+
+    fun phoneGpsFromJs(enable: Boolean) {
+        phoneGpsWanted = enable
+        mainHandler.post { updatePhoneGps() }
+    }
+
+    /** Démarre le GPS du téléphone s'il est demandé, sans module connecté et l'écran au premier plan ; l'arrête sinon. */
+    private fun updatePhoneGps() {
+        val want = phoneGpsWanted && link == null && foreground
+        if (!want) {
+            if (phoneGps.running) { phoneGps.stop(); emit("phonegps", JSONObject().put("state", "off")) }
+            return
+        }
+        if (phoneGps.running) return
+        if (checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") != PackageManager.PERMISSION_GRANTED) {
+            if (!locationAsked) {
+                locationAsked = true
+                requestPermissions(arrayOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"), REQ_LOC)
+            } else emit("phonegps", JSONObject().put("state", "denied"))
+            return
+        }
+        if (!phoneGps.providerEnabled()) { emit("phonegps", JSONObject().put("state", "disabled")); return }
+        emit("phonegps", JSONObject().put("state", if (phoneGps.start()) "on" else "error"))
     }
 
     /** État NTRIP, compteur d'octets et messages RTCM, au format attendu par la page. */
@@ -816,5 +867,6 @@ class MainActivity : Activity() {
         @JavascriptInterface fun installUpdate(json: String) = activity.installUpdateFromJs(json)
         @JavascriptInterface fun listBluetooth(scan: Boolean) = activity.listBluetoothFromJs(scan)
         @JavascriptInterface fun openBluetoothSettings() = activity.openBluetoothSettingsFromJs()
+        @JavascriptInterface fun phoneGps(enable: Boolean) = activity.phoneGpsFromJs(enable)
     }
 }

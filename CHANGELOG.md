@@ -2,6 +2,15 @@
 
 Toutes les versions se téléchargent depuis la page [Releases](https://github.com/sebus066/rtk-terrain/releases). Sur Android, à partir de la 1.1.0, l'application propose elle-même les mises à jour.
 
+## Non publié
+
+### Nouveau : GPS du téléphone en relais (Android)
+- **Sans antenne branchée**, l'application utilise le GPS du téléphone : précision de quelques mètres (environ 2 m dehors, ciel dégagé), sans correction RTK.
+- Dès qu'un module se connecte (USB, Bluetooth ou Wi-Fi), il reprend la main ; s'il se déconnecte, le GPS du téléphone repart tout seul.
+- Le bandeau affiche « Téléphone » et les points mesurés ainsi portent la solution « GPS du téléphone » dans les exports et le rapport.
+- Les points s'enregistrent même sans RTK fixe (la case « RTK fixe seulement » est ignorée dans ce cas). La hauteur de canne n'est pas déduite : l'altitude est celle du téléphone.
+- Réglage dans **⚙ › Connexion** : « Sans module connecté, utiliser le GPS du téléphone ». Android demande l'autorisation de localisation la première fois.
+
 ## [1.3.0] · 3 décembre 2026
 
 ### Nouveau : l'application parle 5 langues
