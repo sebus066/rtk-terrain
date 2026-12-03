@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes affichés par Android (notification, fenêtres de choix). L’interface, elle, est traduite dans www/locales. -->
+<resources>
+    <string name="notif_channel">Mòdul GNSS connectat</string>
+    <string name="notif_title">RTK Terrain: mòdul GNSS connectat</string>
+    <string name="notif_text">Mesura, correcció RTK i seguiment actius</string>
+    <string name="chooser_photo">Foto del punt</string>
+    <string name="chooser_file">Tria un fitxer</string>
+    <string name="chooser_export">Exporta el projecte</string>
+</resources>

@@ -2,6 +2,15 @@
 
 Toutes les versions se téléchargent depuis la page [Releases](https://github.com/sebus066/rtk-terrain/releases). Sur Android, à partir de la 1.1.0, l'application propose elle-même les mises à jour.
 
+## [1.3.0] · 3 décembre 2026
+
+### Nouveau : l'application parle 5 langues
+- **Français, anglais, espagnol, catalan et allemand.** L'application suit la langue du téléphone ou du Mac (anglais pour les autres langues).
+- Choix manuel dans **Outils › Application › Langue**.
+- **Exports traduits** : types, catégories et attributs dans les exports CSV, GeoJSON, KML, Shapefile, DXF et GML, ainsi que le rapport PDF et le tableau des concessions. Les noms de colonnes ne changent pas : les projets QGIS existants restent compatibles.
+- Dates au format de la langue choisie.
+- Android : notification et fenêtres de choix (photo, fichier, export) dans la langue du téléphone.
+
 ## [1.2.2] · 3 décembre 2026
 
 ### Corrigé
@@ -62,6 +71,7 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 Première version publique pour Android (8.0 et plus) : récepteurs UM980 et NMEA en USB-C, Bluetooth ou TCP, correction NTRIP Centipède, mesure moyennée, altitude IGN69, Lambert 93 et CC42 à CC50, plus de 70 types de points, implantation, imports et exports (Shapefile, DXF, GeoJSON, KML, GPX, CSV, GML, PDF), cartes IGN hors connexion.
 
+[1.3.0]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.3.0
 [1.2.2]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.2
 [1.2.1]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.1
 [1.2.0]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.0

@@ -781,7 +781,7 @@
     const list = (p && p.controls) || [];
     $('ctlRows').innerHTML = list.slice().reverse().map(c => {
       const okH = c.dH <= 0.03, okV = c.dZ === null || Math.abs(c.dZ) <= 0.05;
-      return `<li data-tone="${okH && okV ? 'green' : 'red'}"><b>${esc(c.name)}</b> · ${new Date(c.created).toLocaleString('fr-FR')}<br>` +
+      return `<li data-tone="${okH && okV ? 'green' : 'red'}"><b>${esc(c.name)}</b> · ${new Date(c.created).toLocaleString(I18N.locale)}<br>` +
         `Écart plan ${dist(c.dH)} (E ${signed(c.dE)} m, N ${signed(c.dN)} m)` +
         `${c.dZ === null ? '' : ` · écart Z ${signed(c.dZ)} m`}<br><span class="muted">${esc(c.fix)}, ${c.epochs} époques, précision annoncée ${fmt(c.h_acc, 3)} m, canne ${fmt(c.h_antenne, 3)} m</span></li>`;
     }).join('');
@@ -931,7 +931,7 @@
   window.addEventListener('message', e => {
     const m = e.data;
     if (!m || !m.__native || m.type !== 'backup') return;
-    $('backupMsg').textContent = m.payload.ok ? `Sauvegarde automatique : ${m.payload.text} (${new Date().toLocaleTimeString('fr-FR')})` : `Sauvegarde automatique impossible : ${m.payload.text}`;
+    $('backupMsg').textContent = m.payload.ok ? `Sauvegarde automatique : ${m.payload.text} (${new Date().toLocaleTimeString(I18N.locale)})` : `Sauvegarde automatique impossible : ${m.payload.text}`;
   });
 
   // =====================================================================
@@ -1050,8 +1050,8 @@
     const attrStr = q => ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'].filter(k => q[k] !== null && q[k] !== undefined).map(k => esc(q[k])).join(', ');
     const rows = pts.map(q => `<tr><td>${esc(q.name)}</td><td>${esc(q.type)}</td><td class="n">${q.x.toFixed(3)}</td><td class="n">${q.y.toFixed(3)}</td>` +
       `<td class="n">${f3(q.z)}</td><td class="n">${f3(q.h_acc)}</td><td class="n">${f3(q.v_acc)}</td><td>${esc(q.fix)}</td><td class="n">${q.epochs || 1}</td>` +
-      `<td class="n">${f3(q.h_antenne)}</td><td>${q.created ? new Date(q.created).toLocaleString('fr-FR') : ''}</td><td>${attrStr(q)}${q.notes ? `${attrStr(q) ? ' — ' : ''}${esc(q.notes)}` : ''}</td></tr>`).join('');
-    const ctl = (p.controls || []).map(c => `<tr><td>${esc(c.name)}</td><td>${new Date(c.created).toLocaleString('fr-FR')}</td><td class="n">${signed(c.dE)}</td><td class="n">${signed(c.dN)}</td>` +
+      `<td class="n">${f3(q.h_antenne)}</td><td>${q.created ? new Date(q.created).toLocaleString(I18N.locale) : ''}</td><td>${attrStr(q)}${q.notes ? `${attrStr(q) ? ' — ' : ''}${esc(q.notes)}` : ''}</td></tr>`).join('');
+    const ctl = (p.controls || []).map(c => `<tr><td>${esc(c.name)}</td><td>${new Date(c.created).toLocaleString(I18N.locale)}</td><td class="n">${signed(c.dE)}</td><td class="n">${signed(c.dN)}</td>` +
       `<td class="n">${c.dH.toFixed(3)}</td><td class="n">${c.dZ === null ? '—' : signed(c.dZ)}</td><td>${esc(c.fix)}</td><td class="n">${c.epochs}</td><td>${c.dH <= 0.03 && (c.dZ === null || Math.abs(c.dZ) <= 0.05) ? 'conforme' : 'à vérifier'}</td></tr>`).join('');
     const shapes = enriched.shapes.map(s => `<tr><td>${esc(s.name)}</td><td>${s.closed ? 'Surface' : 'Ligne'}</td><td>${esc(s.type)}</td><td>${esc(s.sommets)}</td>` +
       `<td class="n">${s.closed ? '—' : s.longueur_m.toFixed(2)}</td><td class="n">${s.surface_m2 === null ? '—' : s.surface_m2.toFixed(2)}</td><td class="n">${s.perimetre_m === null ? '—' : s.perimetre_m.toFixed(2)}</td></tr>`).join('');
@@ -1066,7 +1066,7 @@
     const pct = n ? Math.round(fixed / n * 100) : 0;
     const max = a => (a.length ? Math.max(...a).toFixed(3) : '—');
     const mean = a => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(3) : '—');
-    return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport de levé ${esc(p.name)}</title><style>
+    return `<!doctype html><html lang="${I18N.lang}"><head><meta charset="utf-8"><title>Rapport de levé ${esc(p.name)}</title><style>
       @page { size: A4; margin: 14mm; }
       body { font: 11px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; }
       h1 { font-size: 20px; margin: 0 0 2px; } h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 2px solid #0284c7; padding-bottom: 2px; }
@@ -1079,10 +1079,10 @@
       tr { break-inside: avoid; } .note { color: #475569; font-size: 10px; }
     </style></head><body>
       <h1>Rapport de levé GNSS RTK</h1>
-      <div class="sub">Projet « ${esc(p.name)} » · édité le ${new Date().toLocaleString('fr-FR')} avec ${esc(CM.APP_NAME)}</div>
+      <div class="sub">Projet « ${esc(p.name)} » · édité le ${new Date().toLocaleString(I18N.locale)} avec ${esc(CM.APP_NAME)}</div>
       <h2>Synthèse</h2>
       <table class="kv">
-        <tr><td>Période de mesure</td><td>${dates.length ? `${new Date(dates[0]).toLocaleString('fr-FR')} → ${new Date(dates[dates.length - 1]).toLocaleString('fr-FR')}` : '—'}</td></tr>
+        <tr><td>Période de mesure</td><td>${dates.length ? `${new Date(dates[0]).toLocaleString(I18N.locale)} → ${new Date(dates[dates.length - 1]).toLocaleString(I18N.locale)}` : '—'}</td></tr>
         <tr><td>Points mesurés</td><td>${n} (dont ${fixed} en RTK fixe, ${pct} %)${trk.length ? ` · ${trk.length} positions de suivi` : ''}</td></tr>
         <tr><td>Précision horizontale annoncée (1σ)</td><td>moyenne ${mean(precs)} m · maximum ${max(precs)} m</td></tr>
         <tr><td>Précision verticale annoncée (1σ)</td><td>moyenne ${mean(vprecs)} m · maximum ${max(vprecs)} m</td></tr>
@@ -1110,8 +1110,8 @@
     const p = CM.active();
     if (!p || !p.points.length) { toast('Le projet ne contient aucun point'); return; }
     toast('Préparation du rapport…');
-    const html = await buildReport(p);
-    const name = `Rapport_${CM.slug(p.name)}.pdf`;
+    const html = I18N.html(await buildReport(p));
+    const name = `${I18N.t('Rapport')}_${CM.slug(p.name)}.pdf`;
     if (native && native.printPdf) { native.printPdf(JSON.stringify({ name, html })); return; }
     const w = window.open('', '_blank');
     if (!w) { CM.saveFile(name.replace(/\.pdf$/, '.html'), 'text/html', html); return; }

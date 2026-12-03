@@ -1539,7 +1539,7 @@
             (absent.length ? ` La station ne diffuse pas ${absent.join(', ')} : le RTK fonctionne quand même, avec un peu moins de satellites.` : '');
 
     $('ntripLog').innerHTML = ntripLog.length
-      ? ntripLog.map(e => `<li><time>${e.at.toLocaleTimeString('fr-FR')}</time>${esc(e.text)}</li>`).join('')
+      ? ntripLog.map(e => `<li><time>${e.at.toLocaleTimeString(I18N.locale)}</time>${esc(e.text)}</li>`).join('')
       : '<li>Aucun événement pour l’instant.</li>';
   }
 

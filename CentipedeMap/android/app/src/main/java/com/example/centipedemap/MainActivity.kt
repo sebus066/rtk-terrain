@@ -191,7 +191,7 @@ class MainActivity : Activity() {
         val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(if (images) "image/*" else "*/*")
         if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        var intent = Intent.createChooser(pick, if (images) "Photo du point" else "Choisir un fichier")
+        var intent = Intent.createChooser(pick, getString(if (images) R.string.chooser_photo else R.string.chooser_file))
         if (images) {
             // Appareil photo proposé en premier ; la photo est écrite dans le cache de l'application
             val dir = File(cacheDir, "photos").apply { mkdirs() }
@@ -206,7 +206,7 @@ class MainActivity : Activity() {
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             intent = if (params.isCaptureEnabled) {
-                Intent.createChooser(camera, "Photo du point").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(pick))
+                Intent.createChooser(camera, getString(R.string.chooser_photo)).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(pick))
             } else {
                 intent.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camera))
             }
@@ -442,7 +442,7 @@ class MainActivity : Activity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        mainHandler.post { startActivity(Intent.createChooser(send, "Exporter le projet")) }
+        mainHandler.post { startActivity(Intent.createChooser(send, getString(R.string.chooser_export))) }
     }
 
     // ---------- Mise à jour depuis GitHub ----------

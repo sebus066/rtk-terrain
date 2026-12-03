@@ -580,17 +580,19 @@
     if (!rows.length) { toast('Aucune tombe ni emplacement dans ce projet'); return; }
     const natural = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'fr', { numeric: true });
     rows.sort((a, b) => natural(a.cim_carre, b.cim_carre) || natural(a.cim_rang, b.cim_rang) || natural(a.cim_num, b.cim_num) || natural(a.name, b.name));
-    const dec = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '');
-    const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    // Anglais : séparateur « , » et point décimal ; autres langues : « ; » et virgule décimale (tableurs européens)
+    const SEP = I18N.lang === 'en' ? ',' : ';', DOT = I18N.lang === 'en' ? '.' : ',';
+    const dec = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d).replace('.', DOT) : '');
+    const cell = v => { const s = String(v ?? ''); return /[;,"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const head = ['Référence', 'Carré', 'Rang', 'Numéro', 'Objet', 'Occupation', 'Sépulture', 'Durée', 'Échéance', 'Places', 'État', 'Matériau',
-      'N° concession', 'Largeur (m)', 'Profondeur (m)', 'Surface (m²)', 'Orientation (°)', 'X Lambert 93', 'Y Lambert 93', 'Z IGN69 (m)', 'Méthode', 'Photos', 'Remarque'];
+      'N° concession', 'Largeur (m)', 'Profondeur (m)', 'Surface (m²)', 'Orientation (°)', 'X Lambert 93', 'Y Lambert 93', 'Z IGN69 (m)', 'Méthode', 'Photos', 'Remarque'].map(h => I18N.tr(h));
     const area = q => (Array.isArray(q.cim_poly) ? window.Projection.measureLine(q.cim_poly.map(([lat, lon]) => ({ lat, lon })), true).area : null);
     const lines = rows.map(q => [q.name, q.cim_carre, q.cim_rang, q.cim_num, q.type, q.cim_statut, q.cim_type, q.cim_duree, q.cim_echeance, q.cim_places,
       q.cim_etat, q.materiau, q.cim_concession, dec(q.largeur_m, 2), dec(q.longueur_m, 2), dec(area(q), 2), dec(q.orientation_deg, 1),
-      dec(q.x, 3), dec(q.y, 3), dec(q.z_ign69, 3), q.methode, q.photos, q.notes].map(cell).join(';'));
-    const count = st => rows.filter(q => q.cim_statut === st).length;
-    const resume = [`Résumé;Occupées ${count('Occupée')};Libres ${count('Libre')};Réservées ${count('Réservée')};À reprendre ${count('À reprendre')};Total ${rows.length}`];
-    CM.saveFile(`${CM.slug(p.name)}_concessions.csv`, 'text/csv', `﻿${[head.join(';'), ...lines, '', ...resume].join('\r\n')}\r\n`);
+      dec(q.x, 3), dec(q.y, 3), dec(q.z_ign69, 3), q.methode, q.photos, q.notes].map(cell).join(SEP));
+    const count = st => rows.filter(q => q.cim_statut === st || q.cim_statut === I18N.tr(st)).length;
+    const resume = [I18N.t('Résumé;Occupées {0};Libres {1};Réservées {2};À reprendre {3};Total {4}', count('Occupée'), count('Libre'), count('Réservée'), count('À reprendre'), rows.length).replace(/;/g, SEP)];
+    CM.saveFile(`${CM.slug(p.name)}_concessions.csv`, 'text/csv', `﻿${[head.join(SEP), ...lines, '', ...resume].join('\r\n')}\r\n`);
   });
 
   // ---------------------------------------------------------------------
