@@ -8,6 +8,18 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 
 **Android** : [dernière version (APK)](https://github.com/sebus066/rtk-terrain/releases/latest). Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande. À partir de la version 1.1.0, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (Outils › Application).
 
+## Captures
+
+Prises sur Android en mode démonstration, avec des données fictives.
+
+| Carte et réseaux | Voyants RTK | Position en direct |
+|---|---|---|
+| <img src="docs/captures/01_carte_reseaux.png" width="220" alt="Carte avec les points levés le long d'une rue"> | <img src="docs/captures/03_voyants.png" width="220" alt="Voyants : RTK fixe, précision 1,4 cm"> | <img src="docs/captures/04_position.png" width="220" alt="Position en direct : altitudes, DOP, précisions"> |
+| **Mesurer un point** | **Types de points** | **Exports** |
+| <img src="docs/captures/02_mesurer.png" width="220" alt="Formulaire d'enregistrement d'un point"> | <img src="docs/captures/06_types.png" width="220" alt="Recherche d'un type de point"> | <img src="docs/captures/05_export.png" width="220" alt="Formats d'export"> |
+| **Cimetière** | **Places disponibles** | **Outils cimetière** |
+| <img src="docs/captures/07_cimetiere.png" width="220" alt="Tombes colorées selon l'occupation"> | <img src="docs/captures/08_places_libres.png" width="220" alt="Emplacements libres calculés entre les carrés"> | <img src="docs/captures/09_outils_cimetiere.png" width="220" alt="Gabarit de tombe et tableau des concessions"> |
+
 ## Fonctions
 
 - **Connexion** : USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP. Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster, avec la liste des stations triées par distance.
@@ -44,6 +56,7 @@ Pas de compte, pas de publicité, pas de suivi : les données restent sur l'appa
 |---|---|
 | [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour une carte UM980 de 48 × 42 mm, avec passage de sangle et berceau pour canne de 32 mm (`final_48x42_canne32/`). |
+| [`docs/captures/`](docs/captures/) | Captures d'écran de l'application (mode démonstration, données fictives). |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? » : tampons, bordures, bâtiments, poteaux, arbres, d'après le PCRS et les cahiers des charges des collectivités. |
 
 ## Construire
