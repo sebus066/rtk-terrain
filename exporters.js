@@ -25,6 +25,7 @@
     'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'];
 
   const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  const tt = (fr, ...a) => (global.I18N ? global.I18N.t(fr, ...a) : fr.replace(/\{(\d+)\}/g, (m, n) => a[n]));
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
   const val = (v, digits) => (v === null || v === undefined ? '' : isNum(v) && digits !== undefined ? v.toFixed(digits) : String(v));
 
@@ -98,12 +99,24 @@
     });
   }
 
+  // Valeurs en texte traduites dans la langue de l'application (les noms de colonnes restent fixes)
+  const TEXT_KEYS = ['type', 'fix', 'categorie', 'reseau', 'etat', 'materiau', 'methode', 'z_au', 'ref_alt', 'classe_a_indic',
+    'cim_statut', 'cim_type', 'cim_duree', 'cim_etat'];
+  const localize = o => {
+    if (!global.I18N || global.I18N.lang === 'fr') return o;
+    TEXT_KEYS.forEach(k => { if (typeof o[k] === 'string') o[k] = global.I18N.tr(o[k]); });
+    return o;
+  };
+
   const all = (project, opts) => {
     const sys = systemFor(project, opts && opts.crs);
     const points = project.points.map(p => enrich(p, sys));
     const tombs = tombsOf(points, sys);
     const cim = points.some(isCim);
-    return { sys, points, shapes: [...shapesOf(project, points), ...tombs], tombs, cim };
+    const shapes = [...shapesOf(project, points), ...tombs];
+    // L'export OpenStreetMap lit les valeurs françaises (matériau…) : pas de traduction pour lui
+    if (!(opts && opts.raw)) { points.forEach(localize); shapes.forEach(localize); }
+    return { sys, points, shapes, tombs, cim };
   };
   const colsFor = cim => (cim ? [...COLUMNS, ...CIM_KEYS] : COLUMNS);
   const shapeColsFor = cim => (cim ? [...SHAPE_COLUMNS, 'largeur_m', 'longueur_m', 'orientation_deg', ...CIM_KEYS] : SHAPE_COLUMNS);
@@ -157,7 +170,7 @@
       isNum(p.geoid_sep) ? `    <geoidheight>${p.geoid_sep.toFixed(3)}</geoidheight>` : '',
       `    <name>${xml(p.name)}</name>`,
       p.notes ? `    <cmt>${xml(p.notes)}</cmt>` : '',
-      `    <desc>${xml(`${p.type}; fix ${p.fix}; ${p.sats ?? '?'} sat; précision H ${val(p.h_acc, 3)} m; ellipsoïdal ${val(p.h_ellips, 3)} m; époques ${p.epochs ?? 1}`)}</desc>`,
+      `    <desc>${xml(tt('{0}; fix {1}; {2} sat; précision H {3} m; ellipsoïdal {4} m; époques {5}', p.type, p.fix, p.sats ?? '?', val(p.h_acc, 3), val(p.h_ellips, 3), p.epochs ?? 1))}</desc>`,
       `    <type>${xml(p.type)}</type>`,
       p.fix_q ? '    <fix>3d</fix>' : '    <fix>none</fix>',
       isNum(p.sats) ? `    <sat>${Math.round(p.sats)}</sat>` : '',
@@ -174,7 +187,7 @@
     ];
     const trk = tracks(points);
     if (trk.length) {
-      parts.push('  <trk>', '    <name>Suivi temps réel</name>', '    <trkseg>', ...trk.map(p => [
+      parts.push('  <trk>', `    <name>${tt('Suivi temps réel')}</name>`, '    <trkseg>', ...trk.map(p => [
         `      <trkpt lat="${p.lat.toFixed(9)}" lon="${p.lon.toFixed(9)}">`,
         isNum(p.z) ? `        <ele>${p.z.toFixed(3)}</ele>` : '',
         p.created ? `        <time>${new Date(p.created).toISOString()}</time>` : '',
@@ -213,11 +226,11 @@
       `        <Point><coordinates>${p.lon.toFixed(9)},${p.lat.toFixed(9)},${isNum(p.z) ? p.z.toFixed(3) : 0}</coordinates></Point>`,
       '      </Placemark>'
     ].join('\n');
-    const folders = [...new Set(list.map(p => p.categorie || 'Points'))].map(cat =>
-      [`    <Folder><name>${xml(cat)}</name>`, ...list.filter(p => (p.categorie || 'Points') === cat).map(placemark), '    </Folder>'].join('\n'));
+    const folders = [...new Set(list.map(p => p.categorie || tt('Points')))].map(cat =>
+      [`    <Folder><name>${xml(cat)}</name>`, ...list.filter(p => (p.categorie || tt('Points')) === cat).map(placemark), '    </Folder>'].join('\n'));
     const trk = tracks(points);
     if (trk.length) {
-      folders.push(['    <Placemark>', '      <name>Suivi temps réel</name>',
+      folders.push(['    <Placemark>', `      <name>${tt('Suivi temps réel')}</name>`,
         '      <Style><LineStyle><color>ff3535e5</color><width>3</width></LineStyle></Style>',
         '      <LineString><tessellate>1</tessellate><coordinates>',
         trk.map(p => `${p.lon.toFixed(9)},${p.lat.toFixed(9)},${isNum(p.z) ? p.z.toFixed(3) : 0}`).join(' '),
@@ -612,7 +625,7 @@
       const positions = trk.map(p => [...xy(p), ...(dim === 3 ? [p.z.toFixed(3)] : [])].join(' ')).join(' ');
       out.push('  <cm:featureMember>', '    <cm:Suivi gml:id="suivi.1">',
         `      <cm:geometrie><gml:LineString gml:id="suivi.geom.1" srsName="${srs}" srsDimension="${dim}"><gml:posList srsDimension="${dim}">${positions}</gml:posList></gml:LineString></cm:geometrie>`,
-        '      <cm:nom>Suivi temps réel</cm:nom>', `      <cm:nombre_positions>${trk.length}</cm:nombre_positions>`,
+        `      <cm:nom>${xml(tt('Suivi temps réel'))}</cm:nom>`, `      <cm:nombre_positions>${trk.length}</cm:nombre_positions>`,
         '    </cm:Suivi>', '  </cm:featureMember>');
     }
     (shapes || []).forEach((s, i) => {
@@ -740,7 +753,7 @@
 
   /** Construit le fichier .osm et le bilan (objets exportés, points sans équivalent OSM). */
   function osmBuild(project, opts) {
-    const { points, shapes } = all(project, opts);
+    const { points, shapes } = all(project, { ...opts, raw: true });
     const meas = measures(points);
     const ids = new Map();
     let next = -1;

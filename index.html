@@ -266,6 +266,20 @@
           <button id="btnAlertTest" class="btn btn-secondary">Tester</button>
         </section>
 
+        <section class="card">
+          <h3>Langue</h3>
+          <label>Langue de l’application
+            <select id="langSelect">
+              <option value="auto">Automatique (langue du système)</option>
+              <option value="fr" data-no-i18n>Français</option>
+              <option value="en" data-no-i18n>English</option>
+              <option value="es" data-no-i18n>Español</option>
+              <option value="ca" data-no-i18n>Català</option>
+              <option value="de" data-no-i18n>Deutsch</option>
+            </select>
+          </label>
+        </section>
+
         <section class="card" id="updCard">
           <h3>Application</h3>
           <p class="hint" id="updVersion">RTK Terrain</p>
@@ -645,6 +659,12 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script src="i18n.js"></script>
+  <script src="locales/en.js"></script>
+  <script src="locales/es.js"></script>
+  <script src="locales/ca.js"></script>
+  <script src="locales/de.js"></script>
+  <script>I18N.start();</script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="storage.js"></script>
   <script src="nmea.js"></script>
