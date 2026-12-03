@@ -1,13 +1,13 @@
-# RTK Terrain (projet CentipedeMap)
+# RTK Terrain
 
 Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre récepteur NMEA) et une correction NTRIP (réseau Centipède ou autre caster) : projets, points typés, lignes et surfaces, implantation, contrôles, photos, exports pour QGIS et la CAO.
 
 ## Fichiers prêts à l'emploi
 
 - `../Play_Store/RTK-Terrain-1.0.0.aab` et `.apk` : version publiée sur Google Play (identifiant `fr.rtkterrain.app`, signée). Fiche, captures et formulaires dans `../Play_Store/`.
-- `CentipedeMap-debug.apk` : copie de test (`fr.rtkterrain.app.debug`), installable à côté de la version publiée.
-- `dist/CentipedeMap-mac-arm64.zip` : application Mac (Apple Silicon), à décompresser.
-- `CentipedeMap.html` : interface seule dans un navigateur (mode démonstration, sans module).
+- `android/app/build/outputs/apk/debug/app-debug.apk` : copie de test (`fr.rtkterrain.app.debug`), installable à côté de la version publiée.
+- `dist/RTK-Terrain-<version>-mac-arm64.dmg` (ou `.zip`) : application Mac (Apple Silicon).
+- `shared/www/index.html` : interface seule dans un navigateur (mode démonstration, sans module).
 
 ## Structure
 
@@ -23,7 +23,7 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 
 ## Fonctions de terrain
 
-- **Sauvegarde** : « Sauvegarder tout » (fichier JSON avec photos et fichiers importés) et « Restaurer » (fusion, rien n'est effacé). Sauvegarde automatique : Android dans `Téléchargements/CentipedeMap/`, Mac dans `Documents/CentipedeMap/`.
+- **Sauvegarde** : « Sauvegarder tout » (fichier JSON avec photos et fichiers importés) et « Restaurer » (fusion, rien n'est effacé). Sauvegarde automatique : Android dans `Téléchargements/RTK Terrain/`, Mac dans `Documents/RTK Terrain/`.
 - **Hors connexion** : moteur de carte intégré ; tuiles consultées gardées ; « Enregistrer la zone affichée » pour Plan IGN, photo aérienne et cadastre (8 000 tuiles au plus par zone).
 - **Alertes** : sons et vibrations à la perte et au retour du RTK fixe, des corrections, des positions ; bip à chaque point enregistré.
 - **GPS du téléphone (Android)** : sans module connecté, les positions du GPS du téléphone sont converties en phrases NMEA (GGA, GST, RMC) et traitées comme celles d'un module, avec la solution « GPS du téléphone » (quelques mètres, jamais RTK). Le module reprend la main dès qu'il se connecte.
@@ -54,5 +54,4 @@ Serveur `crtk.net`, port `2101`, point de montage `NEAR`, identifiants `centiped
 
 ## Limites connues
 
-- Les fichiers GML ne remplacent pas le GML RecoStaR d'Enedis (schéma non public).
 - Les précisions affichées sont celles annoncées par le récepteur : un contrôle sur repère les confirme.

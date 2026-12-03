@@ -209,7 +209,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 
 ## ⚠️ Avertissement
 
-> RTK Terrain est une application indépendante, non éditée par le réseau Centipède, l'IGN ou Enedis. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels (par exemple le GML RecoStaR d'Enedis).
+> RTK Terrain est une application indépendante, non éditée par le réseau Centipède ou l'IGN. Les précisions affichées sont celles annoncées par le récepteur : vérifie-les par un contrôle sur repère. Les exports ne remplacent pas les livrables officiels demandés par les gestionnaires de réseaux.
 
 ## 📜 Licences
 

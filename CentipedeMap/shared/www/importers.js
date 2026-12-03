@@ -52,7 +52,7 @@
       const g = f.geometry;
       if (!g) return;
       const props = f.properties || {};
-      // Export CentipedeMap : le Z de la géométrie est ellipsoïdal, l'altitude IGN69 est dans « z_ign69 »
+      // Export RTK Terrain : le Z de la géométrie est ellipsoïdal, l'altitude IGN69 est dans « z_ign69 »
       const zProp = typeof props.z_ign69 === 'number' ? props.z_ign69 : null;
       const add = (geom, xy) => raw.push({ geom, xy: xy.map(c => [c[0], c[1], geom === 'Point' && zProp !== null ? zProp : c[2]]), name: nameFrom(props), props });
       const walk = geo => {

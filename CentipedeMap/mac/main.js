@@ -1,4 +1,4 @@
-// CentipedeMap pour Mac : fenêtre Electron + module GNSS (USB ou TCP) + correction NTRIP Centipède.
+// RTK Terrain pour Mac : fenêtre Electron + module GNSS (USB ou TCP) + correction NTRIP Centipède.
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -158,16 +158,16 @@ ipcMain.on('native:saveFile', async (_e, json) => {
   send('toast', `Fichier enregistré : ${path.basename(res.filePath)}`);
 });
 
-// Sauvegarde automatique dans Documents/CentipedeMap (hors de l'application)
+// Sauvegarde automatique dans Documents/RTK Terrain (hors de l'application)
 ipcMain.on('native:autoBackup', (_e, json) => {
   try {
     const { name, content } = JSON.parse(json);
-    const dir = path.join(app.getPath('documents'), 'CentipedeMap');
+    const dir = path.join(app.getPath('documents'), 'RTK Terrain');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, path.basename(name));
     fs.writeFileSync(`${file}.tmp`, content, 'utf8');
     fs.renameSync(`${file}.tmp`, file);
-    send('backup', { ok: true, text: `Documents/CentipedeMap/${path.basename(name)}, ${Math.round(Buffer.byteLength(content) / 1024)} ko` });
+    send('backup', { ok: true, text: `Documents/RTK Terrain/${path.basename(name)}, ${Math.round(Buffer.byteLength(content) / 1024)} ko` });
   } catch (e) {
     send('backup', { ok: false, text: e.message });
   }
@@ -176,7 +176,7 @@ ipcMain.on('native:autoBackup', (_e, json) => {
 // Rapport de levé : page HTML convertie en PDF (A4), puis enregistrée où l'utilisateur le souhaite
 ipcMain.on('native:printPdf', async (_e, json) => {
   const { name, html } = JSON.parse(json);
-  const tmp = path.join(app.getPath('temp'), `centipedemap-rapport-${Date.now()}.html`);
+  const tmp = path.join(app.getPath('temp'), `rtkterrain-rapport-${Date.now()}.html`);
   const view = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
   try {
     fs.writeFileSync(tmp, html, 'utf8');
@@ -199,7 +199,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1400,
     height: 900,
-    title: 'CentipedeMap',
+    title: 'RTK Terrain',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

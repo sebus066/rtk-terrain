@@ -388,7 +388,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Sauvegarde automatique dans Téléchargements/CentipedeMap (gardée si l'application est désinstallée). */
+    /** Sauvegarde automatique dans Téléchargements/RTK Terrain (gardée si l'application est désinstallée). */
     fun autoBackupFromJs(json: String) {
         Thread {
             try {
