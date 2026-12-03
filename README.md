@@ -6,7 +6,9 @@
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/github/v/release/sebus066/rtk-terrain?style=flat-square&label=version&color=38bdf8" alt="Dernière version"></a>
   <a href="https://github.com/sebus066/rtk-terrain/releases"><img src="https://img.shields.io/github/downloads/sebus066/rtk-terrain/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=0ea5e9" alt="Téléchargements"></a>
   <img src="https://img.shields.io/badge/Android-8%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8 et plus">
-  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS Apple Silicon">
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS Apple Silicon et Intel">
+  <img src="https://img.shields.io/badge/Windows-10%2B-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 et plus">
+  <img src="https://img.shields.io/badge/Linux-x64%20%7C%20Raspberry%20Pi-f97316?style=flat-square&logo=linux&logoColor=white" alt="Linux et Raspberry Pi">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-a855f7?style=flat-square" alt="Licence GPL v3"></a>
   <a href="https://www.centipede-rtk.org/"><img src="https://img.shields.io/badge/r%C3%A9seau-Centip%C3%A8de-f59e0b?style=flat-square" alt="Réseau Centipède"></a>
 </p>
@@ -15,6 +17,8 @@
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Android%20(APK)-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Télécharger pour Android" height="38"></a>
   &nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Mac%20(DMG)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour Mac" height="38"></a>
+  &nbsp;
+  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows%20%C2%B7%20Linux-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger pour Windows et Linux" height="38"></a>
   &nbsp;
   <a href="https://sebus066.github.io/rtk-terrain/"><img src="https://img.shields.io/badge/Essayer-en%20ligne-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Essayer en ligne" height="38"></a>
 </p>
@@ -70,7 +74,7 @@
 flowchart LR
     SAT["🛰️ Satellites<br>GPS · Galileo · GLONASS · BeiDou"] --> REC["📡 Récepteur UM980<br>sur la canne"]
     NET["🌐 Base Centipède<br>NTRIP"] -- "corrections RTCM" --> APP
-    REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · Mac"]
+    REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · Mac · Windows · Linux"]
     APP --> OUT["🗂️ Exports<br>QGIS · DXF · OSM · PDF"]
 ```
 
@@ -147,11 +151,34 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 </details>
 
 <details open>
-<summary><b>🍎 Mac (Apple Silicon)</b></summary>
+<summary><b>🍎 Mac (Apple Silicon ou Intel)</b></summary>
 
-1. Télécharge `RTK-Terrain-x.y.z-mac-arm64.dmg` depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
+1. Télécharge `RTK-Terrain-x.y.z-mac-arm64.dmg` (Mac M1 et suivants) ou `RTK-Terrain-x.y.z-mac-x64.dmg` (Mac Intel) depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
 2. Ouvre-le et glisse **RTK Terrain** dans **Applications**.
 3. Au premier lancement, macOS indique qu'Apple ne peut pas vérifier l'app (elle n'est pas certifiée par Apple) : ouvre **Réglages Système › Confidentialité et sécurité**, puis clique sur **Ouvrir quand même**.
+
+</details>
+
+<details>
+<summary><b>🪟 Windows (10 et 11, 64 bits)</b></summary>
+
+1. Télécharge `RTK-Terrain-x.y.z-windows-x64.zip`, puis clic droit › **Extraire tout**.
+2. Ouvre le dossier et double-clique sur **RTK Terrain.exe**.
+3. L'application n'est pas signée : si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires** puis **Exécuter quand même**.
+4. Le récepteur apparaît comme un port COM. S'il n'apparaît pas, installe le pilote USB du récepteur (CH340 ou CP210x selon le modèle).
+
+</details>
+
+<details>
+<summary><b>🐧 Linux et 🍓 Raspberry Pi</b></summary>
+
+- **Debian, Ubuntu, Raspberry Pi OS** : télécharge le paquet de ta machine, puis `sudo apt install ./rtk-terrain_x.y.z_<arch>.deb`.
+  - `amd64` : PC ;
+  - `arm64` : Raspberry Pi 4 / 5 avec Raspberry Pi OS 64 bits (le système par défaut) ;
+  - `armhf` : Raspberry Pi OS 32 bits.
+- RTK Terrain apparaît dans le menu des applications. Déconnecte-toi puis reconnecte-toi une fois pour l'accès au port série (`/dev/ttyACM0` ou `/dev/ttyUSB0`).
+- **Autres distributions** : `RTK-Terrain-x.y.z-linux-x64.tar.gz` (ou `linux-arm64`), à décompresser, puis lance `./installer.sh` une fois.
+- Sur Raspberry Pi, compte un Pi 4 ou 5 avec au moins 2 Go de mémoire.
 
 </details>
 
@@ -202,7 +229,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 <summary>Afficher les commandes</summary>
 
 - **Android** : `cd CentipedeMap/android && ./gradlew assembleDebug` (JDK 17 et SDK Android). Une version signée nécessite ta propre clé dans `android/signature/keystore.properties` (non fournie).
-- **Mac** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33). Re-signe ensuite l'application (`codesign --force --deep --sign - RTK\ Terrain.app`), sinon macOS la déclare « endommagée ».
+- **Mac, Windows, Linux** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33, `--platform=darwin|win32|linux`). Pour Windows et Linux, retire `node_modules/@serialport/bindings-cpp/build` avant d'empaqueter : le module série prend alors la version précompilée du système visé. Re-signe ensuite l'application (`codesign --force --deep --sign - RTK\ Terrain.app`), sinon macOS la déclare « endommagée ».
 - **Navigateur** : ouvre `CentipedeMap/shared/www/index.html`.
 
 </details>

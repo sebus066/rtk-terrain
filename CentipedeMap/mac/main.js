@@ -8,6 +8,9 @@ const { NtripClient, fetchSourceTable } = require('./ntrip');
 const { RtcmCounter } = require('./rtcm');
 const { SentenceStream } = require('./nmea-stream');
 
+// Dossier des données (projets, réglages) : nom historique gardé pour retrouver les levés existants
+app.setPath('userData', path.join(app.getPath('appData'), 'centipede-map'));
+
 let win = null;
 let link = null;        // { write(buf), close() } : module GNSS ouvert
 let ntrip = null;

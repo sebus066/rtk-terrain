@@ -6,7 +6,8 @@ Levé GNSS RTK au centimètre avec un récepteur USB-C (Unicore UM980 ou autre r
 
 - `../Play_Store/RTK-Terrain-1.0.0.aab` et `.apk` : version publiée sur Google Play (identifiant `fr.rtkterrain.app`, signée). Fiche, captures et formulaires dans `../Play_Store/`.
 - `android/app/build/outputs/apk/debug/app-debug.apk` : copie de test (`fr.rtkterrain.app.debug`), installable à côté de la version publiée.
-- `dist/RTK-Terrain-<version>-mac-arm64.dmg` (ou `.zip`) : application Mac (Apple Silicon).
+- `dist/RTK-Terrain-<version>-mac-arm64.dmg` / `-mac-x64.dmg` (ou `.zip`) : application Mac (Apple Silicon / Intel).
+- `dist/RTK-Terrain-<version>-windows-x64.zip`, `dist/RTK-Terrain-<version>-linux-<arch>.tar.gz` et `dist/rtk-terrain_<version>_<arch>.deb` (`amd64`, `arm64`, `armhf` pour Raspberry Pi) : Windows et Linux, même code que la version Mac (`mac/`).
 - `shared/www/index.html` : interface seule dans un navigateur (mode démonstration, sans module).
 
 ## Structure

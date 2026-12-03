@@ -4,6 +4,15 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+### Nouveau : versions Windows, Linux, Raspberry Pi et Mac Intel
+- **Windows** 10 et 11 (64 bits) : archive `.zip`, à décompresser.
+- **Linux** : paquets `.deb` pour PC (`amd64`) et **Raspberry Pi** (`arm64` pour Raspberry Pi OS 64 bits, `armhf` pour 32 bits), et archives `.tar.gz`.
+- **Mac Intel** : `.dmg` et `.zip`, en plus de la version Apple Silicon.
+
+### Modifié
+- Textes : l'ancien nom de projet et les mentions d'un gestionnaire de réseau précis sont retirés (interface, traductions, guide de terrain).
+- Mac : fenêtre et sauvegarde automatique au nom de « RTK Terrain » (`Documents/RTK Terrain`). Les projets existants sont conservés.
+
 ### Nouveau : GPS du téléphone en relais (Android)
 - **Sans antenne branchée**, l'application utilise le GPS du téléphone : précision de quelques mètres (environ 2 m dehors, ciel dégagé), sans correction RTK.
 - Dès qu'un module se connecte (USB, Bluetooth ou Wi-Fi), il reprend la main ; s'il se déconnecte, le GPS du téléphone repart tout seul.
