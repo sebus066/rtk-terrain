@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banniere.jpg" alt="RTK Terrain : levé GNSS au centimètre sur Android et Mac" width="100%">
+  <img src="docs/assets/banniere.jpg" alt="RTK Terrain : levé GNSS au centimètre sur Android, Mac, Windows et Linux" width="100%">
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
   <a href="https://github.com/sebus066/rtk-terrain/releases"><img src="https://img.shields.io/github/downloads/sebus066/rtk-terrain/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=0ea5e9" alt="Téléchargements"></a>
   <img src="https://img.shields.io/badge/Android-8%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8 et plus">
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS Apple Silicon et Intel">
-  <img src="https://img.shields.io/badge/Windows-10%2B-0078d4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 et plus">
+  <img src="https://img.shields.io/badge/Windows-10%2B-0078d4?style=flat-square" alt="Windows 10 et plus">
   <img src="https://img.shields.io/badge/Linux-x64%20%7C%20Raspberry%20Pi-f97316?style=flat-square&logo=linux&logoColor=white" alt="Linux et Raspberry Pi">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-a855f7?style=flat-square" alt="Licence GPL v3"></a>
   <a href="https://www.centipede-rtk.org/"><img src="https://img.shields.io/badge/r%C3%A9seau-Centip%C3%A8de-f59e0b?style=flat-square" alt="Réseau Centipède"></a>
@@ -18,7 +18,7 @@
   &nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Mac%20(DMG)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour Mac" height="38"></a>
   &nbsp;
-  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows%20%C2%B7%20Linux-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger pour Windows et Linux" height="38"></a>
+  <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows%20%C2%B7%20Linux-0078d4?style=for-the-badge" alt="Télécharger pour Windows et Linux" height="38"></a>
   &nbsp;
   <a href="https://sebus066.github.io/rtk-terrain/"><img src="https://img.shields.io/badge/Essayer-en%20ligne-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Essayer en ligne" height="38"></a>
 </p>
@@ -37,11 +37,15 @@
 </p>
 
 <p align="center">
-  🔒 Pas de compte &nbsp;·&nbsp; 🚫 Pas de publicité &nbsp;·&nbsp; 👁️ Pas de suivi &nbsp;·&nbsp; 📱 Les données restent sur l'appareil
+  📱 Android &nbsp;·&nbsp; 🍎 Mac (Apple Silicon et Intel) &nbsp;·&nbsp; 🪟 Windows &nbsp;·&nbsp; 🐧 Linux &nbsp;·&nbsp; 🍓 Raspberry Pi
 </p>
 
 <p align="center">
-  🌍 Français &nbsp;·&nbsp; English &nbsp;·&nbsp; Español &nbsp;·&nbsp; Català &nbsp;·&nbsp; Deutsch <sub>(suit la langue du téléphone ou du Mac)</sub>
+  🔒 Pas de compte &nbsp;·&nbsp; 🚫 Pas de publicité &nbsp;·&nbsp; 👁️ Pas de suivi &nbsp;·&nbsp; 💾 Les données restent sur l'appareil
+</p>
+
+<p align="center">
+  🌍 Français &nbsp;·&nbsp; English &nbsp;·&nbsp; Español &nbsp;·&nbsp; Català &nbsp;·&nbsp; Deutsch <sub>(suit la langue de l'appareil)</sub>
 </p>
 
 ---
@@ -87,7 +91,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
     <td width="50%" valign="top">
 
 ### 🔌 Connexion
-- USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP.
+- USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP (Wi-Fi).
 - Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster.
 - Liste des stations triées par distance.
 - Sans antenne branchée (Android) : le GPS du téléphone prend le relais, avec une précision de quelques mètres.
@@ -172,13 +176,108 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 <details>
 <summary><b>🐧 Linux et 🍓 Raspberry Pi</b></summary>
 
-- **Debian, Ubuntu, Raspberry Pi OS** : télécharge le paquet de ta machine, puis `sudo apt install ./rtk-terrain_x.y.z_<arch>.deb`.
-  - `amd64` : PC ;
-  - `arm64` : Raspberry Pi 4 / 5 avec Raspberry Pi OS 64 bits (le système par défaut) ;
-  - `armhf` : Raspberry Pi OS 32 bits.
-- RTK Terrain apparaît dans le menu des applications. Déconnecte-toi puis reconnecte-toi une fois pour l'accès au port série (`/dev/ttyACM0` ou `/dev/ttyUSB0`).
-- **Autres distributions** : `RTK-Terrain-x.y.z-linux-x64.tar.gz` (ou `linux-arm64`), à décompresser, puis lance `./installer.sh` une fois.
-- Sur Raspberry Pi, compte un Pi 4 ou 5 avec au moins 2 Go de mémoire.
+Toutes les commandes se tapent dans un terminal. Remplace `1.3.0` par le numéro de la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest), et `arm64` / `x64` par l'architecture de ta machine.
+
+**1. Connaître sa machine**
+
+```bash
+dpkg --print-architecture
+```
+
+| Résultat | Machine | Fichier à prendre |
+|---|---|---|
+| `amd64` | PC | `rtk-terrain_x.y.z_amd64.deb` |
+| `arm64` | Raspberry Pi 4 / 5, Raspberry Pi OS 64 bits (le système par défaut) | `rtk-terrain_x.y.z_arm64.deb` |
+| `armhf` | Raspberry Pi OS 32 bits | `rtk-terrain_x.y.z_armhf.deb` |
+
+Sans `dpkg` (Fedora, Arch…) : `uname -m` donne `x86_64` (x64) ou `aarch64` (arm64).
+
+**2. Debian, Ubuntu, Linux Mint, Raspberry Pi OS : paquet `.deb`**
+
+Télécharger (exemple pour Raspberry Pi 64 bits) :
+
+```bash
+wget https://github.com/sebus066/rtk-terrain/releases/download/v1.3.0/rtk-terrain_1.3.0_arm64.deb
+```
+
+Vérifier le fichier (facultatif) : l'empreinte doit être celle de `SHA256SUMS.txt`.
+
+```bash
+sha256sum rtk-terrain_1.3.0_arm64.deb
+```
+
+Installer (le `./` est obligatoire ; `apt` installe aussi les bibliothèques manquantes) :
+
+```bash
+sudo apt install ./rtk-terrain_1.3.0_arm64.deb
+```
+
+L'installation t'ajoute au groupe `dialout` (accès au récepteur USB) : **déconnecte-toi puis reconnecte-toi une fois**. La commande `groups` doit alors afficher `dialout`.
+
+Lancer : depuis le menu (rubrique Sciences ou Éducation), ou :
+
+```bash
+rtk-terrain
+```
+
+Mettre à jour : télécharge le nouveau `.deb` et relance `sudo apt install ./…` (projets conservés). Désinstaller (les projets restent dans `~/.config/centipede-map`) :
+
+```bash
+sudo apt remove rtk-terrain
+```
+
+**3. Autres distributions (Fedora, Arch, openSUSE…) : archive `.tar.gz`**
+
+Télécharger et décompresser (exemple pour un PC x64) :
+
+```bash
+wget https://github.com/sebus066/rtk-terrain/releases/download/v1.3.0/RTK-Terrain-1.3.0-linux-x64.tar.gz
+```
+
+```bash
+mkdir -p ~/Applications && tar -xzf RTK-Terrain-1.3.0-linux-x64.tar.gz -C ~/Applications
+```
+
+Installer : le script demande le mot de passe administrateur ; il règle le bac à sable de l'application (`chrome-sandbox`), t'ajoute au groupe `dialout` et crée l'entrée du menu.
+
+```bash
+cd ~/Applications/"RTK Terrain-linux-x64" && ./installer.sh
+```
+
+Sur Arch et Manjaro, le groupe des ports série s'appelle `uucp` :
+
+```bash
+sudo usermod -aG uucp $USER
+```
+
+Déconnecte-toi puis reconnecte-toi une fois, puis lance depuis le menu ou avec :
+
+```bash
+~/Applications/"RTK Terrain-linux-x64"/rtk-terrain
+```
+
+Désinstaller :
+
+```bash
+rm -rf ~/Applications/"RTK Terrain-linux-x64" ~/.local/share/applications/rtk-terrain.desktop
+```
+
+**4. En cas de souci**
+
+Le récepteur doit apparaître comme `/dev/ttyACM0` ou `/dev/ttyUSB0` :
+
+```bash
+ls /dev/ttyACM* /dev/ttyUSB*
+```
+
+Si le port existe mais ne s'ouvre pas, vérifie son groupe (souvent `dialout`) : il manque l'ajout au groupe ou la reconnexion.
+
+```bash
+ls -l /dev/ttyACM0
+```
+
+- L'application ne s'ouvre pas (message sur « sandbox ») avec l'archive `.tar.gz` : relance `./installer.sh`. Le paquet `.deb` règle ce point tout seul.
+- Raspberry Pi : il faut le bureau graphique (pas la version « Lite ») et au moins 2 Go de mémoire.
 
 </details>
 
@@ -192,7 +291,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 <details>
 <summary><b>🔐 Vérifier un téléchargement</b></summary>
 
-Chaque version publie un fichier `SHA256SUMS.txt`. Compare-le avec `shasum -a 256 RTK-Terrain-x.y.z.apk`. Certificat de signature Android (SHA-256) : `72:C1:39:3E:73:D9:E6:5D:5C:38:1A:79:44:29:7C:46:5F:27:40:AE:0F:16:20:97:60:CB:33:E5:31:6B:B7:BE`.
+Chaque version publie un fichier `SHA256SUMS.txt`. Compare-le avec l'empreinte du fichier téléchargé : `shasum -a 256 <fichier>` (Mac), `sha256sum <fichier>` (Linux) ou `certutil -hashfile <fichier> SHA256` (Windows). Certificat de signature Android (SHA-256) : `72:C1:39:3E:73:D9:E6:5D:5C:38:1A:79:44:29:7C:46:5F:27:40:AE:0F:16:20:97:60:CB:33:E5:31:6B:B7:BE`.
 
 </details>
 
@@ -217,7 +316,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 
 | Dossier | Contenu |
 |---|---|
-| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
+| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
 | [`docs/`](docs/) | [Guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
