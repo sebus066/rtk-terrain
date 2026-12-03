@@ -1,0 +1,66 @@
+name: 🐞 Signaler un problème
+description: Quelque chose ne marche pas comme prévu dans RTK Terrain.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler le problème. Plus c'est précis, plus vite il sera corrigé.
+        ⚠️ Ne mets ici **aucune donnée personnelle** : ni mot de passe NTRIP, ni nom de personne, ni coordonnées d'un client.
+  - type: input
+    id: version
+    attributes:
+      label: Version de RTK Terrain
+      description: Visible dans Outils › Application.
+      placeholder: ex. 1.2.2
+    validations:
+      required: true
+  - type: dropdown
+    id: appareil
+    attributes:
+      label: Appareil
+      options:
+        - Android
+        - Mac
+        - Navigateur (démo)
+    validations:
+      required: true
+  - type: input
+    id: modele
+    attributes:
+      label: Modèle et version du système
+      placeholder: ex. Samsung A54, Android 14 / MacBook Air M2, macOS 15
+  - type: dropdown
+    id: recepteur
+    attributes:
+      label: Récepteur GNSS
+      options:
+        - Unicore UM980 / UM981 / UM982
+        - u-blox ZED-F9P
+        - Autre (préciser plus bas)
+        - Aucun (mode démonstration)
+  - type: dropdown
+    id: connexion
+    attributes:
+      label: Connexion au récepteur
+      options:
+        - USB
+        - Bluetooth
+        - TCP (Wi-Fi)
+        - Démonstration
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est passé à la place.
+      placeholder: |
+        1. J'ouvre Configuration › Correction NTRIP
+        2. Je clique sur « Lister les stations »
+        3. Le message « 0 source » s'affiche au lieu de la liste
+    validations:
+      required: true
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran ou messages d'erreur
+      description: Glisse les images ici. Masque les identifiants NTRIP s'ils apparaissent.

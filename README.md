@@ -15,6 +15,15 @@
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Android%20(APK)-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Télécharger pour Android" height="38"></a>
   &nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Mac%20(DMG)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour Mac" height="38"></a>
+  &nbsp;
+  <a href="https://sebus066.github.io/rtk-terrain/"><img src="https://img.shields.io/badge/Essayer-en%20ligne-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Essayer en ligne" height="38"></a>
+</p>
+
+<p align="center">
+  <a href="docs/guide-premier-leve.md">🚀 Premier levé en 5 minutes</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">📝 Nouveautés</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sebus066/rtk-terrain/issues/new/choose">🐞 Signaler un problème</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sebus066/rtk-terrain/discussions">💬 Questions</a>
 </p>
 
 <p align="center">
@@ -143,9 +152,18 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 <details>
 <summary><b>🌐 Navigateur (démonstration)</b></summary>
 
-Ouvre `CentipedeMap/shared/www/index.html` pour essayer l'interface en mode démonstration, sans récepteur.
+[Essaie l'application en ligne](https://sebus066.github.io/rtk-terrain/), sans rien installer : choisis **Démonstration, sans récepteur** dans l'assistant. Une position RTK fixe est simulée.
 
 </details>
+
+<details>
+<summary><b>🔐 Vérifier un téléchargement</b></summary>
+
+Chaque version publie un fichier `SHA256SUMS.txt`. Compare-le avec `shasum -a 256 RTK-Terrain-x.y.z.apk`. Certificat de signature Android (SHA-256) : `72:C1:39:3E:73:D9:E6:5D:5C:38:1A:79:44:29:7C:46:5F:27:40:AE:0F:16:20:97:60:CB:33:E5:31:6B:B7:BE`.
+
+</details>
+
+Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-premier-leve.md)**.
 
 ## 🧰 Matériel et guides
 
@@ -169,7 +187,8 @@ Ouvre `CentipedeMap/shared/www/index.html` pour essayer l'interface en mode dém
 | [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
-| [`docs/`](docs/) | Captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
+| [`docs/`](docs/) | [Guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Historique des versions. |
 
 ## 🔧 Construire
 

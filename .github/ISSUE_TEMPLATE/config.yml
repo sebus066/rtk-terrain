@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Poser une question
+    url: https://github.com/sebus066/rtk-terrain/discussions
+    about: Réglages, matériel, utilisation sur le terrain : pose ta question dans les Discussions.
+  - name: 🛰️ Réseau Centipède
+    url: https://www.centipede-rtk.org/
+    about: Pour les questions sur les bases de correction (station hors service, nouvelle base).

@@ -1,0 +1,72 @@
+# Historique des versions
+
+Toutes les versions se téléchargent depuis la page [Releases](https://github.com/sebus066/rtk-terrain/releases). Sur Android, à partir de la 1.1.0, l'application propose elle-même les mises à jour.
+
+## [1.2.2] · 3 décembre 2026
+
+### Corrigé
+- **NTRIP** : « Lister les stations du caster » renvoyait 0 source. La table des stations Centipède (réponse NTRIP v2) est maintenant bien lue : plus de 1 300 stations s'affichent.
+- **Messages d'erreur NTRIP plus clairs** : 404 (point de montage inexistant, attention aux majuscules), 401 (identifiants refusés), 400 (espace ou accent dans le nom).
+- **Fausse alerte « BeiDou manquant, RTK fixe impossible » supprimée** : elle n'apparaît plus que s'il manque la position de la station ou toutes les observations.
+- **Mac** : l'application n'est plus refusée comme « endommagée » (signature corrigée). Nouveau format d'installation **DMG**.
+
+## [1.2.1] · 2 décembre 2026
+
+### Nouveau
+- **Tombe à croix seule** : une seule mesure au pied de la croix. L'application dessine une tombe de taille standard, alignée sur la tombe voisine.
+- Boutons « Retourner » et « Pivoter ¼ de tour » pour corriger le sens de la dernière croix.
+- Ces tombes comptent comme occupées et sont marquées « contour estimé » dans les exports.
+
+## [1.2.0] · 2 décembre 2026
+
+### Nouveau : outils cimetière
+- Catégorie Cimetière : tombe, caveau, cavurne, columbarium, ossuaire, jardin du souvenir, emplacement libre, limite de carré, allée, mur, portail, point d'eau, monument.
+- Numérotation automatique carré / rang / numéro (ex. B-2-7) et bouton « Rang +1 ».
+- Attributs : occupation, type de sépulture, durée et échéance de concession, places, état, n° de concession.
+- Tombe mesurée par ses angles (2 angles et la profondeur au ruban, ou 3 à 4 angles).
+- Point déporté depuis deux points connus.
+- Taille standard d'une tombe calculée depuis les relevés et recherche des emplacements disponibles.
+- Tableau des concessions (CSV) et contours des tombes dans les exports Shapefile, DXF, GeoJSON et KML.
+
+### Corrigé
+- Fenêtre de mise à jour lisible avec le téléphone en paysage.
+
+## [1.1.3] · 2 décembre 2026
+
+### Corrigé
+- Fenêtre de mise à jour adaptée à la largeur des téléphones.
+
+## [1.1.2] · 2 décembre 2026
+
+### Retiré
+- Suivi en temps réel (enregistrement continu de la position). Les traces déjà enregistrées restent affichées et exportées.
+
+## [1.1.1] · 2 décembre 2026
+
+### Corrigé
+- **Réception USB fiabilisée sur Android** : signal DTR/RTS activé à l'ouverture du port.
+
+### Nouveau
+- **Diagnostic de connexion** : la ligne d'état indique si rien n'arrive du récepteur ou si le débit est mauvais.
+
+## [1.1.0] · 2 décembre 2026
+
+### Nouveau
+- **Mises à jour automatiques** depuis GitHub.
+- **Bluetooth** classique et BLE sur Android.
+- **Mesure guidée** : centre d'un poteau ou d'un arbre, chambres et coffrets par leurs angles, axe des seuils, cote du fil d'eau.
+- Catégorie **OpenStreetMap** et export pour JOSM.
+- Première version **Mac** (Apple Silicon).
+
+## [1.0.0] · 1er décembre 2026
+
+Première version publique pour Android (8.0 et plus) : récepteurs UM980 et NMEA en USB-C, Bluetooth ou TCP, correction NTRIP Centipède, mesure moyennée, altitude IGN69, Lambert 93 et CC42 à CC50, plus de 70 types de points, implantation, imports et exports (Shapefile, DXF, GeoJSON, KML, GPX, CSV, GML, PDF), cartes IGN hors connexion.
+
+[1.2.2]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.2
+[1.2.1]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.1
+[1.2.0]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.2.0
+[1.1.3]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.1.3
+[1.1.2]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.1.2
+[1.1.1]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.1.1
+[1.1.0]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.1.0
+[1.0.0]: https://github.com/sebus066/rtk-terrain/releases/tag/v1.0.0

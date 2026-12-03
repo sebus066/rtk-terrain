@@ -1,0 +1,28 @@
+name: 💡 Proposer une idée
+description: Une fonction qui te manque sur le terrain.
+labels: ["idée"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel est ton besoin ?
+      description: Décris la situation de terrain plutôt que la solution technique.
+      placeholder: ex. Je relève des regards sous des arbres et le RTK flotte souvent…
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ce que tu imagines
+      placeholder: ex. Un bouton pour mesurer au ruban depuis deux points…
+  - type: dropdown
+    id: domaine
+    attributes:
+      label: Domaine
+      options:
+        - Réseaux (eau, assainissement, électricité, télécom)
+        - Voirie et topographie
+        - Cimetière
+        - Exports (QGIS, DXF, OSM…)
+        - Connexion récepteur / NTRIP
+        - Autre
