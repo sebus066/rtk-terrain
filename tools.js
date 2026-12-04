@@ -862,10 +862,8 @@
     }
   });
 
-  $('restoreFile').addEventListener('change', async e => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
+  // Restauration et import d'un relevé du téléphone : ajoute ou complète les projets, n'efface rien
+  async function mergeBackupFile(file, msgEl) {
     try {
       const data = JSON.parse(await file.text());
       if (data.format !== 'centipedemap-backup' || !data.db || !Array.isArray(data.db.projects)) throw new Error(`ce fichier n’est pas une sauvegarde ${CM.APP_NAME}`);
@@ -897,12 +895,61 @@
       CM.renderAll();
       CM.fitProject();
       await loadLayers(CM.active());
-      $('backupMsg').textContent = `Restauration : ${added} projet(s) ajouté(s), ${merged} complété(s), ${newPoints} point(s) récupéré(s). Rien n’a été effacé.`;
-      toast('Sauvegarde restaurée');
+      if (msgEl === 'sendMsg') {
+        $(msgEl).textContent = `Relevé importé : ${added} projet(s) ajouté(s), ${merged} complété(s), ${newPoints} nouveau(x) point(s). Rien n’a été effacé.`;
+        toast('Relevé importé');
+      } else {
+        $(msgEl).textContent = `Restauration : ${added} projet(s) ajouté(s), ${merged} complété(s), ${newPoints} point(s) récupéré(s). Rien n’a été effacé.`;
+        toast('Sauvegarde restaurée');
+      }
+      const first = data.db.projects[0];
+      if (first && data.single) { CM.db.activeId = first.id; CM.save(); CM.renderAll(); CM.fitProject(); await loadLayers(CM.active()); }
     } catch (err) {
-      $('backupMsg').textContent = `Restauration impossible : ${err.message}`;
+      $(msgEl).textContent = `Restauration impossible : ${err.message}`;
+    }
+  }
+  [['restoreFile', 'backupMsg'], ['importPhone', 'sendMsg']].forEach(([id, msg]) => $(id).addEventListener('change', e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file) mergeBackupFile(file, msg);
+  }));
+
+  // Téléphone : envoi du projet ouvert à l'ordinateur (même format qu'une sauvegarde, un seul projet)
+  $('btnSendProject').addEventListener('click', async () => {
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    $('sendMsg').textContent = 'Préparation du fichier…';
+    try {
+      const photos = {}, layerData = {};
+      for (const key of await Store.keys('photos')) {
+        if (!key.startsWith(`${p.id}/`)) continue;
+        const b = await Store.get('photos', key);
+        if (b) photos[key] = await blobToDataUrl(b);
+      }
+      for (const key of await Store.keys('layers')) if (key.startsWith(`${p.id}/`)) layerData[key] = await Store.get('layers', key);
+      const json = JSON.stringify({
+        format: 'centipedemap-backup', version: 1, single: true, created: new Date().toISOString(),
+        db: { projects: [p], activeId: p.id }, types: CM.typeStore, photos, layers: layerData
+      });
+      const slug = p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet';
+      const name = `Releve_${slug}_${stamp()}.json`;
+      // Copie gardée dans Téléchargements/RTK Terrain (accessible par câble USB), puis partage
+      if (native && native.autoBackup) native.autoBackup(JSON.stringify({ name, content: json }));
+      CM.saveFile(name, 'application/json', json);
+      $('sendMsg').textContent = `Projet « ${p.name} » prêt (${p.points.length} points) : choisis comment l’envoyer. Une copie est aussi dans Téléchargements/RTK Terrain.`;
+    } catch (e) {
+      $('sendMsg').textContent = `Envoi impossible : ${e.message}`;
     }
   });
+
+  // Répartition téléphone / ordinateur
+  const onPhone = window.RTK_EDITION === 'terrain';
+  ['btnSendProject', 'sendHintPhone'].forEach(id => $(id).classList.toggle('hidden', !onPhone));
+  ['importPhoneLbl', 'sendHintDesk'].forEach(id => $(id).classList.toggle('hidden', onPhone));
+  if (!onPhone) $('sendTitle').textContent = 'Relevé du téléphone';
+  // Gestion du cimetière : dans le logiciel Gestion Cimetière ; RTK Terrain garde le relevé (et le gabarit pour les croix)
+  $('cimManage').classList.add('hidden');
+  $('cimOnDesktop').classList.remove('hidden');
 
   // Sauvegarde automatique (application) : 30 s après une modification, au plus toutes les 2 minutes
   let backupTimer = null, lastAutoBackup = 0, backupDirty = false;

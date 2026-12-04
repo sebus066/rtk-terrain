@@ -315,6 +315,10 @@ ul.controls li[data-tone="red"] { border-left: 5px solid var(--red); }
 .drawbar { position: absolute; left: 50%; transform: translateX(-50%); top: 10px; z-index: 1001; background: rgba(11,27,46,.94); color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 13px; width: min(560px, calc(100% - 20px)); box-shadow: 0 3px 14px rgba(15,23,42,.35); }
 .drawbar .row { margin-top: 6px; flex-wrap: wrap; gap: 6px; }
 .drawbar button { height: 34px; margin: 0; width: auto; font-size: 13px; }
+.croix-panel .row { align-items: center; }
+.croix-panel .croix-deg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #fff; margin: 0; }
+.croix-panel .croix-deg input { width: 70px; height: 34px; margin: 0; padding: 0 6px; font-size: 15px; }
+.croix-panel .croix-aim { margin: 6px 0 0; color: #fde68a; font-size: 12.5px; }
 .stake { --c: var(--orange); position: absolute; left: 50%; transform: translateX(-50%); top: 10px; z-index: 1001; width: min(420px, calc(100% - 20px)); background: #fff; border-radius: 14px; border: 3px solid var(--c); padding: 8px 12px 10px; box-shadow: 0 4px 18px rgba(15,23,42,.35); }
 .stake[data-state="near"] { --c: #0ea5e9; }
 .stake[data-state="on"] { --c: var(--green); background: #f0fdf4; }
@@ -396,3 +400,8 @@ dialog#dlgUpdate { max-height: calc(100dvh - 24px); overflow: auto; }
 .cim-croix .row { margin-top: 6px; gap: 8px; }
 .cim-croix .row .btn { flex: 1; }
 .dock .dock-cim #dockCroixFlip { width: 96px; }
+.cim-sub { margin: 14px 0 4px; font-size: 13px; }
+
+.cim-num-label span { position: absolute; background: rgba(255,255,255,.9); border: 1px solid #6d28d9; border-radius: 4px; padding: 0 3px; font: 600 11px/1.4 system-ui, sans-serif; color: #4c1d95; white-space: nowrap; transform: translate(-50%, -50%); }
+.cim-num-label { background: none; border: 0; }
+.btn-undo { color: var(--red); border-color: #fecaca; }
