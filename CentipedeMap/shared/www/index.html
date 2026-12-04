@@ -60,9 +60,10 @@
               <div class="row">
                 <button type="button" id="btnCroixFlip" class="btn btn-secondary">Retourner</button>
                 <button type="button" id="btnCroixTurn" class="btn btn-secondary">Pivoter ¼ de tour</button>
+                <button type="button" id="btnCroixOrient" class="btn btn-secondary">Orienter…</button>
               </div>
             </div>
-            <p class="hint hidden" id="cimCroixHint">Canne au pied de la croix, côté tombe. L’application dessine une tombe de la taille standard (Outils › gabarit) derrière la croix, dans le sens des tombes voisines déjà levées. Si le dessin part du mauvais côté : « Retourner » ; s’il est en travers : « Pivoter ».</p>
+            <p class="hint hidden" id="cimCroixHint">Canne au pied de la croix, côté tombe. L’application dessine une tombe de la taille standard (Outils › gabarit) derrière la croix, dans le sens des tombes voisines déjà levées. Si le dessin part du mauvais côté : « Retourner » ; s’il est en travers : « Pivoter ». Pour régler le sens au degré près : « Orienter… », ou touche la tombe d’une croix sur la carte.</p>
             <p class="hint" id="cimTombHint">Face à la tombe, depuis l’allée : angle avant gauche, puis avant droit, puis les angles arrière si tu peux les atteindre. Sinon, « Terminer » après les 2 angles avant et saisis la profondeur au ruban. Canne au sol, au pied de la semelle ou de l’entourage, jamais sur la pierre. Le numéro avance tout seul.</p>
           </div>
           <label class="field">Remarque <input id="ptNote" placeholder="facultatif : numéro, observation…"></label>
@@ -129,8 +130,8 @@
       </div>
 
       <div class="sidepane" data-side="tools">
-        <section class="card">
-          <h3>Cimetière : places disponibles</h3>
+        <section class="card" id="cardCimetiere">
+          <h3>Cimetière</h3>
           <p class="hint">Gabarit d’une tombe standard. « Calculer depuis mes relevés » prend la médiane des tombes levées par leurs angles (au moins 3).</p>
           <div class="attr-grid">
             <label class="field">Largeur (m) <input id="cimW" inputmode="decimal"></label>
@@ -141,6 +142,8 @@
           </div>
           <button id="btnCimGabarit" class="btn btn-secondary wide">Calculer le gabarit depuis mes relevés</button>
           <p id="cimGabMsg" class="hint"></p>
+          <p id="cimOnDesktop" class="hint hidden">Places disponibles, numérotation, concessions, reprises, rapport : envoie le relevé à l’ordinateur (bouton « Envoyer à l’ordinateur » plus bas) et ouvre-le dans le logiciel Gestion Cimetière (Mac, Windows, Linux).</p>
+          <div id="cimManage">
           <button id="btnCimFree" class="btn btn-primary wide">Chercher les places disponibles</button>
           <p id="cimFreeMsg" class="hint"></p>
           <ul id="cimFreeList" class="cim-list"></ul>
@@ -148,8 +151,37 @@
             <button id="btnCimFreeAdd" class="btn btn-secondary">Ajouter au projet</button>
             <button id="btnCimFreeClear" class="btn btn-secondary">Effacer de la carte</button>
           </div>
+          <h4 class="cim-sub">Numérotation automatique</h4>
+          <p class="hint">À la fin du relevé : chaque tombe reçoit son carré (d’après les limites tracées), son rang et son numéro, rangés dans le sens des tombes. Aperçu sur la carte avant d’appliquer ; la numérotation peut ensuite être supprimée.</p>
+          <div class="attr-grid">
+            <label class="field">Rang 1 côté <select id="numRowSide"><option value="S">Sud</option><option value="N">Nord</option><option value="E">Est</option><option value="O">Ouest</option></select></label>
+            <label class="field">N° 1 côté <select id="numNumSide"><option value="O">Ouest</option><option value="E">Est</option><option value="N">Nord</option><option value="S">Sud</option></select></label>
+            <label class="field">Rangs notés <select id="numRowFmt"><option value="1">1, 2, 3…</option><option value="A">A, B, C…</option></select></label>
+            <label class="field">Numéros <select id="numMode"><option value="row">Repartent à 1 à chaque rang</option><option value="carre">Continus dans le carré</option></select></label>
+            <label class="field">Carré sans limite tracée <input id="numCarre" value="A"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="numSnake"> Aller-retour (sens inversé à chaque rang)</label>
+          <label class="check"><input type="checkbox" id="numCalc" checked> Numéroter aussi les places calculées</label>
+          <button id="btnNumPreview" class="btn btn-primary wide">Aperçu de la numérotation</button>
+          <p id="numMsg" class="hint"></p>
+          <div id="numActions" class="row hidden">
+            <button id="btnNumApply" class="btn btn-primary">Appliquer</button>
+            <button id="btnNumCancel" class="btn btn-secondary">Annuler</button>
+          </div>
+          <button id="btnNumUndo" class="btn btn-secondary btn-undo wide hidden">Supprimer la numérotation automatique</button>
+          <p id="numUndoHint" class="hint hidden">Si la numérotation ne convient pas : « Supprimer la numérotation automatique » rend aux tombes leurs noms et numéros d’avant (même après plusieurs essais). Appuie deux fois pour confirmer.</p>
+          <button id="btnCimReport" class="btn btn-primary wide">Rapport du cimetière (PDF)</button>
           <button id="btnCimTable" class="btn btn-secondary wide">Tableau des concessions (CSV)</button>
+          </div>
           <p class="hint">Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.</p>
+        </section>
+        <section class="card" id="cardSend">
+          <h3 id="sendTitle">Envoyer à l’ordinateur</h3>
+          <p class="hint" id="sendHintPhone">Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par Drive, courriel, Quick Share ou câble USB. Sur l’ordinateur, Gestion Cimetière (ou RTK Terrain pour la topo) l’ouvre avec « Importer un relevé du téléphone ». Rien n’est effacé du téléphone ; tu peux renvoyer le projet après de nouveaux relevés, seuls les nouveaux points s’ajoutent.</p>
+          <button id="btnSendProject" class="btn btn-primary wide">Envoyer le projet à l’ordinateur</button>
+          <p class="hint" id="sendHintDesk">Relevé fait sur le téléphone avec « Envoyer le projet à l’ordinateur » : ouvre ici le fichier reçu. Le projet est ajouté, ou complété s’il existe déjà (seuls les nouveaux points s’ajoutent, tes modifications sont gardées).</p>
+          <label class="btn btn-primary wide file-btn" id="importPhoneLbl">Importer un relevé du téléphone<input type="file" id="importPhone" accept=".json,application/json" hidden></label>
+          <p id="sendMsg" class="hint"></p>
         </section>
         <section class="card">
           <h3>Point déporté</h3>
@@ -306,6 +338,21 @@
           <button id="btnDrawCancel" class="small">Annuler</button>
         </div>
       </div>
+      <div id="croixPanel" class="drawbar croix-panel hidden" aria-live="polite">
+        <b id="croixTitle"></b>
+        <div class="row">
+          <button id="btnCroixMinus" class="small" title="Tourner de 5° vers la gauche">↺ 5°</button>
+          <button id="btnCroixPlus" class="small" title="Tourner de 5° vers la droite">↻ 5°</button>
+          <button id="btnCroixQuarter" class="small">¼ de tour</button>
+          <button id="btnCroixBack" class="small">Retourner</button>
+        </div>
+        <div class="row">
+          <label class="croix-deg">Direction (°) <input id="croixDeg" type="number" inputmode="numeric" min="0" max="359" step="1"></label>
+          <button id="btnCroixAim" class="small">Viser sur la carte</button>
+          <button id="btnCroixDone" class="small primary">OK</button>
+        </div>
+        <p id="croixAimMsg" class="croix-aim hidden">Touche la carte dans le sens de la tombe : elle part de la croix vers l’endroit touché.</p>
+      </div>
       <div id="stakePanel" class="stake hidden" aria-live="polite">
         <div class="stake-head"><b id="stakeTitle"></b><button id="btnStakeStop" class="small">Arrêter</button></div>
         <div class="stake-body">
@@ -329,7 +376,7 @@
         <div id="dockCim" class="dock-cim hidden">
           <button type="button" id="dockCimRef" title="Carré, rang, numéro"></button>
           <button type="button" id="dockCimRow">Rang +1</button>
-          <button type="button" id="dockCroixFlip" class="hidden" title="Retourner la dernière croix">Retourner</button>
+          <button type="button" id="dockCroixFlip" class="hidden" title="Orienter la dernière croix">Orienter</button>
         </div>
         <div id="dockMulti" class="dock-multi hidden">
           <button id="dockMultiFinish" class="hidden">Terminer</button>
@@ -660,6 +707,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script src="edition.js"></script>
   <script src="i18n.js"></script>
   <script src="locales/en.js"></script>
   <script src="locales/es.js"></script>

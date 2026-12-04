@@ -119,8 +119,9 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - Sépultures (tombe, caveau, cavurne, columbarium…) numérotées carré / rang / numéro.
 - Tombe mesurée par ses angles, ou à croix seule en un point.
 - Point déporté au ruban, sous les arbres ou contre un mur.
-- Recherche des emplacements encore disponibles.
-- Tableau des concessions (CSV) et contours des tombes dans les exports.
+- Croix seule orientable à la main (au degré près, ou en visant sur la carte).
+- Contours des tombes dans les exports.
+- Envoi du relevé à l’ordinateur (Drive, courriel, Quick Share, câble USB) : la gestion du cimetière (places disponibles, numérotation, concessions, rapport) se fait dans un logiciel à part.
 
 ### 🎯 Implantation et contrôle
 - Guidage vers un point avec distance, direction et bips.
