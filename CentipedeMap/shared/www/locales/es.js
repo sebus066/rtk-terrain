@@ -1047,5 +1047,15 @@ I18N.add('es', {
  "Enregistrer le carré": "Guardar el cuadro",
  "{0} angles · {1}": "{0} esquinas · {1}",
  "Carré {0} enregistré : {1}": "Cuadro {0} guardado: {1}",
- "Le carré {0} existe déjà : choisis un autre nom": "El cuadro {0} ya existe: elige otro nombre"
+ "Le carré {0} existe déjà : choisis un autre nom": "El cuadro {0} ya existe: elige otro nombre",
+ "Recaler les tombes à croix seule": "Realinear las tumbas de cruz sola",
+ "Aligne chaque tombe à croix seule sur la tombe voisine (même avant, même arrière, même largeur), la croix à l’intérieur. Les croix orientées à la main ne bougent pas.": "Alinea cada tumba de cruz sola con la tumba vecina (mismo frente, mismo fondo, mismo ancho), con la cruz dentro. Las cruces orientadas a mano no se mueven.",
+ "Aucune tombe à croix seule à recaler": "Ninguna tumba de cruz sola que realinear",
+ "{0} tombe à croix seule recalée sur les tombes voisines": "{0} tumba de cruz sola realineada con las vecinas",
+ "{0} tombes à croix seule recalées sur les tombes voisines": "{0} tumbas de cruz sola realineadas con las vecinas",
+ "Orienter la tombe": "Orientar la tumba",
+ "Prendre une photo": "Hacer una foto",
+ "rang {0}": "fila {0}",
+ "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "Todavía no hay fotos. Las fotos se envían con «Enviar el proyecto al ordenador» y se guardan en la ficha de la sepultura en Gestion Cimetière.",
+ "Enregistrement de la photo…": "Guardando la foto…"
 });

@@ -240,6 +240,7 @@
     const p = CM.db.projects.find(x => x.id === photoTarget.projectId);
     const pt = p && p.points.find(x => x.id === photoTarget.pointId);
     if (!pt) return;
+    toast('Enregistrement de la photo…');
     try {
       const blob = await resizeImage(file);
       pt.photos = pt.photos || [];
@@ -295,6 +296,9 @@
   ['btnDockPhoto', 'btnPhotoLast'].forEach(id => $(id).addEventListener('click', () => {
     if (lastPoint) askPhoto(lastPoint.projectId, lastPoint.pointId);
   }));
+
+  // Pour le cimetière (fiche d'une tombe touchée sur la carte)
+  CM.photos = { ask: askPhoto, show: showPhoto, url: photoUrl };
 
   /** Toutes les photos d'un projet : [[nom de fichier, octets]]. */
   async function projectPhotos(p) {

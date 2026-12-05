@@ -1047,5 +1047,15 @@ I18N.add('de', {
  "Enregistrer le carré": "Feld speichern",
  "{0} angles · {1}": "{0} Ecken · {1}",
  "Carré {0} enregistré : {1}": "Feld {0} gespeichert: {1}",
- "Le carré {0} existe déjà : choisis un autre nom": "Feld {0} gibt es schon: wähle einen anderen Namen"
+ "Le carré {0} existe déjà : choisis un autre nom": "Feld {0} gibt es schon: wähle einen anderen Namen",
+ "Recaler les tombes à croix seule": "Gräber mit Einzelkreuz neu ausrichten",
+ "Aligne chaque tombe à croix seule sur la tombe voisine (même avant, même arrière, même largeur), la croix à l’intérieur. Les croix orientées à la main ne bougent pas.": "Richtet jedes Grab mit Einzelkreuz am Nachbargrab aus (gleiche Vorder- und Hinterkante, gleiche Breite), das Kreuz liegt innen. Von Hand ausgerichtete Kreuze bleiben unverändert.",
+ "Aucune tombe à croix seule à recaler": "Kein Grab mit Einzelkreuz zum Ausrichten",
+ "{0} tombe à croix seule recalée sur les tombes voisines": "{0} Grab mit Einzelkreuz an den Nachbargräbern ausgerichtet",
+ "{0} tombes à croix seule recalées sur les tombes voisines": "{0} Gräber mit Einzelkreuz an den Nachbargräbern ausgerichtet",
+ "Orienter la tombe": "Grab ausrichten",
+ "Prendre une photo": "Foto aufnehmen",
+ "rang {0}": "Reihe {0}",
+ "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "Noch kein Foto. Fotos werden mit „Projekt an den Computer senden“ übertragen und in Gestion Cimetière beim Grab abgelegt.",
+ "Enregistrement de la photo…": "Foto wird gespeichert…"
 });

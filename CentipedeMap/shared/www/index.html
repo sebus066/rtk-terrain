@@ -144,6 +144,8 @@
           </div>
           <button id="btnCimGabarit" class="btn btn-secondary wide">Calculer le gabarit depuis mes relevés</button>
           <p id="cimGabMsg" class="hint"></p>
+          <button id="btnCimRealign" class="btn btn-secondary wide">Recaler les tombes à croix seule</button>
+          <p class="hint">Aligne chaque tombe à croix seule sur la tombe voisine (même avant, même arrière, même largeur), la croix à l’intérieur. Les croix orientées à la main ne bougent pas.</p>
           <p id="cimOnDesktop" class="hint hidden">Places disponibles, numérotation, concessions, reprises, rapport : envoie le relevé à l’ordinateur (bouton « Envoyer à l’ordinateur » plus bas) et ouvre-le dans le logiciel Gestion Cimetière (Mac, Windows, Linux).</p>
           <div id="cimManage">
           <button id="btnCimFree" class="btn btn-primary wide">Chercher les places disponibles</button>
@@ -676,6 +678,17 @@
     </menu>
   </dialog>
 
+  <dialog id="dlgTombe">
+    <h3 id="dtTitle"></h3>
+    <p id="dtInfo" class="hint"></p>
+    <div id="dtThumbs" class="thumbs"></div>
+    <p id="dtNone" class="hint">Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.</p>
+    <menu>
+      <button type="button" id="btnDtClose" class="small">Fermer</button>
+      <button type="button" id="btnDtOrient" class="small hidden">Orienter la tombe</button>
+      <button type="button" id="btnDtPhoto" class="small primary">Prendre une photo</button>
+    </menu>
+  </dialog>
   <dialog id="dlgCarre">
     <form method="dialog">
       <h3>Valider le carré</h3>

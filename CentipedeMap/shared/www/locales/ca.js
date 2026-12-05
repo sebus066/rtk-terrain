@@ -1047,5 +1047,15 @@ I18N.add('ca', {
  "Enregistrer le carré": "Desa el quadre",
  "{0} angles · {1}": "{0} cantonades · {1}",
  "Carré {0} enregistré : {1}": "Quadre {0} desat: {1}",
- "Le carré {0} existe déjà : choisis un autre nom": "El quadre {0} ja existeix: tria un altre nom"
+ "Le carré {0} existe déjà : choisis un autre nom": "El quadre {0} ja existeix: tria un altre nom",
+ "Recaler les tombes à croix seule": "Realinea les tombes de creu sola",
+ "Aligne chaque tombe à croix seule sur la tombe voisine (même avant, même arrière, même largeur), la croix à l’intérieur. Les croix orientées à la main ne bougent pas.": "Alinea cada tomba de creu sola amb la tomba veïna (mateix davant, mateix darrere, mateixa amplada), amb la creu a dins. Les creus orientades a mà no es mouen.",
+ "Aucune tombe à croix seule à recaler": "Cap tomba de creu sola per realinear",
+ "{0} tombe à croix seule recalée sur les tombes voisines": "{0} tomba de creu sola realineada amb les veïnes",
+ "{0} tombes à croix seule recalées sur les tombes voisines": "{0} tombes de creu sola realineades amb les veïnes",
+ "Orienter la tombe": "Orienta la tomba",
+ "Prendre une photo": "Fes una foto",
+ "rang {0}": "fila {0}",
+ "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "Encara no hi ha cap foto. Les fotos s’envien amb «Envia el projecte a l’ordinador» i es desen a la fitxa de la sepultura a Gestion Cimetière.",
+ "Enregistrement de la photo…": "S’està desant la foto…"
 });

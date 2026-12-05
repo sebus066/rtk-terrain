@@ -1047,5 +1047,15 @@ I18N.add('en', {
  "Enregistrer le carré": "Save the section",
  "{0} angles · {1}": "{0} corners · {1}",
  "Carré {0} enregistré : {1}": "Section {0} saved: {1}",
- "Le carré {0} existe déjà : choisis un autre nom": "Section {0} already exists: choose another name"
+ "Le carré {0} existe déjà : choisis un autre nom": "Section {0} already exists: choose another name",
+ "Recaler les tombes à croix seule": "Realign single-cross graves",
+ "Aligne chaque tombe à croix seule sur la tombe voisine (même avant, même arrière, même largeur), la croix à l’intérieur. Les croix orientées à la main ne bougent pas.": "Aligns each single-cross grave with the neighbouring grave (same front, same back, same width), with the cross inside. Crosses oriented by hand do not move.",
+ "Aucune tombe à croix seule à recaler": "No single-cross grave to realign",
+ "{0} tombe à croix seule recalée sur les tombes voisines": "{0} single-cross grave realigned on the neighbouring graves",
+ "{0} tombes à croix seule recalées sur les tombes voisines": "{0} single-cross graves realigned on the neighbouring graves",
+ "Orienter la tombe": "Orient the grave",
+ "Prendre une photo": "Take a photo",
+ "rang {0}": "row {0}",
+ "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "No photo yet. Photos travel with “Send the project to the computer” and are filed on the grave’s record in Gestion Cimetière.",
+ "Enregistrement de la photo…": "Saving the photo…"
 });

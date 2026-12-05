@@ -160,15 +160,62 @@
       const poly = L.polygon(q.cim_poly, { color: c, weight: 2, fillColor: c, fillOpacity: st === 'Libre' ? 0.35 : 0.18, dashArray: q.calcule ? '5 4' : (q.cim_croix ? '2 4' : null) })
         .bindTooltip(`${esc(q.name)} · ${esc(q.type)}${st ? ` · ${esc(st)}` : ''}${q.largeur_m ? ` · ${f2(q.largeur_m)} × ${f2(q.longueur_m)} m` : ''}${q.calcule ? ' · calculé, à vérifier' : ''}${q.cim_croix ? ' · toucher pour orienter' : ''}`)
         .addTo(tombLayer);
-      // Croix seule : toucher sa tombe ouvre le réglage du sens (sauf pendant un tracé ou une visée)
-      if (q.cim_croix) poly.on('click', e => {
-        if (aiming || !$('drawBar').classList.contains('hidden')) return;
+      // Toucher une tombe ouvre sa fiche : photos, et le sens pour une croix seule (sauf pendant un tracé ou une visée)
+      poly.on('click', e => {
+        if (!tombFree()) return;
         L.DomEvent.stopPropagation(e);
-        openCroix(p, q);
+        openTomb(p, q);
       });
     });
   }
   CM.hooks.pointsRendered.push(p => { drawTombs(p); renderGabFields(p); });
+
+  // ---------------------------------------------------------------------
+  // Fiche d'une tombe : photos à envoyer au logiciel Gestion Cimetière
+  // ---------------------------------------------------------------------
+  let tombShown = null;   // {projectId, id}
+  const tombFree = () => !aiming && $('drawBar').classList.contains('hidden') && !$('map').classList.contains('picking');
+  const isTomb = q => Array.isArray(q.cim_poly) || isNumbered(q.type_code);
+  function openTomb(p, q) {
+    tombShown = { projectId: p.id, id: q.id };
+    renderTomb();
+    if (!$('dlgTombe').open) $('dlgTombe').showModal();
+  }
+  function shownTomb() {
+    const p = tombShown && CM.db.projects.find(x => x.id === tombShown.projectId);
+    const q = p && p.points.find(x => x.id === tombShown.id);
+    return q ? { p, q } : null;
+  }
+  function renderTomb() {
+    const t = shownTomb();
+    if (!t) { if ($('dlgTombe').open) $('dlgTombe').close(); return; }
+    const { p, q } = t;
+    const a = q.attrs || {};
+    $('dtTitle').textContent = `${q.name} · ${I18N.tr(CM.typeOfPoint(q).label)}`;
+    $('dtInfo').textContent = [a.cim_carre && I18N.t('Carré {0}', a.cim_carre), a.cim_rang && I18N.t('rang {0}', a.cim_rang), a.cim_statut && I18N.tr(a.cim_statut),
+      q.largeur_m ? `${f2(q.largeur_m)} × ${f2(q.longueur_m)} m` : ''].filter(Boolean).join(' · ');
+    const box = $('dtThumbs');
+    box.innerHTML = '';
+    (q.photos || []).forEach(ph => {
+      const img = document.createElement('img');
+      img.alt = ph.file;
+      CM.photos.url(p.id, q.id, ph).then(u => { if (u) img.src = u; });
+      img.addEventListener('click', () => CM.photos.show(p, q, ph));
+      box.appendChild(img);
+    });
+    $('dtNone').classList.toggle('hidden', !!(q.photos && q.photos.length));
+    $('btnDtOrient').classList.toggle('hidden', !q.cim_croix);
+  }
+  $('btnDtClose').addEventListener('click', () => { tombShown = null; $('dlgTombe').close(); });
+  $('btnDtPhoto').addEventListener('click', () => { const t = shownTomb(); if (t) CM.photos.ask(t.p.id, t.q.id); });
+  $('btnDtOrient').addEventListener('click', () => { const t = shownTomb(); if (!t) return; tombShown = null; $('dlgTombe').close(); openCroix(t.p, t.q); });
+  // Photo ajoutée ou supprimée : la fiche ouverte se met à jour
+  CM.hooks.pointsRendered.push(() => { if (tombShown && $('dlgTombe').open) renderTomb(); });
+  // Symbole d'une tombe touché sur la carte : même fiche (avant les outils, pour voir s'il y a un tracé en cours)
+  CM.hooks.pointClicked.unshift(q => {
+    const p = CM.active();
+    if (p && isTomb(q) && tombFree()) setTimeout(() => openTomb(p, q), 0);
+  });
   CM.hooks.projectChanged.push(() => { proposal = null; freeLayer.clearLayers(); $('cimFreeMsg').textContent = ''; $('cimFreeList').innerHTML = ''; $('cimFreeActions').classList.add('hidden'); });
 
   // ---------------------------------------------------------------------
@@ -185,7 +232,7 @@
       .map(t => {
         const sameRow = t.q.attrs && a.cim_rang && String(t.q.attrs.cim_rang) === String(a.cim_rang) && String(t.q.attrs.cim_carre || '') === String(a.cim_carre || '');
         const d = Math.hypot(t.center[0], t.center[1]);
-        return { t, d, score: d + (sameRow ? 0 : 3) };
+        return { t, d, score: d + (sameRow ? 0 : 3) + (t.q.cim_croix ? 2 : 0) };   // une tombe levée aux angles passe avant une autre croix
       })
       .filter(x => x.d < 12).sort((x, y) => x.score - y.score);
     if (near.length) {
@@ -193,7 +240,16 @@
       // Position de la croix dans le repère de la voisine : plus près de son bord avant ou de son bord arrière ?
       const [, v] = toUV([-n.center[0], -n.center[1]], n.theta);
       const half = (n.l || gabOf(p).l) / 2;
-      return { theta: n.theta, side: Math.abs(v + half) <= Math.abs(v - half) ? 1 : -1, src: `alignée sur ${n.q.name}` };
+      const out = { theta: n.theta, side: Math.abs(v + half) <= Math.abs(v - half) ? 1 : -1, src: `alignée sur ${n.q.name}` };
+      // Même alignement que la voisine : la tombe occupe la même bande en profondeur (avant et arrière
+      // dans le prolongement de la voisine), la croix est dedans ; sinon la tombe glisse d'un rang à l'autre.
+      const vs = n.c.map(c => toUV(c, n.theta)[1]);
+      const v0 = Math.min(...vs), v1 = Math.max(...vs);
+      if (v1 - v0 > 0.5 && v0 - 0.6 <= 0 && 0 <= v1 + 0.6) {
+        out.v = [Math.min(v0, -0.05), Math.max(v1, 0.05)];
+        if (n.w > 0.3) out.w = n.w;
+      }
+      return out;
     }
     // Aucune voisine : rangs parallèles au plus long côté du carré, sinon le sens de la dernière croix
     const byId = new Map(p.points.map(q => [q.id, q]));
@@ -214,11 +270,14 @@
     const g = gabOf(p);
     const { theta, side } = pt.cim_croix;
     const F = frame(pt);
-    const v0 = side > 0 ? 0 : -g.l, v1 = side > 0 ? g.l : 0;
+    const k = pt.cim_croix;
+    // Alignée sur la voisine (bande en profondeur reprise), sinon la croix au bord de la tombe
+    const [v0, v1] = Array.isArray(k.v) ? k.v : (side > 0 ? [0, g.l] : [-g.l, 0]);
+    const w = k.w || g.w;
     // Avant gauche, avant droit, arrière droit, arrière gauche (axe de profondeur = theta)
-    pt.cim_poly = [[-g.w / 2, v0], [g.w / 2, v0], [g.w / 2, v1], [-g.w / 2, v1]].map(c => F.ll(fromUV(c, theta)));
-    pt.largeur_m = g.w;
-    pt.longueur_m = g.l;
+    pt.cim_poly = [[-w / 2, v0], [w / 2, v0], [w / 2, v1], [-w / 2, v1]].map(c => F.ll(fromUV(c, theta)));
+    pt.largeur_m = w;
+    pt.longueur_m = v1 - v0;
     pt.orientation_deg = deg(theta);
     pt.methode = `croix seule : contour estimé (gabarit ${f2(g.w)} × ${f2(g.l)} m, ${pt.cim_croix.src})`;
   }
@@ -231,6 +290,22 @@
     lastCross = { projectId: p.id, id: pt.id };
     setTimeout(() => toast(`${pt.name} : tombe dessinée, ${pt.cim_croix.src}`), 1600);
   }
+
+  /** Recale les tombes à croix seule déjà levées sur leurs voisines (sauf celles orientées à la main). */
+  function realignCrosses(p) {
+    const list = p.points.filter(q => q.cim_croix && q.cim_croix.src !== 'sens réglé à la main');
+    // Deux passes : une croix peut s'aligner sur une autre croix recalée juste avant
+    for (let pass = 0; pass < 2; pass++) list.forEach(q => { q.cim_croix = orientCross(p, q); drawCross(p, q); });
+    return list.length;
+  }
+  $('btnCimRealign').addEventListener('click', () => {
+    const p = CM.active();
+    if (!p) return;
+    const n = realignCrosses(p);
+    if (!n) { toast('Aucune tombe à croix seule à recaler'); return; }
+    CM.save(); CM.renderPoints();
+    toast(`${n} tombe${n > 1 ? 's' : ''} à croix seule recalée${n > 1 ? 's' : ''} sur les tombes voisines`);
+  });
 
   function currentCross() {
     const p = CM.active();
@@ -253,7 +328,9 @@
     const c = currentCross();
     if (!c) return;
     const k = c.pt.cim_croix;
-    if (change === 'flip') k.side = -k.side;
+    if (change === 'flip') { k.side = -k.side; if (Array.isArray(k.v)) k.v = [-k.v[1], -k.v[0]]; }
+    else delete k.v;
+    if (change === 'flip') { /* déjà fait */ }
     else if (change === 'turn') k.theta = (k.theta + (value ?? Math.PI / 2) + 2 * Math.PI) % (2 * Math.PI);
     else if (change === 'dir') { k.theta = ((value % 360 + 360) % 360) * Math.PI / 180; k.side = 1; }
     k.src = 'sens réglé à la main';
