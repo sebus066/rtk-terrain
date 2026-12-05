@@ -4,10 +4,19 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
-### Nouveau : versions Windows, Linux, Raspberry Pi et Mac Intel
-- **Windows** 10 et 11 (64 bits) : archive `.zip`, à décompresser.
-- **Linux** : paquets `.deb` pour PC (`amd64`) et **Raspberry Pi** (`arm64` pour Raspberry Pi OS 64 bits, `armhf` pour 32 bits), et archives `.tar.gz`.
-- **Mac Intel** : `.dmg` et `.zip`, en plus de la version Apple Silicon.
+## [1.3.1] · 5 décembre 2026
+
+### Nouveau : tracer un carré du cimetière
+- **Menu › Cimetière › « Tracer un carré »**, ou directement en mesurant un point « Limite de carré » : chaque angle mesuré s'ajoute au carré, **sans limite de nombre** (carrés en L, à 6 ou 8 angles…).
+- Le carré se **dessine en direct** sur la carte, rempli en violet dès le 3e angle, avec le nombre d'angles et la surface dans le bandeau.
+- Toucher un point déjà mesuré l'ajoute aussi (angle commun à deux carrés). « Retirer le dernier » enlève le dernier angle du tracé.
+- **« Valider le carré »** quand le tour est fini : la lettre suivante est proposée (A, B, C…) et modifiable. Le carré reste affiché avec son nom au milieu et part avec le projet vers Gestion Cimetière.
+
+### Relevé de cimetière
+- Tombe à croix seule : orientation réglable à la main.
+- **« Envoyer le projet à l'ordinateur »** (Drive, courriel, Quick Share ou câble USB) pour l'ouvrir dans le logiciel Gestion Cimetière (Mac, Windows, Linux).
+- Sur le téléphone, la gestion du cimetière (places disponibles, numérotation, rapport) passe dans ce logiciel à part ; la version ordinateur de RTK Terrain les garde.
+- Toucher le symbole d'un point sur la carte le choisit bien pour une ligne, une surface ou une implantation.
 
 ### Modifié
 - Textes : l'ancien nom de projet et les mentions d'un gestionnaire de réseau précis sont retirés (interface, traductions, guide de terrain).
@@ -21,6 +30,11 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 - Réglage dans **⚙ › Connexion** : « Sans module connecté, utiliser le GPS du téléphone ». Android demande l'autorisation de localisation la première fois.
 
 ## [1.3.0] · 3 décembre 2026
+
+### Nouveau : versions Windows, Linux, Raspberry Pi et Mac Intel
+- **Windows** 10 et 11 (64 bits) : archive `.zip`, à décompresser.
+- **Linux** : paquets `.deb` pour PC (`amd64`) et **Raspberry Pi** (`arm64` pour Raspberry Pi OS 64 bits, `armhf` pour 32 bits), et archives `.tar.gz`.
+- **Mac Intel** : `.dmg` et `.zip`, en plus de la version Apple Silicon.
 
 ### Nouveau : l'application parle 5 langues
 - **Français, anglais, espagnol, catalan et allemand.** L'application suit la langue du téléphone ou du Mac (anglais pour les autres langues).
