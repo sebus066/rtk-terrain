@@ -21,7 +21,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   // Points d'extension utilisés par tools.js (outils de terrain)
-  const hooks = { tick: [], gga: [], pointSaved: [], pointRow: [], pointsRendered: [], captureMeta: [], projectChanged: [], dataChanged: [], nextName: [] };
+  const hooks = { tick: [], gga: [], pointSaved: [], pointRow: [], pointsRendered: [], captureMeta: [], projectChanged: [], dataChanged: [], nextName: [], pointClicked: [] };
   const fire = (name, ...args) => hooks[name].forEach(fn => {
     try { fn(...args); } catch (e) { console.error(`hook ${name}`, e); }
   });
@@ -450,6 +450,7 @@
       const type = typeOfPoint(pt);
       L.marker([pt.lat, pt.lon], { icon: L.divIcon({ className: 'pt-icon', html: symbol(type), iconSize: [28, 28], iconAnchor: [14, 14] }) })
         .bindTooltip(`${esc(pt.name)} · ${esc(type.label)}`)
+        .on('click', () => fire('pointClicked', pt))
         .addTo(pointsLayer);
 
       const li = document.createElement('li');
@@ -1806,7 +1807,7 @@
     get capture() { return capture; },
     get typeStore() { return typeStore; },
     active, save, renderAll, renderPoints, renderProjects, fitProject, parseHeight, altitudeText,
-    typeByCode, currentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName, localXY,
+    typeByCode, currentType, chooseType: chooseCurrentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName, localXY,
     refreshName: () => { const p = active(); if (p && nameIsAuto) $('ptName').value = nextName(p); },
     startCapture, cancelCapture, setCaptureText, layers: { plan, ortho, cadastre, osm, topo },
     slug: name => String(name).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet',

@@ -357,8 +357,9 @@
   // Lignes et surfaces
   // =====================================================================
   const shapesLayer = L.layerGroup().addTo(map);
-  let draw = null;          // {kind, vertices: [ids], typeCode}
+  let draw = null;          // {kind, vertices: [ids], typeCode, carre}
   const drawLine = L.polyline([], { color: '#f59e0b', weight: 4, dashArray: '8 6' });
+  const drawFill = L.polygon([], { stroke: false, fillColor: '#7c3aed', fillOpacity: 0.22, interactive: false });
 
   function shapePoints(p, s) {
     const byId = new Map(p.points.map(q => [q.id, q]));
@@ -373,6 +374,23 @@
     return s.kind === 'polygon' ? `${m.area === null ? '—' : `${m.area.toFixed(2)} m²`} · périmètre ${m.perimeter === null ? '—' : `${m.perimeter.toFixed(2)} m`}` : `${m.length.toFixed(2)} m`;
   };
 
+  /** Point de la surface le plus éloigné de ses bords : le nom du carré reste à l'intérieur, loin des angles, même en forme de L. */
+  function centroid(pts) {
+    const k = Math.cos(pts[0][0] * Math.PI / 180);
+    const P = pts.map(([la, lo]) => [lo * k, la]);
+    const xs = P.map(q => q[0]), ys = P.map(q => q[1]);
+    const inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const segD = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0; return Math.hypot(x - ax - t * dx, y - ay - t * dy); };
+    let best = null, bestD = -1;
+    const N = 24, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+      const x = x0 + (x1 - x0) * i / N, y = y0 + (y1 - y0) * j / N;
+      if (!inside(x, y)) continue;
+      const d = Math.min(...P.map((q, n) => segD(x, y, q, P[(n + 1) % P.length])));
+      if (d > bestD) { bestD = d; best = [y, x / k]; }
+    }
+    return best ? L.latLng(best[0], best[1]) : L.latLngBounds(pts).getCenter();
+  }
   function renderShapes(p) {
     shapesLayer.clearLayers();
     const shapes = (p && p.shapes) || [];
@@ -382,6 +400,10 @@
       const pts = shapePoints(p, s).map(q => [q.lat, q.lon]);
       const style = { color: s.color || '#334155', weight: 4, opacity: 0.9, fillOpacity: 0.15 };
       if (pts.length >= 2) (s.kind === 'polygon' ? L.polygon(pts, style) : L.polyline(pts, style)).bindTooltip(`${esc(s.name)} · ${esc(s.type || '')} · ${esc(shapeText(p, s))}`).addTo(shapesLayer);
+      // Carré : nom affiché en permanence au milieu
+      if (s.type_code === 'CIM_CARRE' && s.kind === 'polygon' && pts.length >= 3) {
+        L.marker(centroid(pts), { interactive: false, icon: L.divIcon({ className: 'carre-label', html: `<span>${esc(s.name)}</span>`, iconSize: null }) }).addTo(shapesLayer);
+      }
       const li = document.createElement('li');
       li.innerHTML = `<b>${esc(s.name)}</b> <span class="muted">${s.kind === 'polygon' ? 'Surface' : 'Ligne'} · ${esc(s.type || '')}</span><br>${esc(shapeText(p, s))} · ${s.vertices.length} sommets`;
       const del = document.createElement('button');
@@ -404,14 +426,45 @@
 
   function drawStatus() {
     const p = CM.active();
-    if (!draw || !p) { $('drawBar').classList.add('hidden'); map.removeLayer(drawLine); return; }
+    $('dockCarre').classList.toggle('hidden', !!draw || !p || CM.typeStore.current !== 'CIM_CARRE');
+    if (!draw || !p) { $('drawBar').classList.add('hidden'); $('drawBar').classList.remove('carre'); map.removeLayer(drawLine); map.removeLayer(drawFill); $('btnDrawDone').textContent = 'Terminer'; return; }
     const s = { kind: draw.kind, vertices: draw.vertices };
     const pts = shapePoints(p, s);
+    drawLine.setStyle({ color: draw.carre ? '#7c3aed' : '#f59e0b' });
     drawLine.setLatLngs(draw.kind === 'polygon' && pts.length > 2 ? [...pts, pts[0]].map(q => [q.lat, q.lon]) : pts.map(q => [q.lat, q.lon]));
     if (!map.hasLayer(drawLine)) drawLine.addTo(map);
+    // Carré : surface remplie dès le 3e angle, pour voir le carré se dessiner
+    drawFill.setLatLngs(draw.carre && pts.length > 2 ? pts.map(q => [q.lat, q.lon]) : []);
+    if (draw.carre && !map.hasLayer(drawFill)) drawFill.addTo(map);
     $('drawBar').classList.remove('hidden');
-    $('drawText').textContent = `${draw.kind === 'polygon' ? 'Surface' : 'Ligne'} en cours : ${pts.length} sommet${pts.length > 1 ? 's' : ''}` +
-      (pts.length > 1 ? ` · ${shapeText(p, s)}` : '') + ' — touche un point sur la carte ou mesure le suivant';
+    $('drawBar').classList.toggle('carre', !!draw.carre);
+    $('btnDrawDone').textContent = draw.carre ? 'Valider le carré' : 'Terminer';
+    $('drawText').textContent = draw.carre
+      ? `Carré : ${pts.length} angle${pts.length > 1 ? 's' : ''}` + (pts.length > 2 ? ` · ${shapeMeasure(p, s).area.toFixed(0)} m²` : '') +
+        (pts.length < 3 ? ' — mesure les angles du carré, un par un' : ' — mesure l’angle suivant, ou valide quand le tour est fini')
+      : `${draw.kind === 'polygon' ? 'Surface' : 'Ligne'} en cours : ${pts.length} sommet${pts.length > 1 ? 's' : ''}` +
+        (pts.length > 1 ? ` · ${shapeText(p, s)}` : '') + ' — touche un point sur la carte ou mesure le suivant';
+  }
+  /** Tracé d'un carré du cimetière : chaque point « Limite de carré » mesuré devient un angle, sans limite de nombre. */
+  function startCarre() {
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    if (draw) endDraw(false);
+    stopPick();
+    if (CM.typeStore.current !== 'CIM_CARRE') CM.chooseType('CIM_CARRE');
+    draw = { kind: 'polygon', vertices: [], typeCode: 'CIM_CARRE', carre: true };
+    CM.closeMenu();
+    drawStatus();
+    CM.renderPoints();
+  }
+  /** Lettre suivante pour un nouveau carré (A, B, C…, puis AA, AB…). */
+  function nextCarreName(p) {
+    const used = new Set((p.shapes || []).filter(s => s.type_code === 'CIM_CARRE').map(s => String((s.attrs && s.attrs.cim_carre) || '').toUpperCase()));
+    for (let i = 0; i < 702; i++) {
+      const n = i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + (i % 26));
+      if (!used.has(n)) return n;
+    }
+    return '';
   }
   function startDraw(kind) {
     const p = CM.active();
@@ -434,6 +487,7 @@
     if (keep && draw && p) {
       const min = draw.kind === 'polygon' ? 3 : 2;
       if (draw.vertices.length < min) { toast(`Il faut au moins ${min} points`); return; }
+      if (draw.carre) { askCarreName(p); return; }
       const t = CM.typeByCode(draw.typeCode);
       p.shapes = p.shapes || [];
       const prefix = draw.kind === 'polygon' ? 'S' : 'L';
@@ -447,12 +501,46 @@
     drawStatus();
     CM.renderPoints();
   }
+  /** Validation du carré : son nom (lettre proposée), puis enregistrement de la surface. */
+  function askCarreName(p) {
+    $('dcqName').value = nextCarreName(p);
+    $('dcqInfo').textContent = `${draw.vertices.length} angles · ${shapeText(p, { kind: 'polygon', vertices: draw.vertices })}`;
+    $('dlgCarre').returnValue = '';
+    $('dlgCarre').showModal();
+  }
+  $('dlgCarre').addEventListener('close', () => {
+    const p = CM.active();
+    if ($('dlgCarre').returnValue !== 'ok' || !draw || !p) return;
+    const nom = $('dcqName').value.trim() || nextCarreName(p);
+    if ((p.shapes || []).some(s => s.type_code === 'CIM_CARRE' && String((s.attrs && s.attrs.cim_carre) || '').toUpperCase() === nom.toUpperCase())) {
+      toast(`Le carré ${nom} existe déjà : choisis un autre nom`);
+      setTimeout(() => askCarreName(p), 0);
+      return;
+    }
+    const t = CM.typeByCode('CIM_CARRE');
+    p.shapes = p.shapes || [];
+    const shape = { id: CM.uid(), kind: 'polygon', name: `Carré ${nom}`, vertices: draw.vertices.slice(), created: new Date().toISOString(), notes: '', ...CM.typeFields(t), attrs: { cim_carre: nom } };
+    p.shapes.push(shape);
+    CM.save();
+    toast(`Carré ${nom} enregistré : ${shapeText(p, shape)}`);
+    draw = null;
+    drawStatus();
+    CM.renderPoints();
+  });
+  $('btnCimCarre').addEventListener('click', startCarre);
+  $('dockCarre').addEventListener('click', startCarre);
+  CM.hooks.tick.push(() => { if (!draw) $('dockCarre').classList.toggle('hidden', !CM.active() || CM.typeStore.current !== 'CIM_CARRE'); });
+
   $('btnNewLine').addEventListener('click', () => startDraw('line'));
   $('btnNewPolygon').addEventListener('click', () => startDraw('polygon'));
   $('btnDrawUndo').addEventListener('click', () => { if (draw) { draw.vertices.pop(); drawStatus(); } });
   $('btnDrawDone').addEventListener('click', () => endDraw(true));
   $('btnDrawCancel').addEventListener('click', () => endDraw(false));
-  CM.hooks.pointSaved.push(pt => { if (draw) addVertex(pt); });
+  // Un point « Limite de carré » mesuré hors tracé commence un nouveau carré
+  CM.hooks.pointSaved.push(pt => {
+    if (!draw && pt.type_code === 'CIM_CARRE' && pt.kind !== 'track') startCarre();
+    if (draw) addVertex(pt);
+  });
 
   /** Point du projet le plus proche d'un clic (à moins de 30 pixels). */
   function nearestPoint(latlng) {
@@ -682,6 +770,11 @@
     }
   });
   $('btnDrawCancel').addEventListener('click', stopPick);
+  // Point du projet touché sur la carte (le doigt tombe sur son symbole, pas sur la carte)
+  CM.hooks.pointClicked.push(q => {
+    if (pick === 'stake') { stopPick(); startStake({ name: q.name, lat: q.lat, lon: q.lon, z: groundZ(q) }); return; }
+    if (draw) addVertex(q);
+  });
 
   function startStake(target) {
     stake = target;

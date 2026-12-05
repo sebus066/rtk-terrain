@@ -132,6 +132,8 @@
       <div class="sidepane" data-side="tools">
         <section class="card" id="cardCimetiere">
           <h3>Cimetière</h3>
+          <button id="btnCimCarre" class="btn btn-primary wide">Tracer un carré</button>
+          <p class="hint">Mesure chaque angle du carré (autant de points que nécessaire) : le carré se dessine sur la carte au fur et à mesure. « Valider le carré » quand le tour est fini.</p>
           <p class="hint">Gabarit d’une tombe standard. « Calculer depuis mes relevés » prend la médiane des tombes levées par leurs angles (au moins 3).</p>
           <div class="attr-grid">
             <label class="field">Largeur (m) <input id="cimW" inputmode="decimal"></label>
@@ -173,7 +175,7 @@
           <button id="btnCimReport" class="btn btn-primary wide">Rapport du cimetière (PDF)</button>
           <button id="btnCimTable" class="btn btn-secondary wide">Tableau des concessions (CSV)</button>
           </div>
-          <p class="hint">Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.</p>
+          <p class="hint">Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.</p>
         </section>
         <section class="card" id="cardSend">
           <h3 id="sendTitle">Envoyer à l’ordinateur</h3>
@@ -378,6 +380,7 @@
           <button type="button" id="dockCimRow">Rang +1</button>
           <button type="button" id="dockCroixFlip" class="hidden" title="Orienter la dernière croix">Orienter</button>
         </div>
+        <button type="button" id="dockCarre" class="dock-carre hidden">Tracer un carré</button>
         <div id="dockMulti" class="dock-multi hidden">
           <button id="dockMultiFinish" class="hidden">Terminer</button>
           <button id="dockMultiAbort">Abandonner</button>
@@ -673,6 +676,17 @@
     </menu>
   </dialog>
 
+  <dialog id="dlgCarre">
+    <form method="dialog">
+      <h3>Valider le carré</h3>
+      <p id="dcqInfo" class="hint"></p>
+      <label class="field">Nom du carré <input id="dcqName" autocomplete="off"></label>
+      <menu>
+        <button value="cancel" class="small">Continuer le tracé</button>
+        <button value="ok" class="small primary">Enregistrer le carré</button>
+      </menu>
+    </form>
+  </dialog>
   <dialog id="dlgCim">
     <form method="dialog">
       <h3>Numérotation du cimetière</h3>

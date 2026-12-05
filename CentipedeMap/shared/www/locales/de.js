@@ -609,7 +609,7 @@ I18N.add('de', {
  "Poteau télécom": "Telekommast",
  "Poteau électrique": "Strommast",
  "Potelet / borne": "Poller",
- "Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Für ein vollständiges Ergebnis: Vermiss die Grenzen jedes Felds (Punkte „Feldgrenze“, dann Neue Fläche), die Wege (Punkte „Weg“, dann Neue Linie) und die Gräber über ihre Ecken. Die Tabelle öffnet sich in einer Tabellenkalkulation; die Namen der Verstorbenen bleiben im Register der Gemeinde, verknüpft über die Nummer.",
+ "Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Für ein vollständiges Ergebnis: Vermiss die Grenzen jedes Felds („Feld zeichnen“: jede Ecke messen, so viele wie nötig, dann „Feld bestätigen“), die Wege (Punkte „Weg“, dann Neue Linie) und die Gräber über ihre Ecken. Die Tabelle öffnet sich in einer Tabellenkalkulation; die Namen der Verstorbenen bleiben im Register der Gemeinde, verknüpft über die Nummer.",
  "Premier projet (facultatif)": "Erstes Projekt (optional)",
  "Profondeur (m)": "Tiefe (m)",
  "Profondeur au ruban (m)": "Tiefe per Maßband (m)",
@@ -1035,5 +1035,17 @@ I18N.add('de', {
  "Étiquettes sur la carte : rang.numéro. Vérifie puis applique.": "Beschriftung auf der Karte: Reihe.Nummer. Prüfen, dann anwenden.",
  "à vérifier": "zu prüfen",
  "âge {0}": "Alter {0}",
- "— touche un point sur la carte ou mesure le suivant": "— tippe auf einen Punkt auf der Karte oder miss den nächsten"
+ "— touche un point sur la carte ou mesure le suivant": "— tippe auf einen Punkt auf der Karte oder miss den nächsten",
+ "Tracer un carré": "Feld zeichnen",
+ "Valider le carré": "Feld bestätigen",
+ "Mesure chaque angle du carré (autant de points que nécessaire) : le carré se dessine sur la carte au fur et à mesure. « Valider le carré » quand le tour est fini.": "Miss jede Ecke des Feldes (so viele Punkte wie nötig): Das Feld wird beim Messen auf der Karte gezeichnet. „Feld bestätigen“, wenn du einmal ganz herum bist.",
+ "Carré : {0} angle — mesure les angles du carré, un par un": "Feld: {0} Ecke — miss die Ecken des Feldes, eine nach der anderen",
+ "Carré : {0} angles — mesure les angles du carré, un par un": "Feld: {0} Ecken — miss die Ecken des Feldes, eine nach der anderen",
+ "Carré : {0} angles · {1} m² — mesure l’angle suivant, ou valide quand le tour est fini": "Feld: {0} Ecken · {1} m² — miss die nächste Ecke oder bestätige, wenn du einmal herum bist",
+ "Nom du carré": "Name des Feldes",
+ "Continuer le tracé": "Weiterzeichnen",
+ "Enregistrer le carré": "Feld speichern",
+ "{0} angles · {1}": "{0} Ecken · {1}",
+ "Carré {0} enregistré : {1}": "Feld {0} gespeichert: {1}",
+ "Le carré {0} existe déjà : choisis un autre nom": "Feld {0} gibt es schon: wähle einen anderen Namen"
 });

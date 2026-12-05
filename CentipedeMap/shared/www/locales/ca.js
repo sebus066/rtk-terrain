@@ -609,7 +609,7 @@ I18N.add('ca', {
  "Poteau télécom": "Pal de telecomunicacions",
  "Poteau électrique": "Pal elèctric",
  "Potelet / borne": "Pilona",
- "Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Per a un resultat complet: aixeca els límits de cada quadre (punts «Límit de quadre» i després Nova superfície), els passeigs (punts «Passeig» i després Nova línia) i les tombes pels angles. La taula s’obre en un full de càlcul; els noms dels difunts queden al registre de l’ajuntament, vinculats pel número.",
+ "Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Per a un resultat complet: aixeca els límits de cada quadre («Traça un quadre»: mesura cada cantonada, tantes com calgui, i després «Valida el quadre»), els passeigs (punts «Passeig» i després Nova línia) i les tombes pels angles. La taula s’obre en un full de càlcul; els noms dels difunts queden al registre de l’ajuntament, vinculats pel número.",
  "Premier projet (facultatif)": "Primer projecte (opcional)",
  "Profondeur (m)": "Profunditat (m)",
  "Profondeur au ruban (m)": "Profunditat amb cinta (m)",
@@ -1035,5 +1035,17 @@ I18N.add('ca', {
  "Étiquettes sur la carte : rang.numéro. Vérifie puis applique.": "Etiquetes al mapa: fila.número. Comprova i aplica.",
  "à vérifier": "a comprovar",
  "âge {0}": "edat {0}",
- "— touche un point sur la carte ou mesure le suivant": "— toca un punt al mapa o mesura el següent"
+ "— touche un point sur la carte ou mesure le suivant": "— toca un punt al mapa o mesura el següent",
+ "Tracer un carré": "Traça un quadre",
+ "Valider le carré": "Valida el quadre",
+ "Mesure chaque angle du carré (autant de points que nécessaire) : le carré se dessine sur la carte au fur et à mesure. « Valider le carré » quand le tour est fini.": "Mesura cada cantonada del quadre (tants punts com calgui): el quadre es dibuixa al mapa a mesura que avances. «Valida el quadre» quan hagis fet tota la volta.",
+ "Carré : {0} angle — mesure les angles du carré, un par un": "Quadre: {0} cantonada — mesura les cantonades del quadre, una a una",
+ "Carré : {0} angles — mesure les angles du carré, un par un": "Quadre: {0} cantonades — mesura les cantonades del quadre, una a una",
+ "Carré : {0} angles · {1} m² — mesure l’angle suivant, ou valide quand le tour est fini": "Quadre: {0} cantonades · {1} m² — mesura la cantonada següent, o valida quan hagis fet la volta",
+ "Nom du carré": "Nom del quadre",
+ "Continuer le tracé": "Continua traçant",
+ "Enregistrer le carré": "Desa el quadre",
+ "{0} angles · {1}": "{0} cantonades · {1}",
+ "Carré {0} enregistré : {1}": "Quadre {0} desat: {1}",
+ "Le carré {0} existe déjà : choisis un autre nom": "El quadre {0} ja existeix: tria un altre nom"
 });

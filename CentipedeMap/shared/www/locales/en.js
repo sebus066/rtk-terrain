@@ -609,7 +609,7 @@ I18N.add('en', {
  "Poteau télécom": "Telecom pole",
  "Poteau électrique": "Electricity pole",
  "Potelet / borne": "Bollard",
- "Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "For a complete result: survey each section’s boundaries (“Section boundary” points, then New area), the paths (“Path” points, then New line) and the graves by their corners. The table opens in a spreadsheet; the names of the deceased stay in the town hall register, linked by the number.",
+ "Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "For a complete result: survey each section’s boundaries (“Draw a section”: measure each corner, as many as needed, then “Confirm the section”), the paths (“Path” points, then New line) and the graves by their corners. The table opens in a spreadsheet; the names of the deceased stay in the town hall register, linked by the number.",
  "Premier projet (facultatif)": "First project (optional)",
  "Profondeur (m)": "Depth (m)",
  "Profondeur au ruban (m)": "Tape depth (m)",
@@ -1035,5 +1035,17 @@ I18N.add('en', {
  "Étiquettes sur la carte : rang.numéro. Vérifie puis applique.": "Labels on the map: row.number. Check, then apply.",
  "à vérifier": "to check",
  "âge {0}": "age {0}",
- "— touche un point sur la carte ou mesure le suivant": "— tap a point on the map or measure the next one"
+ "— touche un point sur la carte ou mesure le suivant": "— tap a point on the map or measure the next one",
+ "Tracer un carré": "Draw a section",
+ "Valider le carré": "Confirm the section",
+ "Mesure chaque angle du carré (autant de points que nécessaire) : le carré se dessine sur la carte au fur et à mesure. « Valider le carré » quand le tour est fini.": "Measure each corner of the section (as many points as needed): the section is drawn on the map as you go. “Confirm the section” when you have gone all the way round.",
+ "Carré : {0} angle — mesure les angles du carré, un par un": "Section: {0} corner — measure the section’s corners, one by one",
+ "Carré : {0} angles — mesure les angles du carré, un par un": "Section: {0} corners — measure the section’s corners, one by one",
+ "Carré : {0} angles · {1} m² — mesure l’angle suivant, ou valide quand le tour est fini": "Section: {0} corners · {1} m² — measure the next corner, or confirm when you have gone all the way round",
+ "Nom du carré": "Section name",
+ "Continuer le tracé": "Keep drawing",
+ "Enregistrer le carré": "Save the section",
+ "{0} angles · {1}": "{0} corners · {1}",
+ "Carré {0} enregistré : {1}": "Section {0} saved: {1}",
+ "Le carré {0} existe déjà : choisis un autre nom": "Section {0} already exists: choose another name"
 });
