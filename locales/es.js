@@ -609,7 +609,7 @@ I18N.add('es', {
  "Poteau télécom": "Poste de telecomunicaciones",
  "Poteau électrique": "Poste eléctrico",
  "Potelet / borne": "Bolardo",
- "Pour un résultat complet : lève les limites de chaque carré (points « Limite de carré », puis Nouvelle surface), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Para un resultado completo: levanta los límites de cada cuadro (puntos «Límite de cuadro» y luego Nueva superficie), los paseos (puntos «Paseo» y luego Nueva línea) y las tumbas por sus esquinas. La tabla se abre en una hoja de cálculo; los nombres de los difuntos quedan en el registro del ayuntamiento, vinculados por el número.",
+ "Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.": "Para un resultado completo: levanta los límites de cada cuadro («Trazar un cuadro»: mide cada esquina, tantas como haga falta, y luego «Validar el cuadro»), los paseos (puntos «Paseo» y luego Nueva línea) y las tumbas por sus esquinas. La tabla se abre en una hoja de cálculo; los nombres de los difuntos quedan en el registro del ayuntamiento, vinculados por el número.",
  "Premier projet (facultatif)": "Primer proyecto (opcional)",
  "Profondeur (m)": "Profundidad (m)",
  "Profondeur au ruban (m)": "Profundidad con cinta (m)",
@@ -1035,5 +1035,17 @@ I18N.add('es', {
  "Étiquettes sur la carte : rang.numéro. Vérifie puis applique.": "Etiquetas en el mapa: fila.número. Comprueba y aplica.",
  "à vérifier": "a comprobar",
  "âge {0}": "edad {0}",
- "— touche un point sur la carte ou mesure le suivant": "— toca un punto en el mapa o mide el siguiente"
+ "— touche un point sur la carte ou mesure le suivant": "— toca un punto en el mapa o mide el siguiente",
+ "Tracer un carré": "Trazar un cuadro",
+ "Valider le carré": "Validar el cuadro",
+ "Mesure chaque angle du carré (autant de points que nécessaire) : le carré se dessine sur la carte au fur et à mesure. « Valider le carré » quand le tour est fini.": "Mide cada esquina del cuadro (tantos puntos como haga falta): el cuadro se dibuja en el mapa a medida que avanzas. «Validar el cuadro» cuando hayas dado la vuelta completa.",
+ "Carré : {0} angle — mesure les angles du carré, un par un": "Cuadro: {0} esquina — mide las esquinas del cuadro, una a una",
+ "Carré : {0} angles — mesure les angles du carré, un par un": "Cuadro: {0} esquinas — mide las esquinas del cuadro, una a una",
+ "Carré : {0} angles · {1} m² — mesure l’angle suivant, ou valide quand le tour est fini": "Cuadro: {0} esquinas · {1} m² — mide la esquina siguiente, o valida cuando hayas dado la vuelta",
+ "Nom du carré": "Nombre del cuadro",
+ "Continuer le tracé": "Seguir trazando",
+ "Enregistrer le carré": "Guardar el cuadro",
+ "{0} angles · {1}": "{0} esquinas · {1}",
+ "Carré {0} enregistré : {1}": "Cuadro {0} guardado: {1}",
+ "Le carré {0} existe déjà : choisis un autre nom": "El cuadro {0} ya existe: elige otro nombre"
 });
