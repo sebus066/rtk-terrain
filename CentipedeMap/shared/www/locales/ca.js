@@ -531,7 +531,7 @@ I18N.add('ca', {
  "Panneau de signalisation": "Senyal de trànsit",
  "Par constellation": "Per constel·lació",
  "Par les angles (2 à 4) : centre, longueur, largeur": "Pels angles (2 a 4): centre, longitud, amplada",
- "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)": "Pels angles, de cara a la tomba: davanter esquerre, davanter dret i després darrere dret i darrere esquerre (2 a 4)",
+ "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit ; le 4e angle est calculé (ou 2 angles + ruban)": "Pels angles, de cara a la tomba: davanter esquerre, davanter dret i després darrere dret; el 4t angle es calcula (o 2 angles + cinta)",
  "Paramètres du système": "Configuració del sistema",
  "Parking vélo": "Aparcament de bicicletes",
  "Pas de module natif dans le navigateur : choisis « Démonstration ».": "No hi ha mòdul natiu al navegador: tria «Demostració».",

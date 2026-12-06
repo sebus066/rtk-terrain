@@ -531,7 +531,7 @@ I18N.add('en', {
  "Panneau de signalisation": "Road sign",
  "Par constellation": "By constellation",
  "Par les angles (2 à 4) : centre, longueur, largeur": "By the corners (2 to 4): centre, length, width",
- "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)": "By the corners, facing the grave: front left, front right, then rear right and rear left (2 to 4)",
+ "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit ; le 4e angle est calculé (ou 2 angles + ruban)": "By the corners, facing the grave: front left, front right, then rear right; the 4th corner is calculated (or 2 corners + tape)",
  "Paramètres du système": "System settings",
  "Parking vélo": "Bicycle parking",
  "Pas de module natif dans le navigateur : choisis « Démonstration ».": "No native module in the browser: choose “Demo”.",

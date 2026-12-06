@@ -4,6 +4,16 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.2] · 6 décembre 2026
+
+### Corrigé
+- **Android : l'application se fermait vers 90 points** quand le relevé contenait beaucoup de photos. La sauvegarde automatique mettait tout le relevé et toutes les photos en mémoire d'un coup ; elle s'écrit maintenant morceau par morceau, comme « Envoyer le projet à l'ordinateur » et le bouton « Sauvegarde ». Si une sauvegarde échoue quand même, un message s'affiche et l'application reste ouverte.
+
+### Relevé de cimetière
+- **Tombes en 3 angles** (pleine terre, caveau, emplacement libre, cavurne) : avant gauche, avant droit, arrière droit. La tombe s'enregistre seule au 3e angle et le 4e est calculé. Après les 2 angles avant, « Terminer » reste possible avec la profondeur au ruban.
+- Tombe à croix seule : contour aligné sur les tombes voisines déjà levées.
+- Photo de chaque tombe : toucher une tombe sur la carte ouvre sa fiche, « Prendre une photo ». Les photos partent avec le projet vers Gestion Cimetière.
+
 ## [1.3.1] · 5 décembre 2026
 
 ### Nouveau : tracer un carré du cimetière

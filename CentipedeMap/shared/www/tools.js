@@ -934,26 +934,87 @@
   });
   const dataUrlToBlob = url => fetch(url).then(r => r.blob());
 
-  async function buildBackup() {
-    const photos = {}, layerData = {};
+  /**
+   * Fichier de sauvegarde écrit morceau par morceau : une photo à la fois, jamais tout le fichier en mémoire.
+   * Sur le téléphone, chaque morceau part directement dans un fichier (native.fileBegin/fileAppend/fileEnd) :
+   * une seule chaîne avec toutes les photos en base64 fermait l'application au-delà de quelques dizaines de photos.
+   * filter(clé) : photos et fichiers importés à inclure ; head : champs du début (single…), db : projets.
+   */
+  async function writeBackup(out, { db, head, filter }) {
+    const keep = filter || (() => true);
+    await out.add(`${JSON.stringify({ format: 'centipedemap-backup', version: 1, ...(head || {}), created: new Date().toISOString(), db, types: CM.typeStore }).slice(0, -1)},"photos":{`);
+    let first = true;
     for (const key of await Store.keys('photos')) {
+      if (!keep(key)) continue;
       const b = await Store.get('photos', key);
-      if (b) photos[key] = await blobToDataUrl(b);
+      if (!b) continue;
+      await out.add(`${first ? '' : ','}${JSON.stringify(key)}:${JSON.stringify(await blobToDataUrl(b))}`);
+      first = false;
     }
-    for (const key of await Store.keys('layers')) layerData[key] = await Store.get('layers', key);
-    return JSON.stringify({
-      format: 'centipedemap-backup', version: 1, created: new Date().toISOString(),
-      db: CM.db, types: CM.typeStore, photos, layers: layerData
-    });
+    await out.add('},"layers":{');
+    first = true;
+    for (const key of await Store.keys('layers')) {
+      if (!keep(key)) continue;
+      await out.add(`${first ? '' : ','}${JSON.stringify(key)}:${JSON.stringify(await Store.get('layers', key))}`);
+      first = false;
+    }
+    await out.add('}}');
+  }
+  /** Destination : fichier du téléphone par morceaux si possible, sinon texte gardé en mémoire (ordinateur). */
+  function backupSink() {
+    if (native && native.fileBegin) {
+      const id = native.fileBegin();
+      if (id) {
+        let size = 0;
+        return {
+          piecewise: true,
+          get size() { return size; },
+          add: async t => {
+            // Morceaux de 1 Mo au plus vers le natif
+            for (let i = 0; i < t.length; i += 1 << 20) {
+              if (!native.fileAppend(id, t.slice(i, i + (1 << 20)))) { native.fileAbort(id); throw new Error('écriture du fichier impossible (stockage plein ?)'); }
+            }
+            size += t.length;
+          },
+          end: o => native.fileEnd(JSON.stringify({ id, ...o })),
+          abort: () => native.fileAbort(id)
+        };
+      }
+    }
+    const parts = [];
+    return { piecewise: false, get size() { return parts.reduce((s, x) => s + x.length, 0); }, add: async t => { parts.push(t); }, text: () => parts.join(''), abort: () => { parts.length = 0; } };
+  }
+  /** Sauvegarde complète en une chaîne (bouton « Sauvegarde », ordinateur). */
+  async function buildBackup() {
+    const out = { parts: [], add: async t => { out.parts.push(t); } };
+    await writeBackup(out, { db: CM.db });
+    return out.parts.join('');
+  }
+  /** Écrit une sauvegarde : backup = copie dans Téléchargements/RTK Terrain, share = fenêtre de partage ; renvoie la taille. */
+  async function saveBackupFile({ name, db, head, filter, backup, share }) {
+    const out = backupSink();
+    try {
+      await writeBackup(out, { db, head, filter });
+    } catch (e) {
+      out.abort();
+      throw e;
+    }
+    if (out.piecewise) {
+      out.end({ name, mime: 'application/json', backup: !!backup, share: !!share });
+      return out.size;
+    }
+    const json = out.text();
+    if (backup && native && native.autoBackup) native.autoBackup(JSON.stringify({ name, content: json }));
+    if (share) CM.saveFile(name, 'application/json', json);
+    return json.length;
   }
   const stamp = () => new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', 'h');
 
   $('btnBackup').addEventListener('click', async () => {
     $('backupMsg').textContent = 'Préparation de la sauvegarde…';
     try {
-      const json = await buildBackup();
-      CM.saveFile(`${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_${stamp()}.json`, 'application/json', json);
-      $('backupMsg').textContent = `Sauvegarde prête (${(json.length / 1048576).toFixed(1)} Mo) : garde-la sur l’ordinateur ou dans le cloud.`;
+      const size = await saveBackupFile({ name: `${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_${stamp()}.json`, db: CM.db, share: true });
+      $('backupMsg').textContent = `Sauvegarde prête (${(size / 1048576).toFixed(1)} Mo) : garde-la sur l’ordinateur ou dans le cloud.`;
     } catch (e) {
       $('backupMsg').textContent = `Sauvegarde impossible : ${e.message}`;
     }
@@ -1017,22 +1078,10 @@
     if (!p) { toast('Crée d’abord un projet'); return; }
     $('sendMsg').textContent = 'Préparation du fichier…';
     try {
-      const photos = {}, layerData = {};
-      for (const key of await Store.keys('photos')) {
-        if (!key.startsWith(`${p.id}/`)) continue;
-        const b = await Store.get('photos', key);
-        if (b) photos[key] = await blobToDataUrl(b);
-      }
-      for (const key of await Store.keys('layers')) if (key.startsWith(`${p.id}/`)) layerData[key] = await Store.get('layers', key);
-      const json = JSON.stringify({
-        format: 'centipedemap-backup', version: 1, single: true, created: new Date().toISOString(),
-        db: { projects: [p], activeId: p.id }, types: CM.typeStore, photos, layers: layerData
-      });
       const slug = p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet';
       const name = `Releve_${slug}_${stamp()}.json`;
       // Copie gardée dans Téléchargements/RTK Terrain (accessible par câble USB), puis partage
-      if (native && native.autoBackup) native.autoBackup(JSON.stringify({ name, content: json }));
-      CM.saveFile(name, 'application/json', json);
+      await saveBackupFile({ name, db: { projects: [p], activeId: p.id }, head: { single: true }, filter: key => key.startsWith(`${p.id}/`), backup: true, share: true });
       $('sendMsg').textContent = `Projet « ${p.name} » prêt (${p.points.length} points) : choisis comment l’envoyer. Une copie est aussi dans Téléchargements/RTK Terrain.`;
     } catch (e) {
       $('sendMsg').textContent = `Envoi impossible : ${e.message}`;
@@ -1065,7 +1114,7 @@
     backupDirty = false;
     lastAutoBackup = Date.now();
     try {
-      native.autoBackup(JSON.stringify({ name: `${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_auto.json`, content: await buildBackup() }));
+      await saveBackupFile({ name: `${CM.APP_NAME.replace(/ /g, '')}_sauvegarde_auto.json`, db: CM.db, backup: true });
     } catch (e) {
       $('backupMsg').textContent = `Sauvegarde automatique impossible : ${e.message}`;
     }

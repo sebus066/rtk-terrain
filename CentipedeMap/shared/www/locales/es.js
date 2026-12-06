@@ -531,7 +531,7 @@ I18N.add('es', {
  "Panneau de signalisation": "Señal de tráfico",
  "Par constellation": "Por constelación",
  "Par les angles (2 à 4) : centre, longueur, largeur": "Por las esquinas (2 a 4): centro, longitud, anchura",
- "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)": "Por las esquinas, de cara a la tumba: delantera izquierda, delantera derecha y luego trasera derecha y trasera izquierda (2 a 4)",
+ "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit ; le 4e angle est calculé (ou 2 angles + ruban)": "Por las esquinas, de cara a la tumba: delantera izquierda, delantera derecha y luego trasera derecha; la 4.ª esquina se calcula (o 2 esquinas + cinta)",
  "Paramètres du système": "Ajustes del sistema",
  "Parking vélo": "Aparcamiento de bicicletas",
  "Pas de module natif dans le navigateur : choisis « Démonstration ».": "No hay módulo nativo en el navegador: elige «Demostración».",

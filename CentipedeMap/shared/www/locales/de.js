@@ -531,7 +531,7 @@ I18N.add('de', {
  "Panneau de signalisation": "Verkehrsschild",
  "Par constellation": "Nach Konstellation",
  "Par les angles (2 à 4) : centre, longueur, largeur": "Über die Ecken (2 bis 4): Mitte, Länge, Breite",
- "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)": "Über die Ecken, mit Blick auf das Grab: vorne links, vorne rechts, dann hinten rechts und hinten links (2 bis 4)",
+ "Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit ; le 4e angle est calculé (ou 2 angles + ruban)": "Über die Ecken, mit Blick auf das Grab: vorne links, vorne rechts, dann hinten rechts; die 4. Ecke wird berechnet (oder 2 Ecken + Maßband)",
  "Paramètres du système": "Systemeinstellungen",
  "Parking vélo": "Fahrradstellplatz",
  "Pas de module natif dans le navigateur : choisis « Démonstration ».": "Kein natives Modul im Browser: Wähle „Demo“.",

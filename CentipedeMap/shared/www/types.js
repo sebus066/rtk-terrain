@@ -138,7 +138,7 @@
     center2: { label: 'Centre par 2 points opposés au pied (diamètre calculé)', min: 2, max: 2 },
     corners: { label: 'Par les angles (2 à 4) : centre, longueur, largeur', min: 2, max: 4 },
     axis2: { label: 'Axe par 2 points, de part et d’autre de l’ouverture', min: 2, max: 2 },
-    tomb: { label: 'Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit et arrière gauche (2 à 4)', min: 2, max: 4 }
+    tomb: { label: 'Par les angles, face à la tombe : avant gauche, avant droit, puis arrière droit ; le 4e angle est calculé (ou 2 angles + ruban)', min: 2, max: 3 }
   };
   const METHOD_OF = {
     center2: ['ELEC_POTEAU', 'TEL_POTEAU', 'ECL_CANDELABRE', 'ECL_FEU', 'INCE_POTEAU', 'MOB_POTEAU', 'VEG_ARBRE', 'VEG_SOUCHE'],

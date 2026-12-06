@@ -395,37 +395,101 @@ class MainActivity : Activity() {
                 val o = JSONObject(json)
                 val name = o.getString("name")
                 val bytes = o.getString("content").toByteArray(Charsets.UTF_8)
-                val where: String
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val rel = "${Environment.DIRECTORY_DOWNLOADS}/$BACKUP_DIR/"
-                    val coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-                    var uri: Uri? = null
-                    contentResolver.query(
-                        coll, arrayOf(MediaStore.MediaColumns._ID),
-                        "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
-                        arrayOf(name, rel), null
-                    )?.use { c -> if (c.moveToFirst()) uri = Uri.withAppendedPath(coll, c.getLong(0).toString()) }
-                    if (uri == null) {
-                        val values = ContentValues().apply {
-                            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                            put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-                            put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
-                        }
-                        uri = contentResolver.insert(coll, values) ?: throw IOException("dossier Téléchargements inaccessible")
-                    }
-                    contentResolver.openOutputStream(uri!!, "wt")!!.use { it.write(bytes) }
-                    where = "Téléchargements/$BACKUP_DIR/$name"
-                } else {
-                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), BACKUP_DIR).apply { mkdirs() }
-                    File(dir, name).writeBytes(bytes)
-                    where = "dossier de l'application/$BACKUP_DIR/$name"
-                }
+                val where = writeToDownloads(name) { it.write(bytes) }
                 emit("backup", JSONObject().put("ok", true).put("text", "$where, ${bytes.size / 1024} ko"))
-            } catch (e: Exception) {
-                emit("backup", JSONObject().put("ok", false).put("text", e.message ?: "erreur"))
+            } catch (e: Throwable) {
+                // Mémoire insuffisante comprise : la sauvegarde échoue, l'application reste ouverte
+                emit("backup", JSONObject().put("ok", false).put("text", e.message ?: e.javaClass.simpleName))
             }
         }.start()
     }
+
+    /** Copie un fichier dans Téléchargements/RTK Terrain (remplacé s'il existe) ; renvoie l'endroit, pour le message. */
+    private fun writeToDownloads(name: String, write: (java.io.OutputStream) -> Unit): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val rel = "${Environment.DIRECTORY_DOWNLOADS}/$BACKUP_DIR/"
+            val coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            var uri: Uri? = null
+            contentResolver.query(
+                coll, arrayOf(MediaStore.MediaColumns._ID),
+                "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+                arrayOf(name, rel), null
+            )?.use { c -> if (c.moveToFirst()) uri = Uri.withAppendedPath(coll, c.getLong(0).toString()) }
+            if (uri == null) {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                }
+                uri = contentResolver.insert(coll, values) ?: throw IOException("dossier Téléchargements inaccessible")
+            }
+            contentResolver.openOutputStream(uri!!, "wt")!!.use(write)
+            return "Téléchargements/$BACKUP_DIR/$name"
+        }
+        val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), BACKUP_DIR).apply { mkdirs() }
+        File(dir, name).outputStream().use(write)
+        return "dossier de l'application/$BACKUP_DIR/$name"
+    }
+
+    // ---------- Gros fichiers écrits morceau par morceau (sauvegarde avec photos, envoi du projet) ----------
+    // Tout le fichier en une seule chaîne (photos en base64 comprises) dépassait la mémoire et fermait
+    // l'application au-delà de quelques dizaines de photos : la page l'envoie maintenant par morceaux.
+    private val pieceFiles = java.util.concurrent.ConcurrentHashMap<String, File>()
+
+    /** Ouvre un fichier temporaire ; renvoie son identifiant, ou "" en cas d'échec. */
+    fun fileBeginFromJs(): String = runCatching {
+        val dir = File(cacheDir, "pieces").apply { mkdirs() }
+        // Restes d'une écriture interrompue (application fermée en cours de route)
+        if (pieceFiles.isEmpty()) dir.listFiles()?.forEach { it.delete() }
+        val id = java.util.UUID.randomUUID().toString()
+        pieceFiles[id] = File(dir, "$id.part").apply { writeBytes(ByteArray(0)) }
+        id
+    }.getOrDefault("")
+
+    /** Ajoute un morceau de texte au fichier ; false si l'écriture a échoué. */
+    fun fileAppendFromJs(id: String, text: String): Boolean = runCatching {
+        val f = pieceFiles[id] ?: return false
+        java.io.FileOutputStream(f, true).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        true
+    }.getOrDefault(false)
+
+    /**
+     * Termine le fichier : {id, name, mime, backup: copie dans Téléchargements/RTK Terrain, share: fenêtre de partage}.
+     * Le résultat de la copie revient par l'événement « backup ».
+     */
+    fun fileEndFromJs(json: String) {
+        val o = JSONObject(json)
+        val id = o.getString("id")
+        val f = pieceFiles.remove(id) ?: return
+        val name = o.getString("name")
+        Thread {
+            try {
+                if (o.optBoolean("backup", false)) {
+                    val where = writeToDownloads(name) { out -> f.inputStream().use { it.copyTo(out) } }
+                    emit("backup", JSONObject().put("ok", true).put("text", "$where, ${f.length() / 1024} ko"))
+                }
+                if (o.optBoolean("share", false)) {
+                    val dir = File(cacheDir, "exports").apply { mkdirs() }
+                    val file = File(dir, name)
+                    f.copyTo(file, overwrite = true)
+                    val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = o.optString("mime", "application/json")
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    mainHandler.post { startActivity(Intent.createChooser(send, getString(R.string.chooser_export))) }
+                }
+            } catch (e: Throwable) {
+                emit("backup", JSONObject().put("ok", false).put("text", e.message ?: e.javaClass.simpleName))
+            } finally {
+                f.delete()
+            }
+        }.start()
+    }
+
+    /** Abandonne un fichier commencé. */
+    fun fileAbortFromJs(id: String) { pieceFiles.remove(id)?.delete() }
 
     /** Rapport : la page HTML est imprimée par Android (choisir « Enregistrer au format PDF »). */
     fun printPdfFromJs(json: String) {
@@ -862,6 +926,10 @@ class MainActivity : Activity() {
         @JavascriptInterface fun sourceTable(json: String) = activity.sourceTableFromJs(json)
         @JavascriptInterface fun vibrate(json: String) = activity.vibrateFromJs(json)
         @JavascriptInterface fun autoBackup(json: String) = activity.autoBackupFromJs(json)
+        @JavascriptInterface fun fileBegin(): String = activity.fileBeginFromJs()
+        @JavascriptInterface fun fileAppend(id: String, text: String): Boolean = activity.fileAppendFromJs(id, text)
+        @JavascriptInterface fun fileEnd(json: String) = activity.fileEndFromJs(json)
+        @JavascriptInterface fun fileAbort(id: String) = activity.fileAbortFromJs(id)
         @JavascriptInterface fun printPdf(json: String) = activity.printPdfFromJs(json)
         @JavascriptInterface fun appVersion(): String = activity.appVersionFromJs()
         @JavascriptInterface fun installUpdate(json: String) = activity.installUpdateFromJs(json)
