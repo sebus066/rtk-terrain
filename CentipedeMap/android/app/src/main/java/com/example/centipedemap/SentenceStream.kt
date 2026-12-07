@@ -10,6 +10,11 @@ private val SENTENCE = Regex(
  * Le binaire arrive souvent juste avant une phrase, sans saut de ligne.
  */
 class SentenceStream {
+    companion object {
+        /** Repère d'une ligne de texte simple (réponse d'un module qui ne parle pas en phrases NMEA). */
+        const val TEXT = "\u0001"
+    }
+
     private val buf = StringBuilder()
 
     @Synchronized
@@ -17,8 +22,12 @@ class SentenceStream {
         buf.setLength(0)
     }
 
+    /**
+     * [keepText] : juste après une commande manuelle, les lignes de texte simple (« OK », version du module…)
+     * sont aussi rendues, précédées de [TEXT], pour les modules qui ne répondent pas en phrases NMEA.
+     */
     @Synchronized
-    fun push(bytes: ByteArray, n: Int): List<String> {
+    fun push(bytes: ByteArray, n: Int, keepText: Boolean = false): List<String> {
         buf.append(String(bytes, 0, n, Charsets.ISO_8859_1))
         val end = buf.lastIndexOf("\n")
         val out = ArrayList<String>()
@@ -26,9 +35,15 @@ class SentenceStream {
             val done = buf.substring(0, end + 1)
             buf.delete(0, end + 1)
             for (part in done.split('\n')) {
+                var found = false
                 for (match in SENTENCE.findAll(part)) {
                     val s = match.value
+                    found = true
                     if (s.startsWith("#") || s.startsWith("\$command") || checksumOk(s)) out.add(s)
+                }
+                if (!found && keepText) {
+                    val t = part.trim()
+                    if (t.isNotEmpty() && t.length <= 300 && t.all { it in ' '..'~' }) out.add(TEXT + t)
                 }
             }
         }

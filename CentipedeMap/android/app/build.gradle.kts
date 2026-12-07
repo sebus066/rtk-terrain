@@ -20,8 +20,8 @@ android {
         applicationId = "fr.rtkterrain.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.3.3"
+        versionCode = 13
+        versionName = "1.3.4"
     }
 
     signingConfigs {

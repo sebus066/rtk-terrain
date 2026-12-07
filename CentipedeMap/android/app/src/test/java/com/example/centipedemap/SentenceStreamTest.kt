@@ -28,4 +28,16 @@ class SentenceStreamTest {
             assertEquals(listOf(gga, gga), got)
         }
     }
+
+    @Test
+    fun keepsPlainTextRepliesOnlyAfterACommand() {
+        val gga = sentence("GNGGA,211113.00,4226.37654996,N,00201.92639098,E,1,16,1.1,1351.1025,M,50.7080,M,,")
+        val data = ("OK\r\n" + gga + "\r\nVersion R2000R2.0.0Build6021\r\n").toByteArray(Charsets.ISO_8859_1) +
+            byteArrayOf(0xD3.toByte(), 0, 5, 1, 10, '\n'.code.toByte())
+        assertEquals(listOf(gga), SentenceStream().push(data, data.size))
+        assertEquals(
+            listOf(SentenceStream.TEXT + "OK", gga, SentenceStream.TEXT + "Version R2000R2.0.0Build6021"),
+            SentenceStream().push(data, data.size, keepText = true)
+        )
+    }
 }

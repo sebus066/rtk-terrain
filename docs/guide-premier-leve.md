@@ -44,7 +44,7 @@ Au premier lancement, l'assistant de démarrage demande :
 
 Tout reste modifiable ensuite avec le bouton ⚙.
 
-> 💡 Pour viser une base précise, ouvre **⚙ › Correction NTRIP › Lister les stations du caster** : les stations sont triées par distance.
+> 💡 Pour viser une base précise, ouvre **⚙ › Connexion › Lister les stations du caster** : les stations sont triées par distance.
 
 ## 3. 🔌 Connecter et attendre le RTK fixe
 

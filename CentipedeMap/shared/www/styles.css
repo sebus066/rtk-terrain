@@ -418,3 +418,16 @@ dialog#dlgUpdate { max-height: calc(100dvh - 24px); overflow: auto; }
 dialog#dlgTombe menu { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0; margin: 14px 0 0; }
 dialog#dlgTombe menu button { width: auto; margin: 0; height: 42px; }
 dialog#dlgTombe #btnDtPhoto { flex: 1 1 100%; height: 48px; }
+
+/* Connexion : bouton en haut, casters favoris en liste */
+.conn-top button.primary { margin-top: 0; }
+.settings .card h5 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.fav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fav-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.fav-list li.current { border-color: var(--accent); }
+.fav-list li.empty { display: block; font-size: 13px; color: var(--muted); }
+.fav-list .fav-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fav-list .fav-text b, .fav-list .fav-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-list .fav-text span { font-size: 12px; color: var(--muted); }
+.fav-list .fav-on { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.fav-list button { flex: none; }

@@ -90,6 +90,7 @@ class MainActivity : Activity() {
     @Volatile private var rtcmBytes = 0L
     @Volatile private var rxBytes = 0L      // octets reçus du module
     @Volatile private var rxLines = 0L      // phrases NMEA reçues du module
+    @Volatile private var rawUntil = 0L     // fin de la fenêtre où le texte simple du module est montré (après une commande)
     @Volatile private var linkStartAt = 0L  // début de la connexion (diagnostic)
     private var linkText = ""
     /** Statut du module toutes les 2 s : octets et phrases reçus, pour diagnostiquer un mauvais port ou débit. */
@@ -319,6 +320,7 @@ class MainActivity : Activity() {
 
     /** Commande texte envoyée au récepteur (ex. « gngga 1 »). */
     fun sendRawFromJs(text: String) {
+        rawUntil = SystemClock.elapsedRealtime() + 8000
         io.execute { runCatching { link?.write("$text\r\n".toByteArray(Charsets.ISO_8859_1)) } }
     }
 
@@ -844,7 +846,8 @@ class MainActivity : Activity() {
 
     private fun processBytes(buf: ByteArray, n: Int) {
         rxBytes += n
-        for (line in stream.push(buf, n)) {
+        for (line in stream.push(buf, n, SystemClock.elapsedRealtime() < rawUntil)) {
+            if (line.startsWith(SentenceStream.TEXT)) { emit("reply", line.substring(1)); continue }
             if (line.startsWith("\$")) rxLines++
             if (GGA_LINE.containsMatchIn(line)) ntrip?.setGga(line)
             emit("nmea", line)

@@ -231,18 +231,27 @@
   /** Bouton à double clic : le premier clic arme, le second exécute l'action. */
   function confirmButton(btn, action) {
     const label = btn.textContent;
+    const wasDanger = btn.classList.contains('danger');
     let timer = null;
+    // Le bouton armé passe en rouge et garde sa largeur, pour que le second appui tombe dessus
+    const disarm = () => {
+      btn.dataset.armed = '';
+      btn.textContent = label;
+      btn.style.minWidth = '';
+      if (!wasDanger) btn.classList.remove('danger');
+    };
     btn.addEventListener('click', e => {
       e.stopPropagation();
       if (btn.dataset.armed !== '1') {
+        btn.style.minWidth = btn.offsetWidth + 'px';
         btn.dataset.armed = '1';
         btn.textContent = 'Confirmer ?';
-        timer = setTimeout(() => { btn.dataset.armed = ''; btn.textContent = label; }, 4000);
+        btn.classList.add('danger');
+        timer = setTimeout(disarm, 8000);
         return;
       }
       clearTimeout(timer);
-      btn.dataset.armed = '';
-      btn.textContent = label;
+      disarm();
       action();
     });
   }
@@ -739,9 +748,15 @@
     if (native && native.phoneGps) native.phoneGps(!!cfg.phoneGps && !(sys.source === 'demo' && live.connected));
   }
 
+  // Phrases de position habituelles : jamais prises pour la réponse à une commande
+  const STD_NMEA = /^\$(G[PLABNQI]|BD)(GGA|RMC|GSA|GSV|GST|GLL|VTG|ZDA|GNS|DTM|GBS|GRS|HDT|THS)\b/;
+  let rawSentAt = 0;
+
   function handleLine(line) {
     // Réponse du récepteur à une commande : fenêtre « Réponse » sous la commande manuelle
     if (line[0] === '#' || line.startsWith('$command')) { logNmea(line); appendReply(line); return; }
+    // Juste après une commande manuelle, une phrase hors position (« $PDTINFO… », « $GPTXT… », « $OK… ») est sa réponse
+    if (Date.now() - rawSentAt < 8000 && !STD_NMEA.test(line)) appendReply(line);
     sys.count++;
     sys.lastNmeaAt = Date.now();
     logNmea(line);
@@ -1157,6 +1172,7 @@
     $('connState').classList.toggle('ok', connected);
     $('connState').classList.toggle('busy', !connected && sys.module === 'connecting');
     $('btnConnect').textContent = connected ? 'Déconnecter' : 'Connecter';
+    $('btnConnect').classList.toggle('danger', connected);
     $('status').textContent = text || '';
     syncPhoneGps();
   }
@@ -1278,6 +1294,11 @@
     const m = e.data;
     if (!m || !m.__native) return;
     switch (m.type) {
+      case 'reply':
+        // Texte simple du module après une commande (modules qui ne répondent pas en phrases NMEA)
+        logNmea(m.payload);
+        appendReply(m.payload);
+        break;
       case 'nmea':
         try {
           handleLine(m.payload);
@@ -1384,6 +1405,7 @@
   $('btnRaw').addEventListener('click', () => {
     const cmd = $('rawCmd').value.trim();
     if (!cmd) return;
+    rawSentAt = Date.now();
     if (!native || !live.connected) { toast('Connecte d’abord le module USB'); return; }
     const reply = $('rawReply');
     reply.dataset.started = '';
@@ -1580,7 +1602,7 @@
     if (tab === 'sat') renderSatellites(now);
     if (tab === 'nmea') renderNmea();
     if (tab === 'rtcm') renderRtcm(now);
-    if (tab === 'ntrip') renderStations();
+    if (tab === 'conn') renderStations();
   }
 
   document.querySelectorAll('.tab').forEach(btn => {
@@ -1712,9 +1734,11 @@
     else if (!active()) $('btnNewProject').click();     // premier point : on crée d'abord le projet
     else measureClick();
   });
-  [['statFix', 'conn'], ['statCorr', 'ntrip']].forEach(([id, tab]) => $(id).addEventListener('click', () => {
+  [['statFix', 'conn'], ['statCorr', 'conn']].forEach(([id, tab]) => $(id).addEventListener('click', () => {
     document.querySelector(`.tab[data-tab="${tab}"]`).click();
     $('dlgSettings').showModal();
+    // La correction est dans l'onglet Connexion, sous le module : on y descend directement
+    if (id === 'statCorr') $('ntripCard').scrollIntoView({ block: 'start' });
   }));
   /** Touche « Retour » d'Android : ferme la fenêtre ou le menu ouvert. */
   function goBack() {

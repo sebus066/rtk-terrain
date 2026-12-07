@@ -405,7 +405,6 @@
       <h3>Configuration</h3>
       <nav class="tabs" role="tablist">
         <button class="tab active" data-tab="conn">Connexion</button>
-        <button class="tab" data-tab="ntrip">Correction NTRIP</button>
         <button class="tab" data-tab="recv">Récepteur</button>
         <button class="tab" data-tab="sat">Satellites</button>
         <button class="tab" data-tab="nmea">Phrases NMEA</button>
@@ -416,8 +415,13 @@
 
     <div class="settings-body">
       <div class="panel active" data-panel="conn">
+        <section class="card conn-top">
+          <button id="btnConnect" class="primary">Connecter</button>
+          <p id="status" class="muted"></p>
+          <p id="ntripMsg" class="muted"></p>
+        </section>
         <section class="card">
-          <h4>Connexion GNSS</h4>
+          <h4>Module GNSS</h4>
           <label>Source
             <select id="source">
               <option value="demo">Démonstration (simulée)</option>
@@ -458,19 +462,14 @@
           </div>
           <label class="inline"><input type="checkbox" id="autoConnect" checked> Connexion automatique dès qu’un module USB est détecté</label>
           <label class="inline hidden" id="phoneGpsRow"><input type="checkbox" id="phoneGps" checked> Sans module connecté, utiliser le GPS du téléphone (précision de quelques mètres)</label>
-          <button id="btnConnect" class="primary">Connecter</button>
           <button id="btnWizard" class="small">Assistant de démarrage</button>
-          <p id="status" class="muted"></p>
         </section>
-      </div>
-
-      <div class="panel" data-panel="ntrip">
-        <section class="card">
+        <section class="card" id="ntripCard">
           <h4>Correction RTK (NTRIP)</h4>
           <label class="inline"><input type="checkbox" id="ntripOn"> Activer la correction RTK (NTRIP)</label>
-          <label>Casters favoris
-            <select id="casterFav"></select>
-          </label>
+          <h5>Casters favoris</h5>
+          <ul id="casterList" class="fav-list"></ul>
+          <h5>Caster utilisé</h5>
           <div class="row">
             <label>Serveur <input id="ntripHost"></label>
             <label>Port <input id="ntripPort"></label>
@@ -484,10 +483,8 @@
             <label>Nom du favori <input id="casterName" placeholder="ex. Base du chantier"></label>
             <button id="btnCasterSave" class="small">Enregistrer en favori</button>
           </div>
-          <button id="btnCasterDel" class="small hidden">Retirer ce favori</button>
           <p class="muted">Réseau Centipède (gratuit) : crtk.net, port 2101, point de montage NEAR, identifiants centipede / centipede. Tout autre caster NTRIP fonctionne (réseau commercial, base personnelle).</p>
           <button id="btnCentipede" class="small">Remettre les réglages Centipède</button>
-          <p id="ntripMsg" class="muted"></p>
         </section>
         <section class="card">
           <h4>Stations du réseau</h4>

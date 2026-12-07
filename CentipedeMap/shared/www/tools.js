@@ -1368,29 +1368,38 @@
   const saveFavs = list => localStorage.setItem(FAV_KEY, JSON.stringify(list));
   const sameCaster = (f, c) => ['ntripHost', 'ntripPort', 'ntripMount', 'ntripUser'].every(k => String(f[k] || '').trim() === String(c[k] || '').trim());
 
-  /** Remplit la liste et sélectionne le favori qui correspond aux réglages en cours. */
+  /** Liste des favoris : « Utiliser » remplit le caster, « Supprimer » l'enlève (après confirmation). */
   function syncCasterFav() {
     const favs = loadFavs().sort((a, b) => a.name.localeCompare(b.name));
-    const sel = $('casterFav');
     const current = favs.find(f => sameCaster(f, CM.cfg));
-    sel.innerHTML = `<option value="">${favs.length ? '— Choisir un favori —' : 'Aucun favori enregistré'}</option>` +
-      favs.map(f => `<option value="${esc(f.name)}">${esc(f.name)} · ${esc(f.ntripMount)} (${esc(f.ntripHost)})</option>`).join('');
-    sel.value = current ? current.name : '';
-    $('btnCasterDel').classList.toggle('hidden', !current);
+    const ul = $('casterList');
+    ul.innerHTML = favs.length
+      ? favs.map((f, i) => `<li class="${f === current ? 'current' : ''}">
+          <div class="fav-text"><b>${esc(f.name)}</b><span>${esc(f.ntripMount)} · ${esc(f.ntripHost)}:${esc(f.ntripPort)}</span></div>
+          ${f === current ? '<span class="fav-on">✓ En cours</span>' : `<button class="small" data-use="${i}">Utiliser</button>`}
+          <button class="small" data-del="${i}">Supprimer</button></li>`).join('')
+      : '<li class="empty">Aucun favori enregistré. Remplis le caster ci-dessous puis « Enregistrer en favori ».</li>';
+    ul.querySelectorAll('[data-use]').forEach(btn => btn.addEventListener('click', () => useFav(favs[btn.dataset.use])));
+    ul.querySelectorAll('[data-del]').forEach(btn => CM.confirmButton(btn, () => deleteFav(favs[btn.dataset.del].name)));
     // Le nom d'un autre favori resté dans la case ne doit pas l'écraser au prochain enregistrement
     if (current) $('casterName').value = current.name;
     else if (favs.some(f => f.name === $('casterName').value.trim())) $('casterName').value = '';
   }
 
-  $('casterFav').addEventListener('change', () => {
-    const f = loadFavs().find(x => x.name === $('casterFav').value);
-    if (!f) { syncCasterFav(); return; }
+  function useFav(f) {
     const values = { ntripOn: true };
     FAV_FIELDS.forEach(k => { values[k] = f[k] || ''; });
     applyCfg(values);
     syncCasterFav();
     toast(`Caster « ${f.name} » choisi : reconnecte-toi pour l’utiliser`);
-  });
+  }
+
+  function deleteFav(name) {
+    saveFavs(loadFavs().filter(x => x.name !== name));
+    if ($('casterName').value.trim() === name) $('casterName').value = '';
+    syncCasterFav();
+    toast(`Favori « ${name} » supprimé`);
+  }
 
   $('btnCasterSave').addEventListener('click', () => {
     CM.readFormToCfg();
@@ -1406,15 +1415,6 @@
     $('casterName').value = name;
     syncCasterFav();
     toast(i >= 0 ? `Favori « ${name} » mis à jour` : `Favori « ${name} » enregistré`);
-  });
-
-  CM.confirmButton($('btnCasterDel'), () => {
-    const name = $('casterFav').value;
-    if (!name) return;
-    saveFavs(loadFavs().filter(x => x.name !== name));
-    $('casterName').value = '';
-    syncCasterFav();
-    toast(`Favori « ${name} » retiré de la liste`);
   });
 
   // Une saisie à la main ou une station choisie dans la liste met la sélection à jour

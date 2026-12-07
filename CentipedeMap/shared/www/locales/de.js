@@ -1062,12 +1062,12 @@ I18N.add('de', {
  "Nom du favori": "Name des Favoriten",
  "ex. Base du chantier": "z. B. Baustellenbasis",
  "Enregistrer en favori": "Als Favorit speichern",
- "Retirer ce favori": "Diesen Favoriten entfernen",
- "— Choisir un favori —": "— Favorit wählen —",
- "Aucun favori enregistré": "Kein Favorit gespeichert",
  "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster „{0}“ gewählt: Verbinde dich neu, um ihn zu nutzen",
  "Remplis au moins le serveur et le point de montage": "Mindestens Server und Mountpoint ausfüllen",
  "Favori « {0} » mis à jour": "Favorit „{0}“ aktualisiert",
  "Favori « {0} » enregistré": "Favorit „{0}“ gespeichert",
- "Favori « {0} » retiré de la liste": "Favorit „{0}“ aus der Liste entfernt"
+ "Caster utilisé": "Verwendeter Caster",
+ "✓ En cours": "✓ Aktiv",
+ "Aucun favori enregistré. Remplis le caster ci-dessous puis « Enregistrer en favori ».": "Kein Favorit gespeichert. Caster unten ausfüllen, dann „Als Favorit speichern“.",
+ "Favori « {0} » supprimé": "Favorit „{0}“ gelöscht"
 });

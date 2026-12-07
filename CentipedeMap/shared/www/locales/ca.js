@@ -1062,12 +1062,12 @@ I18N.add('ca', {
  "Nom du favori": "Nom del preferit",
  "ex. Base du chantier": "p. ex. Base de l’obra",
  "Enregistrer en favori": "Desa com a preferit",
- "Retirer ce favori": "Treu aquest preferit",
- "— Choisir un favori —": "— Tria un preferit —",
- "Aucun favori enregistré": "Cap preferit desat",
  "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster «{0}» triat: torna’t a connectar per utilitzar-lo",
  "Remplis au moins le serveur et le point de montage": "Omple com a mínim el servidor i el punt de muntatge",
  "Favori « {0} » mis à jour": "Preferit «{0}» actualitzat",
  "Favori « {0} » enregistré": "Preferit «{0}» desat",
- "Favori « {0} » retiré de la liste": "Preferit «{0}» tret de la llista"
+ "Caster utilisé": "Caster en ús",
+ "✓ En cours": "✓ En ús",
+ "Aucun favori enregistré. Remplis le caster ci-dessous puis « Enregistrer en favori ».": "Cap preferit desat. Omple el caster de sota i després «Desa com a preferit».",
+ "Favori « {0} » supprimé": "Preferit «{0}» eliminat"
 });

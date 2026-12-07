@@ -1062,12 +1062,12 @@ I18N.add('es', {
  "Nom du favori": "Nombre del favorito",
  "ex. Base du chantier": "p. ej. Base de la obra",
  "Enregistrer en favori": "Guardar como favorito",
- "Retirer ce favori": "Quitar este favorito",
- "— Choisir un favori —": "— Elegir un favorito —",
- "Aucun favori enregistré": "Ningún favorito guardado",
  "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster «{0}» elegido: vuelve a conectarte para usarlo",
  "Remplis au moins le serveur et le point de montage": "Rellena al menos el servidor y el punto de montaje",
  "Favori « {0} » mis à jour": "Favorito «{0}» actualizado",
  "Favori « {0} » enregistré": "Favorito «{0}» guardado",
- "Favori « {0} » retiré de la liste": "Favorito «{0}» quitado de la lista"
+ "Caster utilisé": "Caster en uso",
+ "✓ En cours": "✓ En uso",
+ "Aucun favori enregistré. Remplis le caster ci-dessous puis « Enregistrer en favori ».": "Ningún favorito guardado. Rellena el caster de abajo y luego «Guardar como favorito».",
+ "Favori « {0} » supprimé": "Favorito «{0}» eliminado"
 });

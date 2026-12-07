@@ -4,6 +4,19 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.4] · 7 décembre 2026
+
+### Modifié : un seul onglet « Connexion »
+- Les onglets **« Connexion »** et **« Correction NTRIP »** n'en font plus qu'un. En haut, le gros bouton **Connecter / Déconnecter** (rouge quand on est connecté) ; en dessous, le module GNSS, puis la correction NTRIP et les stations du réseau.
+- Toucher « Correction » en haut de la carte ouvre directement la partie NTRIP.
+- **Casters favoris en liste** : chaque favori montre son nom, son point de montage et son serveur, avec **« Utiliser »** ou **« ✓ En cours »**, et un bouton **« Supprimer »**.
+
+### Nouveau
+- **Réponses du module** : après une commande envoyée au module (Récepteur › commande), ses réponses s'affichent même quand elles ne sont pas des phrases NMEA standard (modules Unicore, etc.).
+
+### Corrigé
+- Boutons de suppression : « Confirmer ? » reste actif 8 secondes au lieu de 4 et passe en rouge, pour que le second appui ne tombe plus à côté.
+
 ## [1.3.3] · 7 décembre 2026
 
 ### Nouveau : casters favoris

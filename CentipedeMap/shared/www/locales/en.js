@@ -1062,12 +1062,12 @@ I18N.add('en', {
  "Nom du favori": "Favourite name",
  "ex. Base du chantier": "e.g. Site base",
  "Enregistrer en favori": "Save as favourite",
- "Retirer ce favori": "Remove this favourite",
- "— Choisir un favori —": "— Choose a favourite —",
- "Aucun favori enregistré": "No favourite saved",
  "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster “{0}” selected: reconnect to use it",
  "Remplis au moins le serveur et le point de montage": "Fill in at least the server and the mountpoint",
  "Favori « {0} » mis à jour": "Favourite “{0}” updated",
  "Favori « {0} » enregistré": "Favourite “{0}” saved",
- "Favori « {0} » retiré de la liste": "Favourite “{0}” removed from the list"
+ "Caster utilisé": "Caster in use",
+ "✓ En cours": "✓ In use",
+ "Aucun favori enregistré. Remplis le caster ci-dessous puis « Enregistrer en favori ».": "No favourite saved. Fill in the caster below, then “Save as favourite”.",
+ "Favori « {0} » supprimé": "Favourite “{0}” deleted"
 });
