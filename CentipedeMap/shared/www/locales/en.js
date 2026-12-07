@@ -1057,5 +1057,17 @@ I18N.add('en', {
  "Prendre une photo": "Take a photo",
  "rang {0}": "row {0}",
  "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "No photo yet. Photos travel with “Send the project to the computer” and are filed on the grave’s record in Gestion Cimetière.",
- "Enregistrement de la photo…": "Saving the photo…"
+ "Enregistrement de la photo…": "Saving the photo…",
+ "Casters favoris": "Favourite casters",
+ "Nom du favori": "Favourite name",
+ "ex. Base du chantier": "e.g. Site base",
+ "Enregistrer en favori": "Save as favourite",
+ "Retirer ce favori": "Remove this favourite",
+ "— Choisir un favori —": "— Choose a favourite —",
+ "Aucun favori enregistré": "No favourite saved",
+ "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster “{0}” selected: reconnect to use it",
+ "Remplis au moins le serveur et le point de montage": "Fill in at least the server and the mountpoint",
+ "Favori « {0} » mis à jour": "Favourite “{0}” updated",
+ "Favori « {0} » enregistré": "Favourite “{0}” saved",
+ "Favori « {0} » retiré de la liste": "Favourite “{0}” removed from the list"
 });

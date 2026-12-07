@@ -1358,7 +1358,70 @@
   $('btnCentipede').addEventListener('click', () => {
     applyCfg({ ...CENTIPEDE, ntripOn: true });
     toast('Réglages Centipède remis : reconnecte-toi pour les utiliser');
+    syncCasterFav();
   });
+
+  // ---------- Casters favoris : saisis une fois, choisis ensuite dans la liste ----------
+  const FAV_KEY = 'rtkterrain.casters';
+  const FAV_FIELDS = ['ntripHost', 'ntripPort', 'ntripMount', 'ntripUser', 'ntripPass'];
+  const loadFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]').filter(f => f && f.name); } catch (e) { return []; } };
+  const saveFavs = list => localStorage.setItem(FAV_KEY, JSON.stringify(list));
+  const sameCaster = (f, c) => ['ntripHost', 'ntripPort', 'ntripMount', 'ntripUser'].every(k => String(f[k] || '').trim() === String(c[k] || '').trim());
+
+  /** Remplit la liste et sélectionne le favori qui correspond aux réglages en cours. */
+  function syncCasterFav() {
+    const favs = loadFavs().sort((a, b) => a.name.localeCompare(b.name));
+    const sel = $('casterFav');
+    const current = favs.find(f => sameCaster(f, CM.cfg));
+    sel.innerHTML = `<option value="">${favs.length ? '— Choisir un favori —' : 'Aucun favori enregistré'}</option>` +
+      favs.map(f => `<option value="${esc(f.name)}">${esc(f.name)} · ${esc(f.ntripMount)} (${esc(f.ntripHost)})</option>`).join('');
+    sel.value = current ? current.name : '';
+    $('btnCasterDel').classList.toggle('hidden', !current);
+    // Le nom d'un autre favori resté dans la case ne doit pas l'écraser au prochain enregistrement
+    if (current) $('casterName').value = current.name;
+    else if (favs.some(f => f.name === $('casterName').value.trim())) $('casterName').value = '';
+  }
+
+  $('casterFav').addEventListener('change', () => {
+    const f = loadFavs().find(x => x.name === $('casterFav').value);
+    if (!f) { syncCasterFav(); return; }
+    const values = { ntripOn: true };
+    FAV_FIELDS.forEach(k => { values[k] = f[k] || ''; });
+    applyCfg(values);
+    syncCasterFav();
+    toast(`Caster « ${f.name} » choisi : reconnecte-toi pour l’utiliser`);
+  });
+
+  $('btnCasterSave').addEventListener('click', () => {
+    CM.readFormToCfg();
+    const c = CM.cfg;
+    if (!c.ntripHost.trim() || !c.ntripMount.trim()) { toast('Remplis au moins le serveur et le point de montage'); return; }
+    const name = $('casterName').value.trim() || `${c.ntripMount.trim()} (${c.ntripHost.trim()})`;
+    const fav = { name };
+    FAV_FIELDS.forEach(k => { fav[k] = k === 'ntripPass' ? c[k] : String(c[k] || '').trim(); });
+    const list = loadFavs();
+    const i = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    if (i >= 0) list[i] = fav; else list.push(fav);
+    saveFavs(list);
+    $('casterName').value = name;
+    syncCasterFav();
+    toast(i >= 0 ? `Favori « ${name} » mis à jour` : `Favori « ${name} » enregistré`);
+  });
+
+  CM.confirmButton($('btnCasterDel'), () => {
+    const name = $('casterFav').value;
+    if (!name) return;
+    saveFavs(loadFavs().filter(x => x.name !== name));
+    $('casterName').value = '';
+    syncCasterFav();
+    toast(`Favori « ${name} » retiré de la liste`);
+  });
+
+  // Une saisie à la main ou une station choisie dans la liste met la sélection à jour
+  FAV_FIELDS.forEach(k => $(k).addEventListener('change', () => setTimeout(syncCasterFav)));
+  $('stationList').addEventListener('click', () => setTimeout(syncCasterFav));
+  $('btnSettings').addEventListener('click', syncCasterFav);
+  syncCasterFav();
 
   function openWizard() {
     const c = CM.cfg;

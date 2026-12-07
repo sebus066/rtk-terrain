@@ -468,6 +468,9 @@
         <section class="card">
           <h4>Correction RTK (NTRIP)</h4>
           <label class="inline"><input type="checkbox" id="ntripOn"> Activer la correction RTK (NTRIP)</label>
+          <label>Casters favoris
+            <select id="casterFav"></select>
+          </label>
           <div class="row">
             <label>Serveur <input id="ntripHost"></label>
             <label>Port <input id="ntripPort"></label>
@@ -477,6 +480,11 @@
             <label>Identifiant <input id="ntripUser"></label>
             <label>Mot de passe <input id="ntripPass" type="password"></label>
           </div>
+          <div class="row">
+            <label>Nom du favori <input id="casterName" placeholder="ex. Base du chantier"></label>
+            <button id="btnCasterSave" class="small">Enregistrer en favori</button>
+          </div>
+          <button id="btnCasterDel" class="small hidden">Retirer ce favori</button>
           <p class="muted">Réseau Centipède (gratuit) : crtk.net, port 2101, point de montage NEAR, identifiants centipede / centipede. Tout autre caster NTRIP fonctionne (réseau commercial, base personnelle).</p>
           <button id="btnCentipede" class="small">Remettre les réglages Centipède</button>
           <p id="ntripMsg" class="muted"></p>

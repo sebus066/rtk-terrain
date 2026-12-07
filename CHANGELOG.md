@@ -4,6 +4,13 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.3] · 7 décembre 2026
+
+### Nouveau : casters favoris
+- **⚙ › Correction NTRIP › « Casters favoris »** : un caster saisi une fois (serveur, port, point de montage, identifiant, mot de passe) s'enregistre sous un nom avec **« Enregistrer en favori »**. Ensuite, il suffit de le choisir dans la liste pour remplir tous les champs, puis de se reconnecter.
+- Un favori enregistré à nouveau sous le même nom est mis à jour ; **« Retirer ce favori »** l'enlève de la liste.
+- Les favoris restent sur l'appareil, avec les autres réglages.
+
 ## [1.3.2] · 6 décembre 2026
 
 ### Corrigé

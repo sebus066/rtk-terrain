@@ -1057,5 +1057,17 @@ I18N.add('es', {
  "Prendre une photo": "Hacer una foto",
  "rang {0}": "fila {0}",
  "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "Todavía no hay fotos. Las fotos se envían con «Enviar el proyecto al ordenador» y se guardan en la ficha de la sepultura en Gestion Cimetière.",
- "Enregistrement de la photo…": "Guardando la foto…"
+ "Enregistrement de la photo…": "Guardando la foto…",
+ "Casters favoris": "Casters favoritos",
+ "Nom du favori": "Nombre del favorito",
+ "ex. Base du chantier": "p. ej. Base de la obra",
+ "Enregistrer en favori": "Guardar como favorito",
+ "Retirer ce favori": "Quitar este favorito",
+ "— Choisir un favori —": "— Elegir un favorito —",
+ "Aucun favori enregistré": "Ningún favorito guardado",
+ "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster «{0}» elegido: vuelve a conectarte para usarlo",
+ "Remplis au moins le serveur et le point de montage": "Rellena al menos el servidor y el punto de montaje",
+ "Favori « {0} » mis à jour": "Favorito «{0}» actualizado",
+ "Favori « {0} » enregistré": "Favorito «{0}» guardado",
+ "Favori « {0} » retiré de la liste": "Favorito «{0}» quitado de la lista"
 });

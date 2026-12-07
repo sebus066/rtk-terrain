@@ -1057,5 +1057,17 @@ I18N.add('ca', {
  "Prendre une photo": "Fes una foto",
  "rang {0}": "fila {0}",
  "Aucune photo pour l’instant. Les photos partent avec « Envoyer le projet à l’ordinateur » et se rangent sur la fiche de la sépulture dans Gestion Cimetière.": "Encara no hi ha cap foto. Les fotos s’envien amb «Envia el projecte a l’ordinador» i es desen a la fitxa de la sepultura a Gestion Cimetière.",
- "Enregistrement de la photo…": "S’està desant la foto…"
+ "Enregistrement de la photo…": "S’està desant la foto…",
+ "Casters favoris": "Casters preferits",
+ "Nom du favori": "Nom del preferit",
+ "ex. Base du chantier": "p. ex. Base de l’obra",
+ "Enregistrer en favori": "Desa com a preferit",
+ "Retirer ce favori": "Treu aquest preferit",
+ "— Choisir un favori —": "— Tria un preferit —",
+ "Aucun favori enregistré": "Cap preferit desat",
+ "Caster « {0} » choisi : reconnecte-toi pour l’utiliser": "Caster «{0}» triat: torna’t a connectar per utilitzar-lo",
+ "Remplis au moins le serveur et le point de montage": "Omple com a mínim el servidor i el punt de muntatge",
+ "Favori « {0} » mis à jour": "Preferit «{0}» actualitzat",
+ "Favori « {0} » enregistré": "Preferit «{0}» desat",
+ "Favori « {0} » retiré de la liste": "Preferit «{0}» tret de la llista"
 });
