@@ -14,15 +14,17 @@
     'lat', 'lon', 'x', 'y', 'epsg', 'z_ign69', 'z_fe', 'z_au', 'h_antenne', 'z_antenne_ign69', 'ref_alt', 'alt_msl', 'h_ellips', 'geoid_sep',
     'fix', 'fix_q', 'sats', 'hdop', 'pdop', 'vdop', 'h_acc', 'v_acc', 'std_lat', 'std_lon', 'std_h',
     'age_diff', 'station', 'utc', 'epochs', 'created', 'notes', 'type_code',
-    'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', 'photos',
+    'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag',
+    'essence', 'hauteur', 'circonference', 'houppier', 'etat_sanitaire', 'photos',
     'implante', 'ecart_e', 'ecart_n', 'ecart_h', 'ecart_v', 'methode', 'longueur_m', 'largeur_m', 'orientation_deg'
   ];
   // Cimetière : colonnes ajoutées seulement si le projet contient des objets de cimetière
   const CIM_KEYS = ['cim_carre', 'cim_rang', 'cim_num', 'cim_statut', 'cim_type', 'cim_duree', 'cim_echeance', 'cim_places', 'cim_etat', 'cim_concession'];
-  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', ...CIM_KEYS];
+  const VEG_KEYS = ['essence', 'hauteur', 'circonference', 'houppier', 'etat_sanitaire'];
+  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', ...VEG_KEYS, ...CIM_KEYS];
   const isCim = p => String(p.type_code || '').startsWith('CIM_');
   const SHAPE_COLUMNS = ['kind', 'name', 'type', 'categorie', 'reseau', 'type_code', 'sommets', 'longueur_m', 'surface_m2', 'perimetre_m', 'notes', 'created',
-    'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'];
+    'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'essence', 'etat_sanitaire'];
 
   const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
   const tt = (fr, ...a) => (global.I18N ? global.I18N.t(fr, ...a) : fr.replace(/\{(\d+)\}/g, (m, n) => a[n]));
@@ -317,7 +319,11 @@
   const ATTR_DBF = [
     ['ETAT', 'C', 20, 0, p => p.etat], ['MATERIAU', 'C', 30, 0, p => p.materiau], ['DIAMETRE', 'N', 10, 1, p => (p.diametre === null ? null : Number(p.diametre))],
     ['DIMENSION', 'C', 40, 0, p => p.dimension], ['PROFONDEUR', 'N', 10, 3, p => (p.profondeur === null ? null : Number(p.profondeur))],
-    ['GESTION', 'C', 60, 0, p => p.proprietaire]
+    ['GESTION', 'C', 60, 0, p => p.proprietaire], ['ESSENCE', 'C', 60, 0, p => p.essence],
+    ['HAUTEUR', 'N', 8, 2, p => (p.hauteur === null || p.hauteur === undefined ? null : Number(p.hauteur))],
+    ['CIRCONF', 'N', 8, 0, p => (p.circonference === null || p.circonference === undefined ? null : Number(p.circonference))],
+    ['HOUPPIER', 'N', 8, 2, p => (p.houppier === null || p.houppier === undefined ? null : Number(p.houppier))],
+    ['ETAT_SANIT', 'C', 20, 0, p => p.etat_sanitaire]
   ];
   const POINT_DBF = [...DBF_FIELDS, ...ATTR_DBF, ['PHOTOS', 'C', 254, 0, p => p.photos], ['IMPLANTE', 'C', 40, 0, p => p.implante],
     ['ECART_H', 'N', 10, 3, p => p.ecart_h], ['ECART_V', 'N', 10, 3, p => p.ecart_v], ['Z_FE', 'N', 12, 3, p => p.z_fe],
@@ -695,39 +701,115 @@
     MOB_ABRIBUS: { amenity: 'shelter', shelter_type: 'public_transport' },
     MOB_BOITE_LETTRES: { amenity: 'post_box' },
     VEG_ARBRE: { natural: 'tree' },
+    VEG_ARBRE_REMARQUABLE: { natural: 'tree', denotation: 'natural_monument' },
+    VEG_JEUNE_ARBRE: { natural: 'tree' },
+    VEG_ARBRE_MORT: { natural: 'tree', fixme: 'arbre mort ou dépérissant : vérifier avant envoi' },
+    VEG_ARBUSTE: { natural: 'shrub' },
     VEG_SOUCHE: { natural: 'tree_stump' },
-    // Catégorie OpenStreetMap
+    VEG_JARDINIERE: { man_made: 'planter' },
+    VEG_ARROSAGE: { pipeline: 'valve', substance: 'water', usage: 'irrigation' },
+    VEG_COMPOST: { amenity: 'recycling', recycling_type: 'container', 'recycling:organic': 'yes' },
+    // Catégories OpenStreetMap
     OSM_PASSAGE_PIETON: { highway: 'crossing' },
-    OSM_RALENTISSEUR: { traffic_calming: 'yes' },
+    OSM_ABAISSE: { barrier: 'kerb', kerb: 'lowered' },
+    OSM_RALENTISSEUR: { traffic_calming: 'hump' },
+    OSM_COUSSIN: { traffic_calming: 'cushion' },
+    OSM_PLATEAU: { traffic_calming: 'table' },
+    OSM_CHICANE: { traffic_calming: 'chicane' },
+    OSM_STOP: { highway: 'stop' },
+    OSM_CEDEZ: { highway: 'give_way' },
+    OSM_GIRATOIRE: { highway: 'mini_roundabout' },
+    OSM_RADAR: { highway: 'speed_camera' },
+    OSM_PASSAGE_NIVEAU: { railway: 'level_crossing' },
     OSM_ARRET_BUS: { highway: 'bus_stop', public_transport: 'platform', bus: 'yes' },
+    OSM_ARRET_TRAM: { railway: 'tram_stop', public_transport: 'stop_position', tram: 'yes' },
+    OSM_TAXI: { amenity: 'taxi' },
+    OSM_COVOITURAGE: { amenity: 'parking', carpool: 'designated' },
+    OSM_PARKING_ENTREE: { amenity: 'parking_entrance' },
+    OSM_PLACE_PMR: { amenity: 'parking_space', parking_space: 'disabled' },
     OSM_RECHARGE: { amenity: 'charging_station' },
     OSM_PARKING_VELO: { amenity: 'bicycle_parking' },
-    OSM_PLACE_PMR: { amenity: 'parking_space', parking_space: 'disabled' },
+    OSM_PARKING_MOTO: { amenity: 'motorcycle_parking' },
+    OSM_VELO_LOCATION: { amenity: 'bicycle_rental' },
+    OSM_VELO_REPARATION: { amenity: 'bicycle_repair_station' },
     OSM_BARRIERE: { barrier: 'lift_gate' },
     OSM_PORTAIL: { barrier: 'gate' },
-    OSM_DAE: { emergency: 'defibrillator' },
-    OSM_FONTAINE: { amenity: 'drinking_water' },
-    OSM_TOILETTES: { amenity: 'toilets' },
-    OSM_BOITE_LIVRES: { amenity: 'public_bookcase' },
-    OSM_PIQUE_NIQUE: { leisure: 'picnic_table' },
-    OSM_AIRE_JEUX: { leisure: 'playground' },
-    OSM_POINT_VUE: { tourism: 'viewpoint' },
+    OSM_PLOT: { barrier: 'block' },
     OSM_BORNE_KM: { highway: 'milestone' },
-    OSM_CALVAIRE: { historic: 'wayside_cross' },
-    OSM_MONUMENT: { historic: 'memorial' },
-    OSM_CAMERA: { man_made: 'surveillance', 'surveillance:type': 'camera' },
+    OSM_DAE: { emergency: 'defibrillator' },
+    OSM_TOILETTES: { amenity: 'toilets' },
+    OSM_FONTAINE: { amenity: 'drinking_water' },
+    OSM_ROBINET: { man_made: 'water_tap' },
+    OSM_DOUCHE: { amenity: 'shower' },
+    OSM_VERRE: { amenity: 'recycling', recycling_type: 'container', 'recycling:glass_bottles': 'yes' },
+    OSM_VETEMENTS: { amenity: 'recycling', recycling_type: 'container', 'recycling:clothes': 'yes' },
     OSM_CANISAC: { amenity: 'waste_basket', waste: 'dog_excrement', vending: 'excrement_bags' },
+    OSM_BOITE_LIVRES: { amenity: 'public_bookcase' },
+    OSM_CONSIGNE: { amenity: 'parcel_locker' },
+    OSM_DAB: { amenity: 'atm' },
+    OSM_HORODATEUR: { amenity: 'vending_machine', vending: 'parking_tickets' },
+    OSM_TELEPHONE: { amenity: 'telephone' },
+    OSM_PANNEAU_INFO: { tourism: 'information', information: 'board' },
+    OSM_PLAN: { tourism: 'information', information: 'map' },
+    OSM_HORLOGE: { amenity: 'clock' },
+    OSM_SIRENE: { emergency: 'siren' },
+    OSM_RASSEMBLEMENT: { emergency: 'assembly_point' },
+    OSM_CAMERA: { man_made: 'surveillance', 'surveillance:type': 'camera' },
+    OSM_PIQUE_NIQUE: { leisure: 'picnic_table' },
+    OSM_BARBECUE: { amenity: 'bbq' },
+    OSM_ABRI: { amenity: 'shelter' },
+    OSM_AIRE_JEUX: { leisure: 'playground' },
+    OSM_FITNESS: { leisure: 'fitness_station' },
+    OSM_PETANQUE: { leisure: 'pitch', sport: 'boules' },
+    OSM_MULTISPORT: { leisure: 'pitch', sport: 'multi' },
+    OSM_BASKET: { leisure: 'pitch', sport: 'basketball' },
+    OSM_PING_PONG: { leisure: 'pitch', sport: 'table_tennis' },
+    OSM_SKATE: { leisure: 'pitch', sport: 'skateboard' },
+    OSM_POINT_VUE: { tourism: 'viewpoint' },
+    OSM_RANDO: { tourism: 'information', information: 'guidepost' },
+    OSM_CAMPING_CAR: { amenity: 'sanitary_dump_station' },
+    OSM_SOURCE: { natural: 'spring' },
+    OSM_SOURCE_CAPTEE: { natural: 'spring', man_made: 'spring_box' },
+    OSM_GROTTE: { natural: 'cave_entrance' },
+    OSM_HOTEL_INSECTES: { man_made: 'insect_hotel' },
+    OSM_NICHOIR: { man_made: 'nesting_site' },
+    OSM_RUCHE: { man_made: 'beehive' },
+    OSM_CALVAIRE: { historic: 'wayside_cross' },
+    OSM_ORATOIRE: { historic: 'wayside_shrine' },
+    OSM_LIEU_CULTE: { amenity: 'place_of_worship' },
+    OSM_MONUMENT: { historic: 'memorial' },
+    OSM_MONUMENT_MORTS: { historic: 'memorial', memorial: 'war_memorial' },
+    OSM_PLAQUE: { historic: 'memorial', memorial: 'plaque' },
+    OSM_STATUE: { historic: 'memorial', memorial: 'statue' },
+    OSM_OEUVRE: { tourism: 'artwork' },
+    OSM_FONTAINE_DECO: { amenity: 'fountain' },
+    OSM_LAVOIR: { amenity: 'lavoir' },
+    OSM_PUITS: { man_made: 'water_well' },
+    OSM_ABREUVOIR: { amenity: 'watering_place' },
+    OSM_CADRAN: { amenity: 'clock', display: 'sundial' },
+    OSM_BORNE_ANCIENNE: { historic: 'boundary_stone' },
+    OSM_MINE_GALERIE: { man_made: 'adit', resource: 'yes', fixme: 'préciser resource=* (charbon : coal, fer : iron_ore…)' },
+    OSM_MINE_PUITS: { man_made: 'mineshaft' },
+    OSM_MINE_CHEVALEMENT: { man_made: 'mineshaft', headframe: 'yes' },
+    OSM_MINE_TERRIL: { man_made: 'spoil_heap' },
+    OSM_CARRIERE: { landuse: 'quarry' },
     OSM_AUTRE: {}
   };
   // Lignes (line) et surfaces (polygon) selon le type choisi au tracé
   const OSM_SHAPE_TAGS = {
     line: {
       TOPO_BORDURE: { barrier: 'kerb' }, TOPO_CLOTURE: { barrier: 'fence' }, TOPO_ANGLE_MUR: { barrier: 'wall' },
-      VEG_HAIE: { barrier: 'hedge' }
+      VEG_HAIE: { barrier: 'hedge' }, VEG_ALIGNEMENT: { natural: 'tree_row' }
     },
     polygon: {
       TOPO_ANGLE_BATI: { building: 'yes' }, TOPO_ANGLE_MUR: { building: 'yes' }, TOPO_CLOTURE: { barrier: 'fence' },
-      VEG_HAIE: { barrier: 'hedge' }, VEG_ARBRE: { natural: 'wood' }, ELEC_TRANSFO: { power: 'substation', substation: 'minor_distribution' }
+      VEG_HAIE: { barrier: 'hedge' }, VEG_ARBRE: { natural: 'wood' }, VEG_BOIS: { natural: 'wood' },
+      VEG_ARBUSTE: { natural: 'scrub' }, VEG_BROUSSAILLES: { natural: 'scrub' }, VEG_MASSIF: { landuse: 'flowerbed' },
+      VEG_PELOUSE: { landuse: 'grass' }, VEG_PRAIRIE: { landuse: 'meadow' }, VEG_VERGER: { landuse: 'orchard' },
+      VEG_VIGNE: { landuse: 'vineyard' }, VEG_POTAGER: { landuse: 'allotments' }, VEG_ZONE_HUMIDE: { natural: 'wetland' },
+      OSM_AIRE_JEUX: { leisure: 'playground' }, OSM_MULTISPORT: { leisure: 'pitch', sport: 'multi' },
+      OSM_CARRIERE: { landuse: 'quarry' }, OSM_MINE_TERRIL: { man_made: 'spoil_heap' },
+      OSM_PETANQUE: { leisure: 'pitch', sport: 'boules' }, OSM_SKATE: { leisure: 'pitch', sport: 'skateboard' }, ELEC_TRANSFO: { power: 'substation', substation: 'minor_distribution' }
     }
   };
   const OSM_MATERIAL = { 'Fonte': 'cast_iron', 'Béton': 'concrete', 'PVC': 'plastic', 'PEHD': 'plastic', 'Acier': 'steel', 'Bois': 'wood', 'Grès': 'stoneware' };
@@ -746,6 +828,11 @@
     if (o.materiau && OSM_MATERIAL[o.materiau]) tags.material = OSM_MATERIAL[o.materiau];
     if (isNum(Number(o.diametre)) && Number(o.diametre) > 0) tags[tags.emergency === 'fire_hydrant' ? 'fire_hydrant:diameter' : 'diameter'] = String(Math.round(Number(o.diametre)));
     if (o.proprietaire) tags.operator = String(o.proprietaire);
+    const num = v => Number(String(v ?? '').replace(',', '.'));
+    if (o.essence) tags['species:fr'] = String(o.essence);
+    if (num(o.hauteur) > 0) tags.height = String(num(o.hauteur));
+    if (num(o.circonference) > 0) tags.circumference = (num(o.circonference) / 100).toFixed(2);
+    if (num(o.houppier) > 0) tags.diameter_crown = String(num(o.houppier));
     parseOsmTags(o.osm_tag).forEach(([k, v]) => { tags[k] = v; });
     if (tags.man_made === 'survey_point' && isNum(z)) { tags.ele = z.toFixed(3); tags['ele:datum'] = 'NGF-IGN69'; }
     return tags;

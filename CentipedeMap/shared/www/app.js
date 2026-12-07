@@ -312,16 +312,22 @@
   const typeByCode = code => allTypes().find(t => t.code === code) || PointTypes.BUILTIN[0];
   const groupOf = id => PointTypes.GROUPS.find(g => g.id === id) || PointTypes.GROUPS[PointTypes.GROUPS.length - 1];
   const currentType = () => typeByCode(typeStore.current);
-  const symbol = t => `<span class="pt-sym ${esc(t.shape || 'round')}" style="--c:${esc(t.color || '#64748b')}">${esc(t.prefix || 'P')}</span>`;
+  /** Pastille du type : pictogramme de la catégorie ou du type, sinon son abréviation. */
+  const symbol = t => {
+    const icon = window.PointIcons && PointIcons.iconSvg(t.code, t.group);
+    return `<span class="pt-sym ${esc(t.shape || 'round')}" style="--c:${esc(t.color || '#64748b')}">${icon || esc(t.prefix || 'P')}</span>`;
+  };
   /** Attributs de type enregistrés avec chaque point (ils restent même si le catalogue change). */
   const typeFields = t => ({
     type_code: t.code, type: t.label, categorie: groupOf(t.group).label, reseau: t.reseau || '',
     nature_pcrs: t.nature || '', color: t.color, shape: t.shape, prefix: t.prefix
   });
   /** Type d'un point enregistré (les anciens points sans type sont des points topographiques). */
-  const typeOfPoint = pt => (pt.type_code
-    ? { label: pt.type, color: pt.color, shape: pt.shape, prefix: pt.prefix }
-    : PointTypes.BUILTIN[0]);
+  const typeOfPoint = pt => {
+    if (!pt.type_code) return PointTypes.BUILTIN[0];
+    const known = allTypes().find(t => t.code === pt.type_code);
+    return { code: pt.type_code, group: known ? known.group : null, label: pt.type, color: pt.color, shape: pt.shape, prefix: pt.prefix };
+  };
 
   function renderTypeButtons() {
     const t = currentType();
@@ -346,11 +352,25 @@
       html = section('Résultats', found) || '<p class="muted">Aucun type trouvé. Tu peux l’ajouter ci-dessous.</p>';
     } else {
       const pick = codes => codes.map(c => types.find(t => t.code === c)).filter(Boolean);
+      // Catégories repliables : seule celle du type en cours est ouverte la première fois, puis l'état est retenu
+      const open = typeStore.openGroups || [currentType().group];
+      const fold = (g, list) => (list.length
+        ? `<details class="type-group" data-group="${esc(g.id)}"${open.includes(g.id) ? ' open' : ''}>` +
+          `<summary>${symbol({ group: g.id, color: g.color, shape: 'round' })}<span class="tg-name">${esc(g.label)}</span>` +
+          `<span class="tg-count">${list.length}</span></summary><div class="type-grid">${list.map(item).join('')}</div></details>`
+        : '');
       html = section('Favoris', pick(typeStore.favorites)) + section('Récents', pick(typeStore.recent)) +
-        PointTypes.GROUPS.map(g => section(g.label, types.filter(t => t.group === g.id))).join('');
+        `<div class="type-groups-head"><h4>Catégories</h4><button type="button" class="small" data-fold="1">Tout replier</button></div>` +
+        PointTypes.GROUPS.map(g => fold(g, types.filter(t => t.group === g.id))).join('');
     }
     $('typeList').innerHTML = html;
   }
+  // Ouvrir ou fermer une catégorie est retenu pour la prochaine fois
+  $('typeList').addEventListener('toggle', e => {
+    if (!e.target.matches || !e.target.matches('details.type-group')) return;
+    typeStore.openGroups = [...$('typeList').querySelectorAll('details.type-group[open]')].map(d => d.dataset.group);
+    saveTypes();
+  }, true);
 
   function openPicker(done) {
     pickerDone = done;
@@ -377,6 +397,12 @@
   $('typeSearch').addEventListener('input', renderPicker);
   $('btnCloseType').addEventListener('click', () => $('dlgType').close());
   $('typeList').addEventListener('click', e => {
+    if (e.target.closest('[data-fold]')) {
+      $('typeList').querySelectorAll('details.type-group[open]').forEach(d => { d.open = false; });
+      typeStore.openGroups = [];
+      saveTypes();
+      return;
+    }
     const star = e.target.closest('[data-star]');
     if (star) {
       const code = star.dataset.star;
@@ -457,7 +483,12 @@
     // Le plus récent en haut
     p.points.filter(q => q.kind !== 'track').slice().reverse().forEach(pt => {
       const type = typeOfPoint(pt);
-      L.marker([pt.lat, pt.lon], { icon: L.divIcon({ className: 'pt-icon', html: symbol(type), iconSize: [28, 28], iconAnchor: [14, 14] }) })
+      // Arbre : houppier dessiné à sa taille réelle, comme sur les plans de géomètre
+      const crown = Number(String((pt.attrs || {}).houppier ?? '').replace(',', '.'));
+      if (crown > 0 && crown < 60) {
+        L.circle([pt.lat, pt.lon], { radius: crown / 2, color: type.color || '#4d7c0f', weight: 1.5, fillOpacity: 0.15, interactive: false }).addTo(pointsLayer);
+      }
+      L.marker([pt.lat, pt.lon], { icon: L.divIcon({ className: 'pt-icon', html: symbol(type), iconSize: [22, 22], iconAnchor: [11, 11] }) })
         .bindTooltip(`${esc(pt.name)} · ${esc(type.label)}`)
         .on('click', () => fire('pointClicked', pt))
         .addTo(pointsLayer);

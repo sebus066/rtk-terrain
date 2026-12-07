@@ -4,6 +4,17 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.5] · 7 décembre 2026
+
+### Nouveau : beaucoup plus de types de points
+- **OpenStreetMap** passe de 21 à 83 types, rangés en 4 catégories : voirie et déplacements (stop, cédez-le-passage, coussin berlinois, plateau, arrêt de tram, parking moto, vélos en libre-service…), services et équipements (robinet, colonne à verre, distributeur de billets, horodateur, sirène, point de rassemblement…), loisirs et nature (source d’eau, source captée, entrée de grotte, pétanque, city-stade, agrès, barbecue, nichoir, ruche…) et patrimoine (lavoir, puits, oratoire, monument aux morts, statue, cadran solaire, entrée de mine, puits de mine, chevalement, terril, carrière…). Chacun part avec ses étiquettes OSM.
+- **Végétation** : 21 types au lieu de 3 (arbre remarquable, jeune arbre, arbre mort, arbuste, alignement, pied d’arbre, jardinière, massif, pelouse, prairie, bois, verger, vigne, potager, zone humide…). Les surfaces (pelouse, bois, verger…) partent dans OpenStreetMap avec leur nature.
+- **Fiche d’arbre** comme sur les logiciels de géomètre : essence, hauteur, circonférence à 1,30 m, diamètre du houppier, état sanitaire. Le houppier se dessine à sa taille réelle sur la carte. Ces champs partent dans les exports (CSV, GeoJSON, Shapefile) et dans OpenStreetMap.
+
+### Modifié
+- **Choix du type** : les catégories se replient et se déplient d’un appui ; l’application retient celles qui sont ouvertes. Bouton « Tout replier ».
+- **Pictogrammes** : chaque type a son dessin (arbre, regard, vanne, candélabre, banc, arrêt de bus…) à la place des lettres, et les points sont plus petits sur la carte.
+
 ## [1.3.4] · 7 décembre 2026
 
 ### Modifié : un seul onglet « Connexion »
