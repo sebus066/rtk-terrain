@@ -53,7 +53,7 @@
 
 ## 📸 Aperçu
 
-<p align="center"><sub>Captures prises sur Android en mode démonstration, avec des données fictives.</sub></p>
+<p align="center"><sub>Captures prises en mode démonstration, avec des données fictives.</sub></p>
 
 <table align="center">
   <tr>
@@ -100,11 +100,11 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 ### 📏 Mesure
 - Mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne.
 - Altitude NGF-IGN69 (grille RAF20).
-- Coordonnées Lambert 93 et CC42 à CC50.
+- Coordonnées WGS 84 (degrés décimaux, degrés minutes secondes, degrés minutes), Lambert 93 et CC42 à CC50.
 
 ### 🏷️ Types de points
 - Plus de 70 types inspirés du PCRS : réseaux, voirie, mobilier, végétation.
-- Une catégorie OpenStreetMap.
+- OpenStreetMap : plus de 80 types de points et 14 types de chemins (sentier, trottoir, piste cyclable…), avec leurs étiquettes OSM.
 - Attributs : état, matériau, diamètre, profondeur, gestionnaire.
 
 ### 🧭 Mesure guidée
@@ -122,20 +122,28 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - Point déporté au ruban, sous les arbres ou contre un mur.
 - Croix seule orientable à la main (au degré près, ou en visant sur la carte).
 - Contours des tombes dans les exports.
-- Envoi du relevé à l’ordinateur (Drive, courriel, Quick Share, câble USB) : la gestion du cimetière (places disponibles, numérotation, concessions, rapport) se fait dans un logiciel à part.
+- Carrés tracés angle par angle, sans limite de nombre d'angles.
+- Envoi du relevé à l'ordinateur (Drive, courriel, Quick Share, câble USB). Sur téléphone, la gestion du cimetière (places disponibles, numérotation, concessions, rapport) se fait dans le logiciel à part Gestion Cimetière ; la version ordinateur de RTK Terrain la garde.
 
 ### 🎯 Implantation et contrôle
 - Guidage vers un point avec distance, direction et bips.
 - Contrôle sur repère connu.
 
+### 📍 Points par coordonnées
+- Création d'un point sans mesurer, en collant ses coordonnées (« 42.4321, 2.0712 », degrés minutes secondes, X Y Lambert 93 ou CC) : format et système reconnus, latitude et longitude inversées corrigées.
+- « Créer et implanter » pour aller directement sur le point.
+- Le point est marqué « saisi », jamais comme un point RTK.
+- Sur chaque point : copier les coordonnées, ou ouvrir l'itinéraire dans l'application de carte (Google Maps, Waze…).
+
 ### 🔄 Import et export
 - **Import** : Shapefile, DXF, GeoJSON, KML, GPX, CSV.
 - **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX.
-- Fichier OpenStreetMap pour JOSM.
+- Fichier OpenStreetMap pour JOSM (points et chemins).
 - Dossier complet avec photos, rapport de levé PDF.
 
 ### 🌲 Sur le terrain
 - Cartes IGN enregistrables hors connexion.
+- Couches WMS, WMTS et XYZ personnalisées (cadastre, PLU, orthophotos…), elles aussi utilisables hors connexion.
 - Alertes sonores et vibrations.
 - Fonctionnement écran éteint.
 - Sauvegarde automatique.
