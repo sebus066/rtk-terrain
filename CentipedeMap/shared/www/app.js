@@ -355,9 +355,8 @@
 
   function renderHeight() {
     const h = parseHeight(cfg.antHeight);
-    $('dockHeight').innerHTML = `<small>Canne</small><b>${h === null ? '?' : `${h.toFixed(3)} m`}</b>`;
     // Orange tant qu'aucune hauteur n'est saisie : l'altitude serait celle de l'antenne posée au sol
-    $('dockHeight').classList.toggle('zero', !h);
+    $('antHeight').classList.toggle('zero', !h);
   }
 
   function setHeight(value) {
@@ -382,7 +381,6 @@
     if (v === null) { toast('Hauteur non valable (0 à 20 m)'); return; }
     if (heightDone) heightDone(v);
   });
-  $('dockHeight').addEventListener('click', () => openHeight('Hauteur de canne', parseHeight(cfg.antHeight), setHeight));
   $('antHeight').addEventListener('change', () => {
     const v = parseHeight($('antHeight').value);
     if (v === null) { toast('Hauteur non valable (0 à 20 m)'); $('antHeight').value = cfg.antHeight; return; }
@@ -420,7 +418,7 @@
 
   function renderTypeButtons() {
     const t = currentType();
-    ['btnType', 'dockType'].forEach(id => {
+    ['btnType', 'dockType', 'ctType'].forEach(id => {
       $(id).innerHTML = `${symbol(t)}<span class="type-name">${esc(t.label)}</span><span class="type-change">Changer</span>`;
     });
   }
@@ -482,7 +480,7 @@
     if (p && nameIsAuto) $('ptName').value = nextName(p);
   }
 
-  ['btnType', 'dockType'].forEach(id => $(id).addEventListener('click', () => openPicker(chooseCurrentType)));
+  ['btnType', 'dockType', 'ctType'].forEach(id => $(id).addEventListener('click', () => openPicker(chooseCurrentType)));
   $('typeSearch').addEventListener('input', renderPicker);
   $('btnCloseType').addEventListener('click', () => $('dlgType').close());
   $('typeList').addEventListener('click', e => {
@@ -930,7 +928,7 @@
     }
     // GPS du téléphone : l'altitude est celle du téléphone, pas de canne à déduire
     const pole = phoneActive() ? 0 : parseHeight(cfg.antHeight);
-    if (pole === null) { setCaptureText('Saisis la hauteur de canne (0 à 20 m).'); return false; }
+    if (pole === null) { setCaptureText('Saisis la hauteur de canne (0 à 20 m) dans Configuration ⚙ › Récepteur.'); return false; }
     const epochs = Math.min(600, Math.max(1, opts.epochs || parseInt($('ptEpochs').value, 10) || 1));
     const meta = opts.onDone ? {} : Object.assign({}, ...hooks.captureMeta.map(fn => fn() || {}));
     capture = {
@@ -1843,6 +1841,24 @@
   $('follow').addEventListener('change', () => $('btnCenter').classList.toggle('off', !$('follow').checked));
 
   // ---------- Téléphone : bouton principal et menu ----------
+  // Configuration : chaque carte est un menu dépliant ; un seul ouvert par onglet, le dernier ouvert est retenu
+  const FOLD_KEY = 'rtkterrain.cfgFolds';
+  const foldState = (() => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}'); } catch (e) { return {}; } })();
+  document.querySelectorAll('#dlgSettings .panel').forEach(panel => {
+    const name = panel.dataset.panel;
+    const folds = [...panel.querySelectorAll('.cfg-fold')];
+    const saved = foldState[name];
+    const first = saved === '' ? null : folds.find(f => (f.id || f.querySelector('summary').textContent) === saved) || folds[0];
+    if (first) first.open = true;
+    folds.forEach(f => f.addEventListener('toggle', () => {
+      if (f.open) {
+        folds.forEach(o => { if (o !== f) o.open = false; });
+        foldState[name] = f.id || f.querySelector('summary').textContent;
+      } else if (!folds.some(o => o.open)) foldState[name] = '';
+      localStorage.setItem(FOLD_KEY, JSON.stringify(foldState));
+    }));
+  });
+
   function closeMenu() {
     if (!document.body.classList.contains('menu-open')) return;
     document.body.classList.remove('menu-open');
@@ -1859,7 +1875,7 @@
     document.querySelector(`.tab[data-tab="${tab}"]`).click();
     $('dlgSettings').showModal();
     // La correction est dans l'onglet Connexion, sous le module : on y descend directement
-    if (id === 'statCorr') $('ntripCard').scrollIntoView({ block: 'start' });
+    if (id === 'statCorr') { $('ntripCard').open = true; $('ntripCard').scrollIntoView({ block: 'start' }); }
   }));
   /** Touche « Retour » d'Android : ferme la fenêtre ou le menu ouvert. */
   function goBack() {
@@ -1955,6 +1971,7 @@
     coordText, active, save, renderAll, renderPoints, renderProjects, fitProject, parseHeight, altitudeText,
     typeByCode, currentType, chooseType: chooseCurrentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName, localXY,
     refreshName: () => { const p = active(); if (p && nameIsAuto) $('ptName').value = nextName(p); },
+    resetName: () => { nameIsAuto = true; const p = active(); $('ptName').value = p ? nextName(p) : ''; },
     startCapture, cancelCapture, setCaptureText, layers: { plan, ortho, cadastre, osm, topo }, customLayers: customApi,
     slug: name => String(name).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet',
     tileKey, STALE_MS, APP_NAME, readFormToCfg, applyCfgToForm, connect, setHeight,

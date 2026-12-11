@@ -47,7 +47,6 @@
           <h3>Enregistrer un point</h3>
           <button type="button" id="btnType" class="type-btn" title="Choisir le type de point"></button>
           <label class="field">Nom du point <input id="ptName"></label>
-          <label class="field">Hauteur de canne (m), du sol à l’antenne <input id="antHeight" inputmode="decimal" autocomplete="off"></label>
           <div id="attrFields" class="attr-grid"></div>
           <div id="cimBox" class="cim-box hidden">
             <div class="row">
@@ -72,6 +71,7 @@
             <label class="check"><input type="checkbox" id="ptFixOnly" checked> RTK fixe seulement</label>
           </div>
           <label class="check hidden" id="ptMultiWrap"><input type="checkbox" id="ptMulti" checked> <span id="ptMultiLabel"></span></label>
+          <button type="button" id="btnCtToggle" class="btn btn-secondary wide">Créer un point par coordonnées (sans mesurer)</button>
           <button id="btnCapture" class="btn btn-primary big">Mesurer et enregistrer</button>
           <div class="progress hidden" id="capProgress"><i></i></div>
           <p id="captureState" class="hint"></p>
@@ -139,6 +139,78 @@
       </div>
 
       <div class="sidepane" data-side="tools">
+        <details class="tool-group" data-group="terrain">
+          <summary><span class="tg-title">Levé sur le terrain</span><span class="tg-sub">Point déporté, implantation, lignes et surfaces, contrôle sur repère</span></summary>
+          <div class="tg-body">
+        <section class="card">
+          <h3>Point déporté</h3>
+          <p class="hint">Quand la canne ne capte pas (sous un arbre, contre un mur) : choisis deux points levés A et B, mesure au ruban la distance depuis A dans la direction de B, puis le décalage perpendiculaire (à droite +, à gauche −). Le point prend le type choisi pour la mesure et l’altitude de A.</p>
+          <div class="attr-grid">
+            <label class="field">Point A (départ) <select id="offA"></select></label>
+            <label class="field">Point B (direction) <select id="offB"></select></label>
+            <label class="field">Distance depuis A (m) <input id="offAlong" inputmode="decimal"></label>
+            <label class="field">Décalage droite + / gauche − (m) <input id="offSide" inputmode="decimal" placeholder="0"></label>
+            <label class="field">Nom (facultatif) <input id="offName"></label>
+          </div>
+          <button id="btnOffset" class="btn btn-secondary wide">Créer le point déporté</button>
+          <p id="offMsg" class="hint"></p>
+        </section>
+        <section class="card">
+          <h3>Implantation</h3>
+          <label class="field">Point à implanter
+            <select id="stakeSelect"><option value="">Choisir un point…</option></select>
+          </label>
+          <div class="row">
+            <button id="btnStakeMap" class="btn btn-secondary">Choisir sur la carte</button>
+            <button id="btnStakeCoords" class="btn btn-secondary">Saisir des coordonnées</button>
+          </div>
+          <div id="stakeCoordsBox" class="hidden">
+            <div class="row">
+              <label class="field">Nom <input id="stakeName" value="Implantation"></label>
+              <label class="field">Système <select id="stakeCrs" class="crs-select"></select></label>
+            </div>
+            <div class="row">
+              <label class="field">X / Est (ou longitude) <input id="stakeX" inputmode="decimal"></label>
+              <label class="field">Y / Nord (ou latitude) <input id="stakeY" inputmode="decimal"></label>
+              <label class="field">Z IGN69 (m) <input id="stakeZ" inputmode="decimal" placeholder="facultatif"></label>
+            </div>
+            <button id="btnStakeGo" class="btn btn-primary">Implanter ce point</button>
+          </div>
+          <label class="field">Tolérance (m) <input id="stakeTol" inputmode="decimal" value="0.02"></label>
+          <p class="hint">L'écran guide vers le point : distance, direction, écart de hauteur et bips de plus en plus rapprochés.</p>
+        </section>
+        <section class="card">
+          <h3>Lignes et surfaces</h3>
+          <p class="hint">Relie des points mesurés : touche-les sur la carte, ou mesure-les à la suite. Le type est celui choisi pour la mesure.</p>
+          <div class="row">
+            <button id="btnNewLine" class="btn btn-secondary">Nouvelle ligne</button>
+            <button id="btnNewPolygon" class="btn btn-secondary">Nouvelle surface</button>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Contrôle sur un repère connu</h3>
+          <p class="hint">Mesure une borne ou un repère dont les coordonnées sont connues : l'écart prouve la précision du levé (et vérifie la hauteur de canne et l'altitude IGN69).</p>
+          <div class="row">
+            <label class="field">Repère <input id="ctlName" placeholder="ex. RN 45-12"></label>
+            <label class="field">Système <select id="ctlCrs" class="crs-select"></select></label>
+          </div>
+          <div class="row">
+            <label class="field">X / Est (ou longitude) <input id="ctlX" inputmode="decimal"></label>
+            <label class="field">Y / Nord (ou latitude) <input id="ctlY" inputmode="decimal"></label>
+            <label class="field">Z IGN69 (m) <input id="ctlZ" inputmode="decimal" placeholder="facultatif"></label>
+          </div>
+          <div class="row">
+            <button id="btnCtlFromStake" class="btn btn-secondary">Reprendre le point d'implantation</button>
+            <label class="field">Époques <input id="ctlEpochs" type="number" min="5" max="600" value="30"></label>
+          </div>
+          <button id="btnCtlMeasure" class="btn btn-primary big">Mesurer le repère</button>
+          <ul id="ctlRows" class="controls"></ul>
+        </section>
+          </div>
+        </details>
+        <details class="tool-group" data-group="cimetiere">
+          <summary><span class="tg-title">Cimetière</span><span class="tg-sub">Carrés, gabarit des tombes, numérotation</span></summary>
+          <div class="tg-body">
         <section class="card" id="cardCimetiere">
           <h3>Cimetière</h3>
           <button id="btnCimCarre" class="btn btn-primary wide">Tracer un carré</button>
@@ -188,121 +260,11 @@
           </div>
           <p class="hint">Pour un résultat complet : lève les limites de chaque carré (« Tracer un carré » : mesure chaque angle, autant que nécessaire, puis « Valider le carré »), les allées (points « Allée », puis Nouvelle ligne) et les tombes par leurs angles. Le tableau s’ouvre dans un tableur ; les noms des défunts restent dans le registre de la mairie, reliés par le numéro.</p>
         </section>
-        <section class="card" id="cardSend">
-          <h3 id="sendTitle">Envoyer à l’ordinateur</h3>
-          <p class="hint" id="sendHintPhone">Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par Drive, courriel, Quick Share ou câble USB. Sur l’ordinateur, Gestion Cimetière (ou RTK Terrain pour la topo) l’ouvre avec « Importer un relevé du téléphone ». Rien n’est effacé du téléphone ; tu peux renvoyer le projet après de nouveaux relevés, seuls les nouveaux points s’ajoutent.</p>
-          <button id="btnSendProject" class="btn btn-primary wide">Envoyer le projet à l’ordinateur</button>
-          <p class="hint" id="sendHintDesk">Relevé fait sur le téléphone avec « Envoyer le projet à l’ordinateur » : ouvre ici le fichier reçu. Le projet est ajouté, ou complété s’il existe déjà (seuls les nouveaux points s’ajoutent, tes modifications sont gardées).</p>
-          <label class="btn btn-primary wide file-btn" id="importPhoneLbl">Importer un relevé du téléphone<input type="file" id="importPhone" accept=".json,application/json" hidden></label>
-          <p id="sendMsg" class="hint"></p>
-        </section>
-        <section class="card">
-          <h3>Point déporté</h3>
-          <p class="hint">Quand la canne ne capte pas (sous un arbre, contre un mur) : choisis deux points levés A et B, mesure au ruban la distance depuis A dans la direction de B, puis le décalage perpendiculaire (à droite +, à gauche −). Le point prend le type choisi pour la mesure et l’altitude de A.</p>
-          <div class="attr-grid">
-            <label class="field">Point A (départ) <select id="offA"></select></label>
-            <label class="field">Point B (direction) <select id="offB"></select></label>
-            <label class="field">Distance depuis A (m) <input id="offAlong" inputmode="decimal"></label>
-            <label class="field">Décalage droite + / gauche − (m) <input id="offSide" inputmode="decimal" placeholder="0"></label>
-            <label class="field">Nom (facultatif) <input id="offName"></label>
           </div>
-          <button id="btnOffset" class="btn btn-secondary wide">Créer le point déporté</button>
-          <p id="offMsg" class="hint"></p>
-        </section>
-        <section class="card">
-          <h3>Point par coordonnées</h3>
-          <p class="hint">Crée un point sans le mesurer : repère, borne ou point à implanter donné par un plan ou un collègue. Colle les coordonnées telles quelles (« 42.4321, 2.0712 », degrés minutes secondes, X Y en Lambert 93 ou CC) : le format et le système sont reconnus, et les inversions corrigées. Le point est marqué « saisi » dans la liste et les exports, jamais comme un point RTK.</p>
-          <label class="field">Coller des coordonnées <input id="ctPaste" placeholder="42.4321, 2.0712 ou 652123.45 6150000.12"></label>
-          <div class="attr-grid">
-            <label class="field">Système <select id="ctCrs" class="crs-select" data-auto="1"></select></label>
-            <label class="field">X / Est (ou longitude) <input id="ctX" inputmode="decimal"></label>
-            <label class="field">Y / Nord (ou latitude) <input id="ctY" inputmode="decimal"></label>
-            <label class="field">Z IGN69 (m) <input id="ctZ" inputmode="decimal" placeholder="facultatif"></label>
-            <label class="field">Nom (facultatif) <input id="ctName"></label>
-          </div>
-          <p id="ctPreview" class="hint"></p>
-          <div class="row">
-            <button id="btnCtCreate" class="btn btn-secondary">Créer le point</button>
-            <button id="btnCtStake" class="btn btn-primary">Créer et implanter</button>
-          </div>
-          <p id="ctMsg" class="hint"></p>
-        </section>
-        <section class="card">
-          <h3>Implantation</h3>
-          <label class="field">Point à implanter
-            <select id="stakeSelect"><option value="">Choisir un point…</option></select>
-          </label>
-          <div class="row">
-            <button id="btnStakeMap" class="btn btn-secondary">Choisir sur la carte</button>
-            <button id="btnStakeCoords" class="btn btn-secondary">Saisir des coordonnées</button>
-          </div>
-          <div id="stakeCoordsBox" class="hidden">
-            <div class="row">
-              <label class="field">Nom <input id="stakeName" value="Implantation"></label>
-              <label class="field">Système <select id="stakeCrs" class="crs-select"></select></label>
-            </div>
-            <div class="row">
-              <label class="field">X / Est (ou longitude) <input id="stakeX" inputmode="decimal"></label>
-              <label class="field">Y / Nord (ou latitude) <input id="stakeY" inputmode="decimal"></label>
-              <label class="field">Z IGN69 (m) <input id="stakeZ" inputmode="decimal" placeholder="facultatif"></label>
-            </div>
-            <button id="btnStakeGo" class="btn btn-primary">Implanter ce point</button>
-          </div>
-          <label class="field">Tolérance (m) <input id="stakeTol" inputmode="decimal" value="0.02"></label>
-          <p class="hint">L'écran guide vers le point : distance, direction, écart de hauteur et bips de plus en plus rapprochés.</p>
-        </section>
-
-        <section class="card">
-          <h3>Lignes et surfaces</h3>
-          <p class="hint">Relie des points mesurés : touche-les sur la carte, ou mesure-les à la suite. Le type est celui choisi pour la mesure.</p>
-          <div class="row">
-            <button id="btnNewLine" class="btn btn-secondary">Nouvelle ligne</button>
-            <button id="btnNewPolygon" class="btn btn-secondary">Nouvelle surface</button>
-          </div>
-        </section>
-
-        <section class="card">
-          <h3>Fichiers importés</h3>
-          <p class="hint">Plans à afficher et à implanter : Shapefile (.zip ou .shp + .dbf + .prj), DXF, GeoJSON, KML, GPX, CSV.</p>
-          <label class="field">Système des coordonnées <select id="importCrs" class="crs-select" data-auto="1"></select></label>
-          <label class="btn btn-secondary file-btn">Importer un fichier
-            <input type="file" id="importFile" multiple accept=".zip,.shp,.dbf,.prj,.cpg,.shx,.dxf,.geojson,.json,.kml,.gpx,.csv,.txt,.xyz">
-          </label>
-          <p id="importMsg" class="hint"></p>
-          <ul id="layerRows" class="layers"></ul>
-        </section>
-
-        <section class="card">
-          <h3>Contrôle sur un repère connu</h3>
-          <p class="hint">Mesure une borne ou un repère dont les coordonnées sont connues : l'écart prouve la précision du levé (et vérifie la hauteur de canne et l'altitude IGN69).</p>
-          <div class="row">
-            <label class="field">Repère <input id="ctlName" placeholder="ex. RN 45-12"></label>
-            <label class="field">Système <select id="ctlCrs" class="crs-select"></select></label>
-          </div>
-          <div class="row">
-            <label class="field">X / Est (ou longitude) <input id="ctlX" inputmode="decimal"></label>
-            <label class="field">Y / Nord (ou latitude) <input id="ctlY" inputmode="decimal"></label>
-            <label class="field">Z IGN69 (m) <input id="ctlZ" inputmode="decimal" placeholder="facultatif"></label>
-          </div>
-          <div class="row">
-            <button id="btnCtlFromStake" class="btn btn-secondary">Reprendre le point d'implantation</button>
-            <label class="field">Époques <input id="ctlEpochs" type="number" min="5" max="600" value="30"></label>
-          </div>
-          <button id="btnCtlMeasure" class="btn btn-primary big">Mesurer le repère</button>
-          <ul id="ctlRows" class="controls"></ul>
-        </section>
-
-        <section class="card">
-          <h3>Sauvegarde des projets</h3>
-          <p class="hint">Une copie de tous les projets (points, lignes, photos, fichiers importés), à garder hors de l'application.</p>
-          <div class="row">
-            <button id="btnBackup" class="btn btn-primary">Sauvegarder tout</button>
-            <label class="btn btn-secondary file-btn">Restaurer<input type="file" id="restoreFile" accept=".json,application/json"></label>
-          </div>
-          <label class="check"><input type="checkbox" id="autoBackup" checked> Sauvegarde automatique dans un dossier de l'appareil</label>
-          <p id="backupMsg" class="hint"></p>
-        </section>
-
+        </details>
+        <details class="tool-group" data-group="cartes">
+          <summary><span class="tg-title">Cartes et couches</span><span class="tg-sub">Couches WMS / WMTS / XYZ, carte hors connexion, fichiers importés</span></summary>
+          <div class="tg-body">
         <section class="card">
           <h3>Couches WMS, WMTS, XYZ</h3>
           <p class="hint">Ajoute un fond ou une superposition d’un autre service (IGN, région, département, syndicat d’énergie…). La couche apparaît dans le panneau Couches de la carte, avec un curseur de fondu. Les zones vues restent en mémoire, et tu peux les enregistrer d’avance dans « Carte hors connexion ».</p>
@@ -342,7 +304,6 @@
           <p id="lyrMsg" class="hint"></p>
           <ul id="lyrMine" class="lyr-mine"></ul>
         </section>
-
         <section class="card">
           <h3>Carte hors connexion</h3>
           <p class="hint">Enregistre d'avance la zone affichée pour travailler sans réseau. Les cartes déjà consultées sont aussi gardées.</p>
@@ -362,14 +323,50 @@
           <p id="offlineMsg" class="hint"></p>
           <button id="btnClearTiles" class="btn btn-secondary">Vider la carte enregistrée</button>
         </section>
-
+        <section class="card">
+          <h3>Fichiers importés</h3>
+          <p class="hint">Plans à afficher et à implanter : Shapefile (.zip ou .shp + .dbf + .prj), DXF, GeoJSON, KML, GPX, CSV.</p>
+          <label class="field">Système des coordonnées <select id="importCrs" class="crs-select" data-auto="1"></select></label>
+          <label class="btn btn-secondary file-btn">Importer un fichier
+            <input type="file" id="importFile" multiple accept=".zip,.shp,.dbf,.prj,.cpg,.shx,.dxf,.geojson,.json,.kml,.gpx,.csv,.txt,.xyz">
+          </label>
+          <p id="importMsg" class="hint"></p>
+          <ul id="layerRows" class="layers"></ul>
+        </section>
+          </div>
+        </details>
+        <details class="tool-group" data-group="donnees">
+          <summary><span class="tg-title">Transfert et sauvegarde</span><span class="tg-sub">Envoi à l’ordinateur, sauvegarde des projets</span></summary>
+          <div class="tg-body">
+        <section class="card" id="cardSend">
+          <h3 id="sendTitle">Envoyer à l’ordinateur</h3>
+          <p class="hint" id="sendHintPhone">Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par Drive, courriel, Quick Share ou câble USB. Sur l’ordinateur, Gestion Cimetière (ou RTK Terrain pour la topo) l’ouvre avec « Importer un relevé du téléphone ». Rien n’est effacé du téléphone ; tu peux renvoyer le projet après de nouveaux relevés, seuls les nouveaux points s’ajoutent.</p>
+          <button id="btnSendProject" class="btn btn-primary wide">Envoyer le projet à l’ordinateur</button>
+          <p class="hint" id="sendHintDesk">Relevé fait sur le téléphone avec « Envoyer le projet à l’ordinateur » : ouvre ici le fichier reçu. Le projet est ajouté, ou complété s’il existe déjà (seuls les nouveaux points s’ajoutent, tes modifications sont gardées).</p>
+          <label class="btn btn-primary wide file-btn" id="importPhoneLbl">Importer un relevé du téléphone<input type="file" id="importPhone" accept=".json,application/json" hidden></label>
+          <p id="sendMsg" class="hint"></p>
+        </section>
+        <section class="card">
+          <h3>Sauvegarde des projets</h3>
+          <p class="hint">Une copie de tous les projets (points, lignes, photos, fichiers importés), à garder hors de l'application.</p>
+          <div class="row">
+            <button id="btnBackup" class="btn btn-primary">Sauvegarder tout</button>
+            <label class="btn btn-secondary file-btn">Restaurer<input type="file" id="restoreFile" accept=".json,application/json"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="autoBackup" checked> Sauvegarde automatique dans un dossier de l'appareil</label>
+          <p id="backupMsg" class="hint"></p>
+        </section>
+          </div>
+        </details>
+        <details class="tool-group" data-group="reglages">
+          <summary><span class="tg-title">Réglages</span><span class="tg-sub">Alertes et langue</span></summary>
+          <div class="tg-body">
         <section class="card">
           <h3>Alertes</h3>
           <label class="check"><input type="checkbox" id="alertSound" checked> Sons (perte du RTK fixe, des corrections, point enregistré, implantation)</label>
           <label class="check"><input type="checkbox" id="alertVibrate" checked> Vibrations (téléphone)</label>
           <button id="btnAlertTest" class="btn btn-secondary">Tester</button>
         </section>
-
         <section class="card">
           <h3>Langue</h3>
           <label>Langue de l’application
@@ -383,14 +380,8 @@
             </select>
           </label>
         </section>
-
-        <section class="card" id="updCard">
-          <h3>Application</h3>
-          <p class="hint" id="updVersion">RTK Terrain</p>
-          <label class="check"><input type="checkbox" id="updAuto" checked> Rechercher les mises à jour automatiquement (sur GitHub, une fois par jour)</label>
-          <button id="btnUpdCheck" class="btn btn-secondary">Rechercher une mise à jour</button>
-          <p class="hint" id="updState"></p>
-        </section>
+          </div>
+        </details>
       </div>
       <button id="btnBack" class="menu-back">Retour à la carte</button>
     </aside>
@@ -443,7 +434,7 @@
         <p id="dockMsg" class="hidden" role="status"></p>
         <div class="dock-chips">
           <button type="button" id="dockType" class="type-btn dock-type" title="Choisir le type de point"></button>
-          <button type="button" id="dockHeight" class="dock-height" title="Hauteur de canne"></button>
+          <button type="button" id="dockCoords" class="dock-height dock-coords" title="Créer un point en saisissant ses coordonnées, sans mesurer"><small>Sans mesure</small><b>Coord.</b></button>
         </div>
         <div id="dockCim" class="dock-cim hidden">
           <button type="button" id="dockCimRef" title="Carré, rang, numéro"></button>
@@ -477,6 +468,7 @@
         <button class="tab" data-tab="sat">Satellites</button>
         <button class="tab" data-tab="nmea">Phrases NMEA</button>
         <button class="tab" data-tab="rtcm">Correction RTCM</button>
+        <button class="tab" data-tab="upd">Mise à jour</button>
       </nav>
       <button id="btnCloseSettings" class="small">Fermer</button>
     </header>
@@ -488,8 +480,9 @@
           <p id="status" class="muted"></p>
           <p id="ntripMsg" class="muted"></p>
         </section>
-        <section class="card">
-          <h4>Module GNSS</h4>
+        <details class="card cfg-fold">
+          <summary>Module GNSS</summary>
+          <div class="fold-body">
           <label>Source
             <select id="source">
               <option value="demo">Démonstration (simulée)</option>
@@ -531,9 +524,11 @@
           <label class="inline"><input type="checkbox" id="autoConnect" checked> Connexion automatique dès qu’un module USB est détecté</label>
           <label class="inline hidden" id="phoneGpsRow"><input type="checkbox" id="phoneGps" checked> Sans module connecté, utiliser le GPS du téléphone (précision de quelques mètres)</label>
           <button id="btnWizard" class="small">Assistant de démarrage</button>
-        </section>
-        <section class="card" id="ntripCard">
-          <h4>Correction RTK (NTRIP)</h4>
+          </div>
+        </details>
+        <details class="card cfg-fold" id="ntripCard">
+          <summary>Correction RTK (NTRIP)</summary>
+          <div class="fold-body">
           <label class="inline"><input type="checkbox" id="ntripOn"> Activer la correction RTK (NTRIP)</label>
           <h5>Casters favoris</h5>
           <ul id="casterList" class="fav-list"></ul>
@@ -553,21 +548,32 @@
           </div>
           <p class="muted">Réseau Centipède (gratuit) : crtk.net, port 2101, point de montage NEAR, identifiants centipede / centipede. Tout autre caster NTRIP fonctionne (réseau commercial, base personnelle).</p>
           <button id="btnCentipede" class="small">Remettre les réglages Centipède</button>
-        </section>
-        <section class="card">
-          <h4>Stations du réseau</h4>
+          </div>
+        </details>
+        <details class="card cfg-fold">
+          <summary>Stations du réseau</summary>
+          <div class="fold-body">
           <div class="row">
             <button id="btnStations" class="small">Lister les stations du caster</button>
             <input id="stationFilter" placeholder="Filtrer (nom, pays…)">
           </div>
           <p id="stationMsg" class="muted"></p>
           <div class="scroll"><table class="mini" id="stationList"></table></div>
-        </section>
+          </div>
+        </details>
       </div>
 
       <div class="panel" data-panel="recv">
-        <section class="card">
-          <h4>Récepteur GNSS</h4>
+        <details class="card cfg-fold" id="poleCard">
+          <summary>Hauteur de canne</summary>
+          <div class="fold-body">
+          <label>Hauteur du sol à l’antenne (m) <input id="antHeight" inputmode="decimal" autocomplete="off"></label>
+          <p class="hint" id="poleHint">Mesure de la pointe de la canne jusqu’au point de référence de l’antenne (ARP, en général le dessous du filetage). Elle est retirée de l’altitude de chaque point mesuré. Pour corriger un point déjà mesuré : bouton « Canne » du point, dans la liste des points.</p>
+          </div>
+        </details>
+        <details class="card cfg-fold">
+          <summary>Récepteur GNSS</summary>
+          <div class="fold-body">
           <label>Modèle
             <select id="receiver">
               <option value="unicore">Unicore UM980 / UM981 / UM982</option>
@@ -589,30 +595,39 @@
           <p class="muted">Réponse du récepteur :</p>
           <pre id="rawReply" class="log reply">En attente d’une commande.</pre>
           <button id="btnRawClear" class="small">Effacer la réponse</button>
-        </section>
+          </div>
+        </details>
       </div>
 
       <div class="panel" data-panel="sat">
-        <div class="grid2">
-          <section class="card">
-            <h4>Vue du ciel</h4>
+        <div class="fold-stack">
+          <details class="card cfg-fold">
+            <summary>Vue du ciel</summary>
+            <div class="fold-body">
             <svg id="sky" viewBox="0 0 300 300" width="100%" role="img" aria-label="Vue du ciel"></svg>
             <p class="muted">Centre = zénith, bord = horizon. Plein = utilisé dans la solution, creux = visible seulement.</p>
-          </section>
-          <section class="card">
-            <h4>Par constellation</h4>
+            </div>
+          </details>
+          <details class="card cfg-fold">
+            <summary>Par constellation</summary>
+            <div class="fold-body">
             <table class="mini" id="satSummary"></table>
-          </section>
+            </div>
+          </details>
         </div>
-        <section class="card">
-          <h4>Satellites reçus</h4>
+        <details class="card cfg-fold">
+          <summary>Satellites reçus</summary>
+          <div class="fold-body">
           <p id="satHint" class="muted"></p>
           <div class="scroll"><table class="mini" id="satList"></table></div>
-        </section>
+          </div>
+        </details>
       </div>
 
       <div class="panel" data-panel="nmea">
-        <section class="card">
+        <details class="card cfg-fold">
+          <summary>Phrases reçues</summary>
+          <div class="fold-body">
           <div class="row wrap">
             <label>Filtre
               <select id="nmeaFilter">
@@ -625,23 +640,40 @@
           </div>
           <p id="nmeaCount" class="muted"></p>
           <pre id="nmeaLog" class="log"></pre>
-        </section>
+          </div>
+        </details>
       </div>
 
       <div class="panel" data-panel="rtcm">
-        <div class="grid2">
-          <section class="card">
-            <h4>État de la correction</h4>
+        <div class="fold-stack">
+          <details class="card cfg-fold">
+            <summary>État de la correction</summary>
+            <div class="fold-body">
             <ul id="rtcmSummary" class="leds"></ul>
             <h4>Messages reçus du caster</h4>
             <table class="mini" id="rtcmMsgs"></table>
             <p id="rtcmHint" class="muted"></p>
-          </section>
-          <section class="card">
-            <h4>Journal NTRIP</h4>
+            </div>
+          </details>
+          <details class="card cfg-fold">
+            <summary>Journal NTRIP</summary>
+            <div class="fold-body">
             <ul id="ntripLog" class="events"></ul>
-          </section>
+            </div>
+          </details>
         </div>
+      </div>
+
+      <div class="panel" data-panel="upd">
+        <details class="card cfg-fold" id="updCard">
+          <summary>Application</summary>
+          <div class="fold-body">
+          <p class="hint" id="updVersion">RTK Terrain</p>
+          <label class="check"><input type="checkbox" id="updAuto" checked> Rechercher les mises à jour automatiquement (sur GitHub, une fois par jour)</label>
+          <button id="btnUpdCheck" class="btn btn-secondary">Rechercher une mise à jour</button>
+          <p class="hint" id="updState"></p>
+          </div>
+        </details>
       </div>
     </div>
   </dialog>
@@ -673,6 +705,30 @@
         <button value="ok" class="primary">Valider</button>
       </menu>
     </form>
+  </dialog>
+
+  <dialog id="dlgCoords">
+    <h3>Point par coordonnées</h3>
+    <p class="hint">Colle les coordonnées telles quelles (« 42.4321, 2.0712 », degrés minutes secondes, X Y Lambert 93 ou CC) : le format est reconnu. Le point sera marqué « saisi ».</p>
+    <button type="button" id="ctType" class="type-btn" title="Choisir le type de point"></button>
+    <div class="attr-grid">
+      <label class="field">Nom du point <input id="ctName" autocomplete="off"></label>
+      <label class="field">Remarque <input id="ctNote" placeholder="facultatif" autocomplete="off"></label>
+    </div>
+    <label class="field">Coller des coordonnées <input id="ctPaste" placeholder="42.4321, 2.0712 ou 652123.45 6150000.12" autocomplete="off"></label>
+    <div class="attr-grid">
+      <label class="field">Système <select id="ctCrs" class="crs-select" data-auto="1" autocomplete="off"></select></label>
+      <label class="field">X / Est (ou longitude) <input id="ctX" inputmode="decimal" autocomplete="off"></label>
+      <label class="field">Y / Nord (ou latitude) <input id="ctY" inputmode="decimal" autocomplete="off"></label>
+      <label class="field">Z IGN69 (m) <input id="ctZ" inputmode="decimal" placeholder="facultatif" autocomplete="off"></label>
+    </div>
+    <p id="ctPreview" class="hint"></p>
+    <p id="ctMsg" class="hint"></p>
+    <menu>
+      <button type="button" id="btnCtCancel">Annuler</button>
+      <button type="button" id="btnCtCreate">Créer le point</button>
+      <button type="button" id="btnCtStake" class="primary">Créer et implanter</button>
+    </menu>
   </dialog>
 
   <dialog id="dlgProject">

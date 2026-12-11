@@ -115,7 +115,7 @@
     }
   });
 
-  // Carte « Application » du panneau Outils
+  // Carte « Application », onglet « Mise à jour » de la Configuration
   $('updVersion').textContent = current ? `RTK Terrain ${current}` : 'RTK Terrain (version navigateur, sans mise à jour automatique)';
   $('updAuto').checked = store.auto;
   $('updAuto').addEventListener('change', () => { store.auto = $('updAuto').checked; saveStore(); });

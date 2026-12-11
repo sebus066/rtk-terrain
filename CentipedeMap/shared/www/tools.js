@@ -693,6 +693,28 @@
   });
 
   // =====================================================================
+  // Outils regroupés par fonction : un seul groupe ouvert à la fois, le dernier ouvert est retenu
+  // =====================================================================
+  const groups = [...document.querySelectorAll('.tool-group')];
+  groups.forEach(g => {
+    if (g.dataset.group === opts.toolGroup) g.open = true;
+    g.addEventListener('toggle', () => {
+      if (g.open) {
+        groups.forEach(o => { if (o !== g) o.open = false; });
+        opts.toolGroup = g.dataset.group;
+        // En-tête du groupe ouvert en haut du volet (après la fermeture des autres, qui change la mise en page)
+        requestAnimationFrame(() => {
+          const pane = g.closest('.sidepane');
+          if (pane) pane.scrollTop += g.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
+        });
+      } else if (opts.toolGroup === g.dataset.group && !groups.some(o => o.open)) opts.toolGroup = '';
+      saveOpts();
+    });
+  });
+  /** Ouvre le groupe qui contient un élément (ex. une carte demandée depuis un autre écran). */
+  CM.openToolOf = el => { const g = el && el.closest('.tool-group'); if (g) g.open = true; };
+
+  // =====================================================================
   // Couches WMS, WMTS et XYZ ajoutées par l'utilisateur
   // =====================================================================
   const LYR_HINT = {
@@ -874,9 +896,10 @@
     const p = CM.active();
     if (!p) { toast('Crée d’abord un projet'); return; }
     const r = previewTyped();
-    if (!r) { $('ctMsg').textContent = $('ctPreview').textContent || 'Saisis ou colle des coordonnées.'; return; }
+    if (!r) { $('ctMsg').textContent = $('ctPreview').textContent ? '' : 'Saisis ou colle des coordonnées.'; return; }
     const t = CM.currentType();
     const name = $('ctName').value.trim() || CM.nextName(p);
+    const note = $('ctNote').value.trim();
     // Altitude IGN69 donnée : hauteur ellipsoïdale retrouvée par la grille RAF20 pour que tous les calculs restent justes
     const sep = r.z === null ? null : window.Geoid.separation(r.lat, r.lon);
     const hEll = r.z === null ? null : r.z + (sep === null ? 0 : sep);
@@ -885,22 +908,42 @@
       id: CM.uid(), name, lat: r.lat, lon: r.lon,
       h_ellips: hEll, alt_msl: r.z, geoid_sep: sep, h_antenne: r.z === null ? null : 0,
       fix: 'saisi', fix_q: null, sats: null, epochs: 0, h_acc: null, v_acc: null, created: new Date().toISOString(),
-      notes: `Point saisi (non mesuré) : ${source} (${r.choice === 'wgs84' ? 'WGS 84' : r.choice === 'l93' ? 'Lambert 93' : r.choice.toUpperCase()})${r.z === null ? ', sans altitude' : `, Z ${r.z.toFixed(3)} m IGN69`}.`,
+      notes: `Point saisi (non mesuré) : ${source} (${r.choice === 'wgs84' ? 'WGS 84' : r.choice === 'l93' ? 'Lambert 93' : r.choice.toUpperCase()})${r.z === null ? ', sans altitude' : `, Z ${r.z.toFixed(3)} m IGN69`}.${note ? ` ${note}` : ''}`,
       ...CM.typeFields(t), methode: 'coordonnées saisies', saisi: true
     };
     const a = CM.attrForm.get();
     if (Object.keys(a).length) pt.attrs = { ...a };
     p.points.push(pt);
     CM.save();
-    ['ctPaste', 'ctX', 'ctY', 'ctZ', 'ctName'].forEach(id => { $(id).value = ''; });
+    ['ctPaste', 'ctX', 'ctY', 'ctZ', 'ctName', 'ctNote'].forEach(id => { $(id).value = ''; });
+    CM.refreshName();
     $('ctPreview').textContent = '';
-    $('ctMsg').textContent = `${pt.type} « ${pt.name} » créé (point saisi). ${r.notes.join('. ')}`.trim();
+    $('ctMsg').textContent = '';
+    $('dlgCoords').close();
+    toast(`${pt.type} « ${pt.name} » créé (point saisi). ${r.notes.join('. ')}`.trim());
     CM.renderProjects();
     CM.renderPoints();
     CM.hooks.pointSaved.forEach(fn => { try { fn(pt, p); } catch (e) { /* module en erreur : le point reste enregistré */ } });
     if (thenStake) { CM.closeMenu(); startStake({ name: pt.name, lat: pt.lat, lon: pt.lon, z: r.z }); }
     else CM.map.setView([pt.lat, pt.lon], Math.max(CM.map.getZoom(), 18));
   }
+  /** Fenêtre « Point par coordonnées », ouverte depuis la barre du bas (téléphone) ou la carte Mesurer. */
+  const ctPlaceholder = () => { const p = CM.active(); $('ctName').placeholder = p ? CM.nextName(p) : ''; };
+  new MutationObserver(ctPlaceholder).observe($('ctType'), { childList: true });
+  function openCoords() {
+    if (!CM.active()) { toast('Crée d’abord un projet'); $('btnNewProject').click(); return; }
+    CM.closeMenu();
+    ctPlaceholder();
+    $('ctMsg').textContent = '';
+    if (!$('ctPaste').value && !$('ctX').value) $('ctCrs').value = 'auto';
+    previewTyped();
+    $('dlgCoords').showModal();
+    $('btnCtCancel').focus();     // pas de clavier qui surgit à l'ouverture
+  }
+  CM.openCoords = openCoords;
+  $('btnCtToggle').addEventListener('click', openCoords);
+  $('dockCoords').addEventListener('click', openCoords);
+  $('btnCtCancel').addEventListener('click', () => $('dlgCoords').close());
   $('btnCtCreate').addEventListener('click', () => createTyped(false));
   $('btnCtStake').addEventListener('click', () => createTyped(true));
 

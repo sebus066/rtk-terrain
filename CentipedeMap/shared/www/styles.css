@@ -128,6 +128,12 @@ dl.kv dd.stale { color: var(--red); }
 dialog { border: 0; border-radius: 14px; padding: 18px; box-shadow: 0 24px 60px rgba(15,23,42,.35); color: var(--ink); }
 dialog::backdrop { background: rgba(11,27,46,.55); }
 dialog#dlgProject, dialog#dlgHeight { width: min(92vw, 400px); }
+dialog#dlgCoords { width: min(94vw, 520px); max-height: 92vh; overflow-y: auto; }
+dialog#dlgCoords menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0 0; margin: 8px 0 0; position: sticky; bottom: -18px; background: #fff; padding-bottom: 18px; margin-bottom: -18px; border-top: 1px solid var(--line); }
+dialog#dlgCoords menu #btnCtStake { grid-column: 1 / -1; }
+dialog#dlgCoords menu button { width: 100%; height: 40px; margin: 0; font-size: 14px; padding: 0 8px; }
+dialog#dlgCoords .type-btn { width: 100%; margin-bottom: 4px; }
+dialog#dlgCoords .hint { margin: 4px 0; }
 dialog#dlgProject menu, dialog#dlgHeight menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 14px 0 0; }
 dialog#dlgProject button.primary, dialog#dlgHeight button.primary { width: auto; height: 36px; margin: 0; font-size: 14px; }
 dialog.settings { width: min(94vw, 980px); height: min(90vh, 720px); padding: 0; overflow: hidden; }
@@ -453,3 +459,37 @@ dialog#dlgTombe #btnDtPhoto { flex: 1 1 100%; height: 48px; }
 .lyr-mine li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .lyr-mine small, .custom-ov small { color: var(--muted); word-break: break-all; }
 #lyrList { width: 100%; margin-top: 6px; }
+#btnCtToggle { margin: 6px 0; width: 100%; }
+#btnCtToggle.active { border-color: var(--accent); color: var(--accent); }
+/* Noms de couches très longs sans espace (ex. CADASTRALPARCELS.PARCELLAIRE_EXPRESS) : retour à la ligne forcé */
+.lyr-mine li > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.lyr-mine li > button { flex: none; }
+.custom-ov label, #offlineCustom label, #lyrMsg, #ctMsg, #ctPreview { overflow-wrap: anywhere; }
+#lyrList { max-width: 100%; }
+
+/* Outils regroupés en menus dépliants */
+.tool-group { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.05); overflow: hidden; }
+.tool-group > summary { list-style: none; cursor: pointer; padding: 14px 44px 14px 14px; position: relative; display: flex; flex-direction: column; gap: 3px; user-select: none; }
+.tool-group > summary::-webkit-details-marker { display: none; }
+.tool-group > summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .15s; }
+.tool-group[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.tool-group[open] > summary { border-bottom: 1px solid var(--line); background: #f8fafc; }
+.tg-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+.tg-sub { font-size: 12px; color: var(--muted); }
+.tg-body { padding: 10px 10px 0; }
+.tg-body > .card { box-shadow: none; }
+
+/* Bouton « Sans mesure / Coord. » de la barre du bas : point créé par ses coordonnées */
+.dock .dock-coords { color: var(--accent-2); }
+.dock .dock-coords b { font-size: 13px; }
+#antHeight.zero { background: #ffedd5; border-color: var(--orange); }
+
+/* Configuration : cartes en menus dépliants */
+.cfg-fold { padding: 0; overflow: hidden; }
+.cfg-fold > summary { list-style: none; cursor: pointer; padding: 13px 44px 13px 14px; position: relative; font-weight: 700; font-size: 14px; color: var(--navy-2); user-select: none; }
+.cfg-fold > summary::-webkit-details-marker { display: none; }
+.cfg-fold > summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .15s; }
+.cfg-fold[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.cfg-fold[open] > summary { border-bottom: 1px solid var(--line); background: #f8fafc; }
+.cfg-fold > .fold-body { padding: 12px 14px 14px; }
+.fold-stack > .cfg-fold { margin-bottom: 12px; }
