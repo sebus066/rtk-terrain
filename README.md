@@ -98,14 +98,26 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - Sans antenne branchée (Android) : le GPS du téléphone prend le relais, avec une précision de quelques mètres.
 
 ### 📏 Mesure
-- Mesure moyennée, RTK fixe obligatoire au choix, hauteur de canne.
+- Mesure moyennée, RTK fixe obligatoire au choix.
+- Hauteur de canne réglée une fois dans **Configuration › Récepteur**.
 - Altitude NGF-IGN69 (grille RAF20).
-- Coordonnées Lambert 93 et CC42 à CC50.
+- Coordonnées Lambert 93, CC42 à CC50 et WGS 84 (degrés décimaux, degrés minutes secondes ou degrés minutes).
+
+### 📍 Point par coordonnées
+- Bouton **« Sans mesure / Coord. »** dans la barre du bas : un point créé sans le mesurer, à partir de ses coordonnées.
+- Coordonnées collées telles quelles (GPS, degrés minutes secondes, Lambert 93, CC) : format et système reconnus, latitude et longitude inversées corrigées.
+- Point marqué « saisi », jamais comme un point RTK ; implantation directe possible.
+- Sur chaque point : **Copier** les coordonnées, **Itinéraire** vers Google Maps ou Waze.
 
 ### 🏷️ Types de points
-- Plus de 70 types inspirés du PCRS : réseaux, voirie, mobilier, végétation.
-- Une catégorie OpenStreetMap.
+- 183 types : réseaux et voirie inspirés du PCRS, mobilier, végétation avec fiche d'arbre, cimetière.
+- 98 types OpenStreetMap en 5 catégories : voirie, services, loisirs et nature, patrimoine, chemins et voies.
 - Attributs : état, matériau, diamètre, profondeur, gestionnaire.
+
+### 🥾 Lignes et chemins
+- Lignes et surfaces reliant des points mesurés (longueur, surface, périmètre).
+- **Chemins pour OpenStreetMap** : sentier, chemin agricole, trottoir, piste cyclable, escalier, fossé… Bouton **« Relier les points en chemin »** dans la barre du bas, ou tracé automatique en marchant.
+- Attributs du chemin : nom, revêtement, largeur, qualité, accès, éclairage, difficulté.
 
 ### 🧭 Mesure guidée
 - Centre d'un poteau ou d'un arbre par 2 points opposés.
@@ -131,11 +143,14 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 ### 🔄 Import et export
 - **Import** : Shapefile, DXF, GeoJSON, KML, GPX, CSV.
 - **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX.
-- Fichier OpenStreetMap pour JOSM.
+- Fichier OpenStreetMap pour JOSM : points et chemins avec leurs étiquettes (`highway`, `surface`, `tracktype`, `name`…).
 - Dossier complet avec photos, rapport de levé PDF.
 
+### 🗺️ Cartes
+- Fonds IGN et OpenStreetMap, enregistrables hors connexion.
+- Couches WMS, WMTS et XYZ ajoutées soi-même (cadastre, PLU, réseaux…), avec transparence réglable.
+
 ### 🌲 Sur le terrain
-- Cartes IGN enregistrables hors connexion.
 - Alertes sonores et vibrations.
 - Fonctionnement écran éteint.
 - Sauvegarde automatique.
@@ -152,7 +167,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 
 1. Télécharge `RTK-Terrain-x.y.z.apk` depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
 2. Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande.
-3. Ensuite, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (**Outils › Application**).
+3. Ensuite, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (**Configuration › Mise à jour**).
 
 </details>
 
