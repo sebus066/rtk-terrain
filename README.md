@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="docs/guide-premier-leve.md">🚀 Premier levé en 5 minutes</a> &nbsp;·&nbsp;
-  <a href="docs/Notice_RTK_Terrain_1.3.5.pdf">📘 Notice détaillée (PDF)</a> &nbsp;·&nbsp;
+  <a href="docs/Notice_RTK_Terrain_1.3.7.pdf">📘 Notice détaillée (PDF)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📝 Nouveautés</a> &nbsp;·&nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/issues/new/choose">🐞 Signaler un problème</a> &nbsp;·&nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/discussions">💬 Questions</a>
@@ -336,7 +336,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 | [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
-| [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.3.5.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
+| [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.3.7.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique des versions. |
 
 ## 🔧 Construire
