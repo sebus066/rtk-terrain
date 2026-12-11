@@ -4,6 +4,15 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.7] · 11 décembre 2026
+
+### Nouveau : chemins pour OpenStreetMap
+- **Catégorie « OpenStreetMap · chemins et voies »** : sentier, chemin agricole ou forestier, chemin piéton, trottoir, escalier, piste cyclable, voie verte, rue piétonne, desserte, allée de parking, rue résidentielle, route non classée, fossé, ruisseau.
+- **Relier les points en chemin** : bouton dans la barre du bas quand un de ces types est choisi ; mesure les points un par un ou touche des points déjà mesurés, puis « Terminer ».
+- **Tracé en marchant** (Outils › Lignes et surfaces) : un sommet posé automatiquement tous les 1, 2, 5 ou 10 m ; « Sommet ici » ou une mesure ajoutent un sommet précis.
+- **Attributs du chemin** : nom, revêtement, largeur, qualité, accès, éclairage, difficulté de randonnée. Bouton « Attributs » sur chaque ligne et surface pour les modifier après coup.
+- **Export JOSM** : chaque chemin devient une ligne OSM avec ses étiquettes (`highway`, `name`, `surface`, `width`, `tracktype`, `access`, `lit`, `sac_scale`). Les points qui servent de sommets ne sont plus comptés comme « laissés de côté ».
+
 ## [1.3.6] · 11 décembre 2026
 
 ### Nouveau : coordonnées WGS 84 et points par coordonnées
