@@ -4,6 +4,26 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.6] · 11 décembre 2026
+
+### Nouveau : coordonnées WGS 84 et points par coordonnées
+- **Affichage des coordonnées** au choix : degrés décimaux, degrés minutes secondes, degrés minutes, Lambert 93 ou coniques conformes CC (onglet Position › Position en direct). Dans la liste des points, sur la barre de coordonnées et dans la position en direct.
+- **Créer un point par ses coordonnées, sans mesurer** : bouton « Sans mesure / Coord. » dans la barre du bas (ou Mesurer › Enregistrer un point). Colle les coordonnées telles quelles (« 42.4321, 2.0712 », degrés minutes secondes, X Y Lambert 93 ou CC) : le format et le système sont reconnus, une latitude et une longitude inversées sont corrigées. Altitude facultative. « Créer et implanter » lance l’implantation sur le point. Le point est marqué « saisi », jamais comme un point RTK.
+- **Copier** et **Itinéraire** sur chaque point : copie des coordonnées, ou ouverture de l’application de carte (Google Maps, Waze…) pour s’y rendre.
+
+### Nouveau : couches WMS, WMTS et XYZ
+- **Ajouter ses propres couches** (Outils › Cartes › Couches WMS, WMTS, XYZ) : cadastre, PLU, réseaux, orthophotos d’un autre fournisseur… Lecture des couches disponibles sur le serveur (GetCapabilities), transparence réglable, et téléchargement pour la carte hors connexion.
+
+### Plus clair
+- **Outils regroupés en 5 menus dépliants** : terrain, cimetière, cartes, données, réglages.
+- **Configuration en menus dépliants** : chaque partie de chaque onglet (Module GNSS, Correction RTK, Stations…) se replie ; l’application retient la dernière ouverte.
+- **Hauteur de canne** : se règle dans Configuration › Récepteur (plus dans la barre du bas).
+- **Mise à jour** : onglet à part dans Configuration.
+
+### Corrigé
+- Débordement horizontal du panneau Outils avec un nom de couche très long.
+- Reconnaissance des fichiers .prj en coniques conformes CC.
+
 ## [1.3.5] · 7 décembre 2026
 
 ### Nouveau : beaucoup plus de types de points
