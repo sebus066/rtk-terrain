@@ -76,8 +76,8 @@
   /** Système le plus probable d'après la grandeur des coordonnées (et le texte d'un fichier .prj s'il existe). */
   function guess(x, y, prjText) {
     const prj = String(prjText || '');
-    const cc = /CC(4[2-9]|50)\b/.exec(prj) || /\b39(4[2-9]|50)\b/.exec(prj);
-    if (cc) return system('cc', Number(cc[1]));
+    const zone = /CC(4[2-9]|50)\b/.exec(prj) || /\b39(4[2-9]|50)\b/.exec(prj);
+    if (zone) return cc(Number(zone[1]));
     if (/Lambert[_ -]?93|2154/i.test(prj)) return L93;
     if (Math.abs(x) <= 180 && Math.abs(y) <= 90) return system('wgs84');
     if (x > 1400000 && x < 2100000 && y > 1000000 && y < 9500000) return cc(zoneFor(Math.round((y - 200000) / 1e6) + 41));

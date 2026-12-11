@@ -48,7 +48,11 @@
   /** Coordonnées saisies (X/E/lon, Y/N/lat) vers latitude / longitude. */
   function typedToLatLon(choice, xText, yText) {
     const x = num(xText), y = num(yText);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      // Degrés minutes secondes saisis dans les deux cases
+      const r = window.Coords.parse(`${xText} ${yText}`, choice === 'wgs84' ? 'wgs84' : choice);
+      return r.error ? null : { lat: r.lat, lon: r.lon };
+    }
     const ll = Proj.unproject(sysOf(choice), x, y);
     return Number.isFinite(ll.lat) && Math.abs(ll.lat) <= 90 ? ll : null;
   }
@@ -331,7 +335,7 @@
     }
     const bar = document.createElement('div');
     bar.className = 'point-actions';
-    bar.innerHTML = '<button type="button" class="small" data-act="attrs">Attributs</button><button type="button" class="small" data-act="photo">Photo</button><button type="button" class="small" data-act="stake">Implanter</button>' +
+    bar.innerHTML = '<button type="button" class="small" data-act="attrs">Attributs</button><button type="button" class="small" data-act="photo">Photo</button><button type="button" class="small" data-act="stake">Implanter</button><button type="button" class="small" data-act="copy">Copier</button><button type="button" class="small" data-act="map">Itinéraire</button>' +
       (draw ? '<button type="button" class="small primary" data-act="vertex">Ajouter au tracé</button>' : '');
     bar.addEventListener('click', e => {
       const act = e.target.dataset.act;
@@ -341,6 +345,8 @@
       if (act === 'photo') askPhoto(p.id, pt.id);
       if (act === 'stake') { CM.closeMenu(); startStake({ name: pt.name, lat: pt.lat, lon: pt.lon, z: groundZ(pt) }); }
       if (act === 'vertex') addVertex(pt);
+      if (act === 'copy') copyCoords(pt);
+      if (act === 'map') openInMaps(pt.lat, pt.lon);
     });
     li.appendChild(bar);
     if (pt.photos && pt.photos.length) {
@@ -685,6 +691,218 @@
       $('importMsg').textContent = `Import impossible : ${err.message}`;
     }
   });
+
+  // =====================================================================
+  // Couches WMS, WMTS et XYZ ajoutées par l'utilisateur
+  // =====================================================================
+  const LYR_HINT = {
+    wms: 'Adresse du service WMS, sans paramètres (ex. https://data.geopf.fr/wms-r). « Lister les couches » lit le GetCapabilities.',
+    wmts: 'Adresse du service WMTS (ex. https://data.geopf.fr/wmts). Seules les grilles Web Mercator (PM, GoogleMapsCompatible, EPSG:3857) sont affichables.',
+    xyz: 'Gabarit des tuiles avec {z}, {x} et {y} (ex. https://tile.openstreetmap.org/{z}/{x}/{y}.png).'
+  };
+  function lyrKind() {
+    const k = $('lyrKind').value;
+    $('lyrHint').textContent = LYR_HINT[k];
+    $('lyrWmsBox').classList.toggle('hidden', k === 'xyz');
+    $('lyrMatrixBox').classList.toggle('hidden', k !== 'wmts');
+    $('btnLyrCaps').classList.toggle('hidden', k === 'xyz');
+  }
+  $('lyrKind').addEventListener('change', lyrKind);
+  lyrKind();
+
+  /** Lecture du GetCapabilities : liste des couches (nom, titre), formats et grilles proposés. */
+  $('btnLyrCaps').addEventListener('click', async () => {
+    const kind = $('lyrKind').value, base = $('lyrUrl').value.trim();
+    if (!/^https?:\/\//.test(base)) { $('lyrMsg').textContent = 'Saisis d’abord l’adresse du service (https://…).'; return; }
+    const url = `${base}${base.includes('?') ? '&' : '?'}SERVICE=${kind.toUpperCase()}&REQUEST=GetCapabilities`;
+    $('lyrMsg').textContent = 'Lecture des couches…';
+    try {
+      const r = await fetch(url, { mode: 'cors' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+      const kids = (el, name) => [...el.children].filter(c => c.localName === name);
+      const text = (el, name) => { const c = el && kids(el, name)[0]; return c ? c.textContent.trim() : ''; };
+      let items = [];
+      if (kind === 'wms') {
+        items = [...xml.getElementsByTagNameNS('*', 'Layer')].map(l => ({ id: text(l, 'Name'), title: text(l, 'Title') })).filter(l => l.id);
+        const fm = [...xml.getElementsByTagNameNS('*', 'GetMap')][0];
+        const formats = fm ? kids(fm, 'Format').map(f => f.textContent.trim()) : [];
+        if (formats.length && !formats.includes($('lyrFormat').value)) $('lyrFormat').value = formats.includes('image/png') ? 'image/png' : formats[0];
+      } else {
+        items = [...xml.getElementsByTagNameNS('*', 'Layer')].map(l => ({
+          id: text(l, 'Identifier'), title: text(l, 'Title'),
+          sets: kids(l, 'TileMatrixSetLink').map(k => text(k, 'TileMatrixSet')),
+          formats: kids(l, 'Format').map(f => f.textContent.trim()),
+          style: (kids(l, 'Style').map(st => text(st, 'Identifier'))[0]) || 'normal'
+        })).filter(l => l.id);
+      }
+      if (!items.length) throw new Error('aucune couche');
+      const sel = $('lyrList');
+      sel.innerHTML = '<option value="">Choisir une couche…</option>';
+      items.slice(0, 2000).forEach((l, i) => sel.add(new Option(l.title ? `${l.title} (${l.id})` : l.id, String(i))));
+      sel.classList.remove('hidden');
+      sel.onchange = () => {
+        const l = items[Number(sel.value)];
+        if (!l) return;
+        $('lyrLayers').value = l.id;
+        if (!$('lyrName').value.trim() || $('lyrName').dataset.auto) { $('lyrName').value = l.title || l.id; $('lyrName').dataset.auto = '1'; }
+        if (kind === 'wmts') {
+          const pm = l.sets.find(sm => /^(PM|GoogleMapsCompatible|EPSG:3857|WebMercatorQuad)$/i.test(sm)) || l.sets.find(sm => /3857|google|mercator|^pm/i.test(sm));
+          $('lyrMatrix').value = pm || l.sets[0] || 'PM';
+          if (l.formats.length) $('lyrFormat').value = l.formats.includes('image/png') ? 'image/png' : l.formats[0];
+          $('lyrStyle').value = l.style;
+          $('lyrMsg').textContent = pm ? '' : 'Attention : cette couche ne propose pas de grille Web Mercator, elle risque de ne pas s’afficher.';
+        }
+      };
+      $('lyrMsg').textContent = `${items.length} couches trouvées : choisis-en une dans la liste.`;
+    } catch (e) {
+      $('lyrMsg').textContent = `Lecture impossible (${e.message}). Le service refuse peut-être les applications web (CORS) : saisis le nom de la couche à la main.`;
+    }
+  });
+  $('lyrName').addEventListener('input', () => { delete $('lyrName').dataset.auto; });
+
+  $('btnLyrAdd').addEventListener('click', () => {
+    const kind = $('lyrKind').value, url = $('lyrUrl').value.trim();
+    if (!/^https?:\/\//.test(url)) { $('lyrMsg').textContent = 'L’adresse doit commencer par https://'; return; }
+    if (kind === 'xyz' && !(/\{z\}/i.test(url) || /\{TileMatrix\}/i.test(url))) { $('lyrMsg').textContent = 'Le gabarit XYZ doit contenir {z}, {x} et {y}.'; return; }
+    if (kind !== 'xyz' && !$('lyrLayers').value.trim()) { $('lyrMsg').textContent = 'Indique le nom de la couche (ou « Lister les couches »).'; return; }
+    const def = {
+      kind, url, name: $('lyrName').value.trim() || $('lyrLayers').value.trim() || 'Ma couche',
+      layers: $('lyrLayers').value.trim(), format: $('lyrFormat').value, style: $('lyrStyle').value.trim(),
+      matrixSet: $('lyrMatrix').value.trim() || 'PM', maxZoom: Number($('lyrMaxZoom').value) || 19
+    };
+    CM.customLayers.add(def);
+    ['lyrName', 'lyrLayers', 'lyrStyle'].forEach(id => { $(id).value = ''; });
+    $('lyrList').classList.add('hidden');
+    $('lyrMsg').textContent = `Couche « ${def.name} » ajoutée et affichée. Elle est dans le panneau Couches de la carte.`;
+  });
+
+  function renderMyLayers() {
+    const list = CM.customLayers.list();
+    const ul = $('lyrMine');
+    ul.innerHTML = '';
+    list.forEach(d => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span><b>${esc(d.name)}</b> <small>${esc(d.kind.toUpperCase())} · ${esc(d.layers || d.url)}</small></span>`;
+      const btn = document.createElement('button');
+      btn.className = 'small';
+      btn.textContent = 'Supprimer';
+      CM.confirmButton(btn, () => CM.customLayers.remove(d.id));
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    // Mêmes couches proposées pour la carte hors connexion
+    const box = $('offlineCustom');
+    const keep = new Set([...box.querySelectorAll('input:checked')].map(c => c.value));
+    box.innerHTML = '';
+    list.forEach(d => {
+      const lab = document.createElement('label');
+      lab.className = 'check';
+      lab.innerHTML = `<input type="checkbox" class="offline-layer" value="custom:${esc(d.id)}"${keep.has(`custom:${d.id}`) ? ' checked' : ''}> ${esc(d.name)}`;
+      box.appendChild(lab);
+    });
+  }
+  CM.customLayers.onChange(renderMyLayers);
+  renderMyLayers();
+
+  // =====================================================================
+  // Coordonnées : copie, ouverture dans une application de carte, point saisi
+  // =====================================================================
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, fallback);
+    return Promise.resolve(fallback());
+  }
+  function copyCoords(pt) {
+    const z = groundZ(pt);
+    const text = `${pt.name} : ${CM.coordText(pt.lat, pt.lon)}${z === null ? '' : `, Z ${z.toFixed(3)} m IGN69`}`;
+    copyText(text).then(ok => toast(ok ? `Copié : ${text}` : 'Copie impossible sur cet appareil'));
+  }
+  /** Google Maps, Waze, Plans… : le téléphone propose les applications installées. */
+  function openInMaps(lat, lon) {
+    const url = window.Coords.mapUrl(lat, lon);
+    if (native && native.openMap) native.openMap(lat, lon);
+    else if (native && native.openExternal) native.openExternal(url);
+    else window.open(url, '_blank', 'noopener');
+  }
+
+  const ctAuto = $('ctCrs').querySelector('option[value="auto"]');
+  if (ctAuto) ctAuto.textContent = 'Automatique (d’après les nombres)';
+  // Le WebView peut recopier une ancienne valeur de formulaire après une mise à jour : on repart toujours d'« Automatique »
+  $('ctCrs').value = 'auto';
+  window.addEventListener('pageshow', () => { if (!$('ctPaste').value && !$('ctX').value) $('ctCrs').value = 'auto'; });
+  /** Lecture du formulaire : texte collé en priorité, sinon les cases X / Y / Z. */
+  function readTyped() {
+    const choice = $('ctCrs').value;
+    const pasted = $('ctPaste').value.trim();
+    const r = window.Coords.parse(pasted || `${$('ctX').value} ${$('ctY').value}`, choice);
+    if (r.error) return r;
+    const zText = $('ctZ').value.trim();
+    if (zText) {
+      const z = num(zText);
+      if (!Number.isFinite(z)) return { error: 'Altitude Z non valable' };
+      r.z = z;
+    }
+    return r;
+  }
+  function previewTyped() {
+    const empty = !$('ctPaste').value.trim() && !$('ctX').value.trim() && !$('ctY').value.trim();
+    if (empty) { $('ctPreview').textContent = ''; return null; }
+    const r = readTyped();
+    if (r.error) { $('ctPreview').textContent = r.error; return null; }
+    const sys = r.choice === 'wgs84' ? 'WGS 84' : r.choice === 'l93' ? 'Lambert 93' : r.choice.toUpperCase();
+    $('ctPreview').textContent = `${sys} reconnu : ${window.Coords.format(r.lat, r.lon, 'dd')} · ${window.Coords.format(r.lat, r.lon, 'l93')}` +
+      `${r.z === null ? '' : ` · Z ${r.z.toFixed(3)} m`}${r.notes.length ? `. ${r.notes.join('. ')}.` : ''}`;
+    return r;
+  }
+  ['ctPaste', 'ctX', 'ctY', 'ctZ', 'ctCrs'].forEach(id => $(id).addEventListener('input', previewTyped));
+  $('ctCrs').addEventListener('change', previewTyped);
+
+  function createTyped(thenStake) {
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    const r = previewTyped();
+    if (!r) { $('ctMsg').textContent = $('ctPreview').textContent || 'Saisis ou colle des coordonnées.'; return; }
+    const t = CM.currentType();
+    const name = $('ctName').value.trim() || CM.nextName(p);
+    // Altitude IGN69 donnée : hauteur ellipsoïdale retrouvée par la grille RAF20 pour que tous les calculs restent justes
+    const sep = r.z === null ? null : window.Geoid.separation(r.lat, r.lon);
+    const hEll = r.z === null ? null : r.z + (sep === null ? 0 : sep);
+    const source = $('ctPaste').value.trim() || `${$('ctX').value.trim()} ${$('ctY').value.trim()}`;
+    const pt = {
+      id: CM.uid(), name, lat: r.lat, lon: r.lon,
+      h_ellips: hEll, alt_msl: r.z, geoid_sep: sep, h_antenne: r.z === null ? null : 0,
+      fix: 'saisi', fix_q: null, sats: null, epochs: 0, h_acc: null, v_acc: null, created: new Date().toISOString(),
+      notes: `Point saisi (non mesuré) : ${source} (${r.choice === 'wgs84' ? 'WGS 84' : r.choice === 'l93' ? 'Lambert 93' : r.choice.toUpperCase()})${r.z === null ? ', sans altitude' : `, Z ${r.z.toFixed(3)} m IGN69`}.`,
+      ...CM.typeFields(t), methode: 'coordonnées saisies', saisi: true
+    };
+    const a = CM.attrForm.get();
+    if (Object.keys(a).length) pt.attrs = { ...a };
+    p.points.push(pt);
+    CM.save();
+    ['ctPaste', 'ctX', 'ctY', 'ctZ', 'ctName'].forEach(id => { $(id).value = ''; });
+    $('ctPreview').textContent = '';
+    $('ctMsg').textContent = `${pt.type} « ${pt.name} » créé (point saisi). ${r.notes.join('. ')}`.trim();
+    CM.renderProjects();
+    CM.renderPoints();
+    CM.hooks.pointSaved.forEach(fn => { try { fn(pt, p); } catch (e) { /* module en erreur : le point reste enregistré */ } });
+    if (thenStake) { CM.closeMenu(); startStake({ name: pt.name, lat: pt.lat, lon: pt.lon, z: r.z }); }
+    else CM.map.setView([pt.lat, pt.lon], Math.max(CM.map.getZoom(), 18));
+  }
+  $('btnCtCreate').addEventListener('click', () => createTyped(false));
+  $('btnCtStake').addEventListener('click', () => createTyped(true));
 
   // =====================================================================
   // Implantation
@@ -1141,7 +1359,11 @@
   let offlineRun = null;
   $('btnOffline').addEventListener('click', async () => {
     if (offlineRun) { offlineRun.stop = true; return; }
-    const chosen = [...document.querySelectorAll('.offline-layer:checked')].map(c => CM.layers[c.value]);
+    const chosen = [...document.querySelectorAll('.offline-layer:checked')].map(c => {
+      if (!c.value.startsWith('custom:')) return CM.layers[c.value];
+      const id = c.value.slice(7), def = CM.customLayers.list().find(d => d.id === id);
+      return def ? (CM.customLayers.get(id) || CM.customLayers.build(def)) : null;
+    }).filter(Boolean);
     if (!chosen.length) { toast('Choisis au moins une carte'); return; }
     const b = map.getBounds(), zMax = Number($('offlineZoom').value);
     const zMin = Math.max(8, Math.min(zMax, Math.floor(map.getZoom()) - 3));
@@ -1159,7 +1381,7 @@
     const worker = async () => {
       while (i < jobs.length && !offlineRun.stop) {
         const j = jobs[i++];
-        const url = L.Util.template(j.l._url, L.extend({ s: 'a', x: j.x, y: j.y, z: j.z, r: '' }, j.l.options));
+        const url = j.l.tileUrlAt ? j.l.tileUrlAt(j.x, j.y, j.z) : L.Util.template(j.l._url, L.extend({ s: 'a', x: j.x, y: j.y, z: j.z, r: '' }, j.l.options));
         try {
           if (!(await Store.get('tiles', CM.tileKey(url)))) {
             const r = await fetch(url, { mode: 'cors' });

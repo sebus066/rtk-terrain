@@ -118,7 +118,10 @@ function connect(cfg) {
 // Mises à jour : version installée et page de téléchargement GitHub (seule adresse autorisée)
 ipcMain.on('native:appVersion', e => { e.returnValue = app.getVersion(); });
 ipcMain.on('native:openExternal', (_e, url) => {
-  if (typeof url === 'string' && url.startsWith('https://github.com/sebus066/rtk-terrain/')) shell.openExternal(url);
+  if (typeof url !== 'string') return;
+  // GitHub (mises à jour) ou position à ouvrir dans Google Maps (latitude, longitude uniquement)
+  if (url.startsWith('https://github.com/sebus066/rtk-terrain/') ||
+    /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(url)) shell.openExternal(url);
 });
 ipcMain.on('native:connect', (_e, json) => connect(JSON.parse(json)));
 

@@ -53,13 +53,15 @@
   const CFG_DEFAULTS = {
     source: native ? 'usb' : 'demo', receiver: 'unicore', baseLayer: 'plan', onboarded: false, usbPort: '', baud: '115200', tcpHost: '192.168.4.1', tcpPort: '9001',
     autoConnect: true, autoConfigure: true, ntripOn: true, ntripHost: 'crtk.net', ntripPort: '2101', ntripMount: 'NEAR',
-    ntripUser: 'centipede', ntripPass: 'centipede', exportCrs: 'l93', antHeight: '0.000', btDevice: '', phoneGps: true
+    ntripUser: 'centipede', ntripPass: 'centipede', exportCrs: 'l93', antHeight: '0.000', btDevice: '', phoneGps: true, coordFmt: 'dd'
   };
-  const CFG_FIELDS = ['receiver', 'source', 'usbPort', 'btDevice', 'baud', 'tcpHost', 'tcpPort', 'autoConnect', 'autoConfigure', 'ntripOn', 'ntripHost', 'ntripPort', 'ntripMount', 'ntripUser', 'ntripPass', 'exportCrs', 'antHeight', 'phoneGps'];
+  const CFG_FIELDS = ['receiver', 'source', 'usbPort', 'btDevice', 'baud', 'tcpHost', 'tcpPort', 'autoConnect', 'autoConfigure', 'ntripOn', 'ntripHost', 'ntripPort', 'ntripMount', 'ntripUser', 'ntripPass', 'exportCrs', 'antHeight', 'phoneGps', 'coordFmt'];
   let cfg = loadCfg();
   function loadCfg() {
     try { return { ...CFG_DEFAULTS, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; } catch (e) { return { ...CFG_DEFAULTS }; }
   }
+  /** Position affichée dans le format choisi (Outils › Position en direct). */
+  const coordText = (lat, lon) => window.Coords.format(lat, lon, cfg.coordFmt);
   function applyCfgToForm() {
     CFG_FIELDS.forEach(k => {
       const el = $(k);
@@ -126,6 +128,21 @@
     }
   });
   const tiles = (url, opts) => new CachedLayer(url, opts);
+  // WMS découpé en tuiles par Leaflet, gardées dans le même cache que les autres
+  // Adresse calculée sans la carte (grille Web Mercator), pour pouvoir aussi l'enregistrer d'avance
+  const MERC = 20037508.342789244;
+  const CachedWms = L.TileLayer.WMS.extend({
+    createTile: CachedLayer.prototype.createTile,
+    getTileUrl(c) { return this.tileUrlAt(c.x, c.y, c.z); },
+    tileUrlAt(x, y, z) {
+      const size = 2 * MERC / 2 ** z, minx = -MERC + x * size, maxy = MERC - y * size;
+      const p = { ...this.wmsParams, width: 256, height: 256 };
+      delete p.crs; delete p.srs;
+      p[parseFloat(this.wmsParams.version) >= 1.3 ? 'crs' : 'srs'] = 'EPSG:3857';
+      const up = this.options.uppercase;
+      return this._url + L.Util.getParamString(p, this._url, up) + (up ? '&BBOX=' : '&bbox=') + [minx, maxy - size, minx + size, maxy].join(',');
+    }
+  });
 
   const osm = tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 22, maxNativeZoom: 19, attribution: '&copy; OpenStreetMap'
@@ -145,9 +162,65 @@
   const cadastre = ign('CADASTRALPARCELS.PARCELLAIRE_EXPRESS', 'image/png', { pane: 'cadastrePane', label: 'Cadastre IGN' });
   const baseLayers = { osm, topo, plan };
   const overlays = { ortho, cadastre };
+
+  // Couches ajoutées par l'utilisateur : WMS, WMTS (grille Web Mercator) ou XYZ, en superposition
+  map.createPane('customPane').style.zIndex = 230;
+  const CUSTOM_KEY = 'rtkterrain.customLayers';
+  let customDefs = [];
+  try { customDefs = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) { customDefs = []; }
+  const customLive = new Map();     // id -> couche Leaflet
+  const saveCustom = () => localStorage.setItem(CUSTOM_KEY, JSON.stringify(customDefs));
+  const sep = url => (url.includes('?') ? (/[?&]$/.test(url) ? '' : '&') : '?');
+  function buildCustom(d) {
+    const opts = { pane: 'customPane', maxZoom: 22, maxNativeZoom: Number(d.maxZoom) || 19, opacity: (d.opacity ?? 80) / 100, attribution: d.name };
+    if (d.kind === 'wms') {
+      return new CachedWms(d.url, {
+        ...opts, layers: d.layers, styles: d.style || '', format: d.format || 'image/png', transparent: d.format !== 'image/jpeg',
+        version: d.version || '1.3.0', uppercase: true
+      });
+    }
+    if (d.kind === 'wmts') {
+      const url = `${d.url}${sep(d.url)}SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${encodeURIComponent(d.layers)}` +
+        `&STYLE=${encodeURIComponent(d.style || 'normal')}&FORMAT=${encodeURIComponent(d.format || 'image/png')}` +
+        `&TILEMATRIXSET=${encodeURIComponent(d.matrixSet || 'PM')}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+      return tiles(url, opts);
+    }
+    // XYZ : {z}/{x}/{y}, {s} pour les sous-domaines ; {TileMatrix}/{TileCol}/{TileRow} acceptés (gabarit WMTS REST)
+    const url = d.url.replace(/\{TileMatrix\}/gi, '{z}').replace(/\{TileCol\}/gi, '{x}').replace(/\{TileRow\}/gi, '{y}');
+    return tiles(url, { ...opts, subdomains: 'abc' });
+  }
+  function customLayer(d) {
+    if (!customLive.has(d.id)) customLive.set(d.id, buildCustom(d));
+    return customLive.get(d.id);
+  }
+  function showCustom(d, on) {
+    d.on = !!on;
+    saveCustom();
+    if (on) customLayer(d).addTo(map);
+    else if (customLive.has(d.id)) map.removeLayer(customLive.get(d.id));
+  }
+  const customListeners = [];
+  const customChanged = () => customListeners.forEach(fn => fn());
+  const customApi = {
+    list: () => customDefs.slice(),
+    add(d) { const def = { id: uid(), opacity: 80, on: true, ...d }; customDefs.push(def); showCustom(def, true); customChanged(); return def; },
+    remove(id) {
+      const i = customDefs.findIndex(d => d.id === id);
+      if (i < 0) return;
+      if (customLive.has(id)) { map.removeLayer(customLive.get(id)); customLive.delete(id); }
+      customDefs.splice(i, 1);
+      saveCustom();
+      customChanged();
+    },
+    /** Couche Leaflet d'essai (non enregistrée), pour la carte hors connexion et l'aperçu. */
+    build: buildCustom,
+    get: id => customLive.get(id),
+    onChange: fn => customListeners.push(fn)
+  };
   // Fond par défaut : Plan IGN (service public gratuit, prévu pour les applications)
   let currentBase = baseLayers[cfg.baseLayer] || plan;
   currentBase.addTo(map);
+  customDefs.filter(d => d.on).forEach(d => customLayer(d).addTo(map));
 
   // Panneau « Couches » : fond de carte + superpositions avec curseur de fondu
   const LayerPanel = L.Control.extend({
@@ -168,7 +241,23 @@
         <input type="range" min="0" max="100" value="70" data-fade="ortho" disabled title="Fondu">
         <label><input type="checkbox" data-ov="cadastre"> Cadastre IGN</label>
         <input type="range" min="0" max="100" value="80" data-fade="cadastre" disabled title="Fondu">
+        <div class="custom-ov"></div>
         </div>`;
+      const box = div.querySelector('.custom-ov');
+      const renderCustom = () => {
+        box.innerHTML = customDefs.length ? '<strong>Mes couches</strong>' : '';
+        customDefs.forEach(d => {
+          const lab = document.createElement('label');
+          lab.innerHTML = `<input type="checkbox"${d.on ? ' checked' : ''}> ${esc(d.name)} <small>${esc(d.kind.toUpperCase())}</small>`;
+          const sl = document.createElement('input');
+          Object.assign(sl, { type: 'range', min: 0, max: 100, value: d.opacity ?? 80, title: 'Fondu', disabled: !d.on });
+          lab.querySelector('input').addEventListener('change', e => { showCustom(d, e.target.checked); sl.disabled = !e.target.checked; });
+          sl.addEventListener('input', () => { d.opacity = Number(sl.value); saveCustom(); if (customLive.has(d.id)) customLive.get(d.id).setOpacity(d.opacity / 100); });
+          box.append(lab, sl);
+        });
+      };
+      renderCustom();
+      customListeners.push(renderCustom);
       div.querySelector('.layer-toggle').addEventListener('click', () => div.classList.toggle('open'));
       div.querySelectorAll('input[name="base"]').forEach(r => {
         r.checked = baseLayers[r.value] === currentBase;
@@ -499,9 +588,9 @@
         <div class="point-head"><b>${esc(pt.name)}</b><span class="badge" data-tone="${FIX_TONE[pt.fix_q] || 'grey'}">${esc(pt.fix)}</span></div>
         <button type="button" class="point-type" title="Changer le type">${symbol(type)}<span>${esc(type.label)}</span></button>
         ${pt.notes ? `<div class="point-note">${esc(pt.notes)}</div>` : ''}
-        <div class="point-coords">${pt.lat.toFixed(8)}, ${pt.lon.toFixed(8)}</div>
+        <div class="point-coords">${esc(coordText(pt.lat, pt.lon))}</div>
         <button type="button" class="point-height" title="Changer la hauteur de canne">Canne ${typeof pt.h_antenne === 'number' ? `${pt.h_antenne.toFixed(3)} m` : 'non renseignée'}</button>
-        <div class="point-meta">${altitudeText(pt)} · Précision ${fmt(pt.h_acc, 3)} m · ${fmt(pt.sats, 0)} sat. · ${pt.epochs || 1} époques</div>`;
+        <div class="point-meta">${altitudeText(pt)} · ${pt.saisi ? 'coordonnées saisies, non mesuré' : `Précision ${fmt(pt.h_acc, 3)} m · ${fmt(pt.sats, 0)} sat. · ${pt.epochs || 1} époques`}</div>`;
       const btn = document.createElement('button');
       btn.className = 'small';
       btn.textContent = 'Supprimer';
@@ -618,6 +707,7 @@
       ['Fix', g ? g.fix : '—', ''],
       ['Latitude', g && g.lat !== null ? g.lat.toFixed(9) : '—', ''],
       ['Longitude', g && g.lon !== null ? g.lon.toFixed(9) : '—', ''],
+      ['Position', g && g.lat !== null ? coordText(g.lat, g.lon) : '—', ''],
       ['Altitude ellipsoïdale (m)', fmt(ell, 3), ''],
       ['Altitude IGN69 antenne (m)', fmt(zAnt, 3), ''],
       ['Altitude IGN69 au sol (m)', fmt(zAnt === null ? null : zAnt - (parseHeight(cfg.antHeight) || 0), 3), ''],
@@ -722,7 +812,7 @@
       sys.module === 'off' ? '—' : `${sys.hz} phrases/s`);
 
     $('coordbar').textContent = g && g.lat !== null
-      ? `${g.lat.toFixed(8)}, ${g.lon.toFixed(8)}${h === null ? '' : `  ±${length(h)}`}${fresh ? '' : '  (figée)'}`
+      ? `${coordText(g.lat, g.lon)}${h === null ? '' : `  ±${length(h)}`}${fresh ? '' : '  (figée)'}`
       : 'En attente d’une position';
   }
 
@@ -1806,6 +1896,7 @@
   }
 
   $('exportCrs').addEventListener('change', readFormToCfg);
+  $('coordFmt').addEventListener('change', () => { readFormToCfg(); renderPoints(); });
   document.querySelectorAll('[data-export]').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = active();
@@ -1861,10 +1952,10 @@
     get cfg() { return cfg; },
     get capture() { return capture; },
     get typeStore() { return typeStore; },
-    active, save, renderAll, renderPoints, renderProjects, fitProject, parseHeight, altitudeText,
+    coordText, active, save, renderAll, renderPoints, renderProjects, fitProject, parseHeight, altitudeText,
     typeByCode, currentType, chooseType: chooseCurrentType, typeFields, typeOfPoint, symbol, groupOf, openPicker, nextName, localXY,
     refreshName: () => { const p = active(); if (p && nameIsAuto) $('ptName').value = nextName(p); },
-    startCapture, cancelCapture, setCaptureText, layers: { plan, ortho, cadastre, osm, topo },
+    startCapture, cancelCapture, setCaptureText, layers: { plan, ortho, cadastre, osm, topo }, customLayers: customApi,
     slug: name => String(name).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'projet',
     tileKey, STALE_MS, APP_NAME, readFormToCfg, applyCfgToForm, connect, setHeight,
     saveCfg: () => localStorage.setItem(CFG_KEY, JSON.stringify(cfg))

@@ -125,6 +125,15 @@
         </section>
         <section class="card">
           <h3>Position en direct</h3>
+          <label class="field">Affichage des coordonnées
+            <select id="coordFmt">
+              <option value="dd">WGS 84 (RGF93), degrés décimaux</option>
+              <option value="dms">WGS 84 (RGF93), degrés minutes secondes</option>
+              <option value="dm">WGS 84 (RGF93), degrés minutes décimales</option>
+              <option value="l93">Lambert 93 (E, N en mètres)</option>
+              <option value="cc">Conique conforme CC42 à CC50 (zone automatique)</option>
+            </select>
+          </label>
           <dl id="live" class="kv"></dl>
         </section>
       </div>
@@ -199,6 +208,24 @@
           </div>
           <button id="btnOffset" class="btn btn-secondary wide">Créer le point déporté</button>
           <p id="offMsg" class="hint"></p>
+        </section>
+        <section class="card">
+          <h3>Point par coordonnées</h3>
+          <p class="hint">Crée un point sans le mesurer : repère, borne ou point à implanter donné par un plan ou un collègue. Colle les coordonnées telles quelles (« 42.4321, 2.0712 », degrés minutes secondes, X Y en Lambert 93 ou CC) : le format et le système sont reconnus, et les inversions corrigées. Le point est marqué « saisi » dans la liste et les exports, jamais comme un point RTK.</p>
+          <label class="field">Coller des coordonnées <input id="ctPaste" placeholder="42.4321, 2.0712 ou 652123.45 6150000.12"></label>
+          <div class="attr-grid">
+            <label class="field">Système <select id="ctCrs" class="crs-select" data-auto="1"></select></label>
+            <label class="field">X / Est (ou longitude) <input id="ctX" inputmode="decimal"></label>
+            <label class="field">Y / Nord (ou latitude) <input id="ctY" inputmode="decimal"></label>
+            <label class="field">Z IGN69 (m) <input id="ctZ" inputmode="decimal" placeholder="facultatif"></label>
+            <label class="field">Nom (facultatif) <input id="ctName"></label>
+          </div>
+          <p id="ctPreview" class="hint"></p>
+          <div class="row">
+            <button id="btnCtCreate" class="btn btn-secondary">Créer le point</button>
+            <button id="btnCtStake" class="btn btn-primary">Créer et implanter</button>
+          </div>
+          <p id="ctMsg" class="hint"></p>
         </section>
         <section class="card">
           <h3>Implantation</h3>
@@ -277,11 +304,52 @@
         </section>
 
         <section class="card">
+          <h3>Couches WMS, WMTS, XYZ</h3>
+          <p class="hint">Ajoute un fond ou une superposition d’un autre service (IGN, région, département, syndicat d’énergie…). La couche apparaît dans le panneau Couches de la carte, avec un curseur de fondu. Les zones vues restent en mémoire, et tu peux les enregistrer d’avance dans « Carte hors connexion ».</p>
+          <div class="attr-grid">
+            <label class="field">Type
+              <select id="lyrKind">
+                <option value="wms">WMS</option>
+                <option value="wmts">WMTS</option>
+                <option value="xyz">XYZ / TMS (tuiles)</option>
+              </select>
+            </label>
+            <label class="field">Nom affiché <input id="lyrName" placeholder="ex. Réseau d’éclairage"></label>
+          </div>
+          <label class="field">Adresse <input id="lyrUrl" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://"></label>
+          <p class="hint" id="lyrHint"></p>
+          <button id="btnLyrCaps" class="btn btn-secondary">Lister les couches</button>
+          <select id="lyrList" class="hidden"></select>
+          <div id="lyrWmsBox" class="attr-grid">
+            <label class="field">Couche (nom technique) <input id="lyrLayers" autocapitalize="off" spellcheck="false"></label>
+            <label class="field">Format
+              <select id="lyrFormat">
+                <option value="image/png">PNG (transparent)</option>
+                <option value="image/jpeg">JPEG (photo, opaque)</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </label>
+            <label class="field">Style <input id="lyrStyle" placeholder="par défaut" autocapitalize="off" spellcheck="false"></label>
+            <label class="field" id="lyrMatrixBox">Grille (TileMatrixSet) <input id="lyrMatrix" value="PM" autocapitalize="off" spellcheck="false"></label>
+          </div>
+          <label class="field">Zoom maximal du service
+            <select id="lyrMaxZoom">
+              <option value="16">16</option><option value="17">17</option><option value="18">18</option>
+              <option value="19" selected>19</option><option value="20">20</option><option value="21">21</option>
+            </select>
+          </label>
+          <button id="btnLyrAdd" class="btn btn-primary">Ajouter la couche</button>
+          <p id="lyrMsg" class="hint"></p>
+          <ul id="lyrMine" class="lyr-mine"></ul>
+        </section>
+
+        <section class="card">
           <h3>Carte hors connexion</h3>
           <p class="hint">Enregistre d'avance la zone affichée pour travailler sans réseau. Les cartes déjà consultées sont aussi gardées.</p>
           <label class="check"><input type="checkbox" class="offline-layer" value="plan" checked> Plan IGN</label>
           <label class="check"><input type="checkbox" class="offline-layer" value="ortho" checked> Photo aérienne IGN</label>
           <label class="check"><input type="checkbox" class="offline-layer" value="cadastre"> Cadastre IGN</label>
+          <div id="offlineCustom"></div>
           <label class="field">Détail maximal
             <select id="offlineZoom">
               <option value="17">Moyen (zoom 17)</option>
@@ -752,6 +820,7 @@
   <script src="types.js"></script>
   <script src="icons.js"></script>
   <script src="projection.js"></script>
+  <script src="coords.js"></script>
   <script src="raf20.js"></script>
   <script src="geoid.js"></script>
   <script src="exporters.js"></script>

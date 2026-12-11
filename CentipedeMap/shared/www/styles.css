@@ -447,3 +447,9 @@ dialog#dlgTombe #btnDtPhoto { flex: 1 1 100%; height: 48px; }
 .fav-list .fav-text span { font-size: 12px; color: var(--muted); }
 .fav-list .fav-on { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .fav-list button { flex: none; }
+
+/* Couches WMS / WMTS / XYZ ajoutées */
+.lyr-mine { list-style: none; padding: 0; margin: 8px 0 0; }
+.lyr-mine li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.lyr-mine small, .custom-ov small { color: var(--muted); word-break: break-all; }
+#lyrList { width: 100%; margin-top: 6px; }

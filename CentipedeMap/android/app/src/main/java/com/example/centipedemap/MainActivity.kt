@@ -695,6 +695,16 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Ouvre une position dans l'application de carte choisie (Google Maps, Waze…), via une adresse geo:. */
+    fun openMapFromJs(lat: Double, lon: Double) {
+        if (!lat.isFinite() || !lon.isFinite() || Math.abs(lat) > 90 || Math.abs(lon) > 180) return
+        val ll = String.format(java.util.Locale.US, "%.7f,%.7f", lat, lon)
+        mainHandler.post {
+            runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$ll?q=$ll")), "Ouvrir avec")) }
+                .onFailure { emit("toast", "Aucune application de carte") }
+        }
+    }
+
     fun openBluetoothSettingsFromJs() {
         mainHandler.post { runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
     }
@@ -938,6 +948,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun installUpdate(json: String) = activity.installUpdateFromJs(json)
         @JavascriptInterface fun listBluetooth(scan: Boolean) = activity.listBluetoothFromJs(scan)
         @JavascriptInterface fun openBluetoothSettings() = activity.openBluetoothSettingsFromJs()
+        @JavascriptInterface fun openMap(lat: Double, lon: Double) = activity.openMapFromJs(lat, lon)
         @JavascriptInterface fun phoneGps(enable: Boolean) = activity.phoneGpsFromJs(enable)
     }
 }
