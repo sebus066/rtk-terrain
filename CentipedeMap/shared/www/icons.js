@@ -142,7 +142,7 @@
   const GROUP_ICON = {
     ASSA: 'manhole', AEP: 'drop', TEL: 'antenna', ELEC: 'bolt', ECL: 'lamp', GAZ: 'flame', INCE: 'hydrant', CHAU: 'heat',
     TOPO: 'target', MOB: 'bollard', VEG: 'tree', CIM: 'cross', OSM: 'road', OSM_SERV: 'info', OSM_LOIS: 'playground',
-    OSM_PAT: 'obelisk', DIV: 'dot'
+    OSM_PAT: 'obelisk', OSM_VOIE: 'road', DIV: 'dot'
   };
 
   const ICON_OF = {

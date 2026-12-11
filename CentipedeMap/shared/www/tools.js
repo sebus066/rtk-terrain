@@ -203,6 +203,7 @@
     pt.notes = $('attrsNote').value.trim();
     CM.save();
     CM.renderPoints();
+    renderShapes(CM.active());
     toast(`${pt.name} : attributs enregistrés`);
   });
 
@@ -367,11 +368,12 @@
   // Lignes et surfaces
   // =====================================================================
   const shapesLayer = L.layerGroup().addTo(map);
-  let draw = null;          // {kind, vertices: [ids], typeCode, carre}
+  let draw = null;          // {kind, vertices: [ids], typeCode, carre} ; chemin en marchant : {walk, track: [positions], step, paused}
   const drawLine = L.polyline([], { color: '#f59e0b', weight: 4, dashArray: '8 6' });
   const drawFill = L.polygon([], { stroke: false, fillColor: '#7c3aed', fillOpacity: 0.22, interactive: false });
 
   function shapePoints(p, s) {
+    if (Array.isArray(s.track) && s.track.length) return s.track;
     const byId = new Map(p.points.map(q => [q.id, q]));
     return s.vertices.map(id => byId.get(id)).filter(Boolean);
   }
@@ -415,7 +417,13 @@
         L.marker(centroid(pts), { interactive: false, icon: L.divIcon({ className: 'carre-label', html: `<span>${esc(s.name)}</span>`, iconSize: null }) }).addTo(shapesLayer);
       }
       const li = document.createElement('li');
-      li.innerHTML = `<b>${esc(s.name)}</b> <span class="muted">${s.kind === 'polygon' ? 'Surface' : 'Ligne'} · ${esc(s.type || '')}</span><br>${esc(shapeText(p, s))} · ${s.vertices.length} sommets`;
+      const nom = s.attrs && s.attrs.voie_nom ? ` « ${esc(s.attrs.voie_nom)} »` : '';
+      li.innerHTML = `<b>${esc(s.name)}</b>${nom} <span class="muted">${s.kind === 'polygon' ? 'Surface' : 'Ligne'} · ${esc(s.type || '')}</span><br>${esc(shapeText(p, s))} · ${pts.length} sommets${s.track ? ' · tracé en marchant' : ''}`;
+      const edit = document.createElement('button');
+      edit.className = 'small';
+      edit.textContent = 'Attributs';
+      edit.addEventListener('click', () => openAttrs(s, p));
+      li.appendChild(edit);
       const del = document.createElement('button');
       del.className = 'small';
       del.textContent = 'Supprimer';
@@ -437,8 +445,10 @@
   function drawStatus() {
     const p = CM.active();
     $('dockCarre').classList.toggle('hidden', !!draw || !p || CM.typeStore.current !== 'CIM_CARRE');
+    $('btnDrawPause').classList.toggle('hidden', !(draw && draw.walk));
+    $('btnDrawHere').classList.toggle('hidden', !(draw && draw.walk));
     if (!draw || !p) { $('drawBar').classList.add('hidden'); $('drawBar').classList.remove('carre'); map.removeLayer(drawLine); map.removeLayer(drawFill); $('btnDrawDone').textContent = 'Terminer'; return; }
-    const s = { kind: draw.kind, vertices: draw.vertices };
+    const s = { kind: draw.kind, vertices: draw.vertices, track: draw.walk ? draw.track : undefined };
     const pts = shapePoints(p, s);
     drawLine.setStyle({ color: draw.carre ? '#7c3aed' : '#f59e0b' });
     drawLine.setLatLngs(draw.kind === 'polygon' && pts.length > 2 ? [...pts, pts[0]].map(q => [q.lat, q.lon]) : pts.map(q => [q.lat, q.lon]));
@@ -449,6 +459,14 @@
     $('drawBar').classList.remove('hidden');
     $('drawBar').classList.toggle('carre', !!draw.carre);
     $('btnDrawDone').textContent = draw.carre ? 'Valider le carré' : 'Terminer';
+    $('btnDrawPause').textContent = draw.paused ? 'Reprendre' : 'Pause';
+    if (draw.walk) {
+      const g = CM.live.gga;
+      const q = !g ? 'pas de position' : g.fixQ === 4 ? 'RTK fixe' : g.fixQ === 5 ? 'RTK flottant' : g.fix || 'position';
+      $('drawText').textContent = `${draw.type} : ${pts.length} sommet${pts.length > 1 ? 's' : ''}` + (pts.length > 1 ? ` · ${shapeText(p, s)}` : '') +
+        ` · ${q}` + (draw.paused ? ' — en pause' : ` — marche le long du chemin (un sommet tous les ${draw.step} m)`);
+      return;
+    }
     $('drawText').textContent = draw.carre
       ? `Carré : ${pts.length} angle${pts.length > 1 ? 's' : ''}` + (pts.length > 2 ? ` · ${shapeMeasure(p, s).area.toFixed(0)} m²` : '') +
         (pts.length < 3 ? ' — mesure les angles du carré, un par un' : ' — mesure l’angle suivant, ou valide quand le tour est fini')
@@ -485,8 +503,53 @@
     drawStatus();
     CM.renderPoints();
   }
+  /** Chemin tracé en marchant : la position est enregistrée automatiquement tous les « step » mètres. */
+  function startWalk() {
+    const p = CM.active();
+    if (!p) { toast('Crée d’abord un projet'); return; }
+    stopPick();
+    const t = CM.currentType();
+    draw = { kind: 'line', vertices: [], track: [], walk: true, paused: false, step: Number($('walkStep').value) || 2, typeCode: t.code, type: t.label };
+    CM.closeMenu();
+    drawStatus();
+    CM.renderPoints();
+    if (!t.code.startsWith('OSM_')) toast('Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap', 6000);
+  }
+  /** Position actuelle au sol (canne retirée), au format d'un sommet de chemin. */
+  function walkVertex(g) {
+    if (!g || !g.fixQ || !Number.isFinite(g.lat) || !Number.isFinite(g.lon)) return null;
+    const pole = CM.parseHeight(CM.cfg.antHeight) || 0;
+    const gst = CM.live.gst;
+    return {
+      lat: g.lat, lon: g.lon, h_ellips: Number.isFinite(g.alt) && Number.isFinite(g.geoid) ? g.alt + g.geoid : null,
+      alt_msl: Number.isFinite(g.alt) ? g.alt : null, h_antenne: pole, fix: g.fix, fix_q: g.fixQ,
+      h_acc: gst ? Math.hypot(gst.stdLat, gst.stdLon) : null, t: Date.now()
+    };
+  }
+  const metres = (a, b) => { const k = Math.cos(a.lat * Math.PI / 180); return Math.hypot((b.lat - a.lat) * 111320, (b.lon - a.lon) * 111320 * k); };
+  function walkAdd(force) {
+    if (!draw || !draw.walk || (draw.paused && !force)) return;
+    const v = walkVertex(CM.live.gga);
+    if (!v) { if (force) toast('Pas de position'); return; }
+    const last = draw.track[draw.track.length - 1];
+    if (!force && last && metres(last, v) < draw.step) return;
+    if (force && last && metres(last, v) < 0.05) return;
+    draw.track.push(v);
+    if (force) tones([[1300, 0.05]]);
+    drawStatus();
+  }
+  CM.hooks.gga.push(() => walkAdd(false));
+  CM.hooks.tick.push(() => { if (draw && draw.walk) drawStatus(); });
+
   function addVertex(pt) {
     if (!draw) return;
+    if (draw.walk) {
+      // Point mesuré pendant le tracé (angle, croisement) : sommet précis à cet endroit
+      draw.track.push({ lat: pt.lat, lon: pt.lon, h_ellips: pt.h_ellips, alt_msl: pt.alt_msl, h_antenne: pt.h_antenne, fix: pt.fix, fix_q: pt.fix_q, h_acc: pt.h_acc, t: Date.now(), point: pt.name });
+      tones([[1300, 0.05]]);
+      drawStatus();
+      return;
+    }
     if (draw.vertices[draw.vertices.length - 1] === pt.id) return;
     draw.vertices.push(pt.id);
     tones([[1300, 0.05]]);
@@ -496,13 +559,19 @@
     const p = CM.active();
     if (keep && draw && p) {
       const min = draw.kind === 'polygon' ? 3 : 2;
-      if (draw.vertices.length < min) { toast(`Il faut au moins ${min} points`); return; }
+      if ((draw.walk ? draw.track.length : draw.vertices.length) < min) { toast(`Il faut au moins ${min} points`); return; }
       if (draw.carre) { askCarreName(p); return; }
       const t = CM.typeByCode(draw.typeCode);
       p.shapes = p.shapes || [];
       const prefix = draw.kind === 'polygon' ? 'S' : 'L';
       const n = p.shapes.filter(s => s.name.startsWith(prefix)).length + 1;
       const shape = { id: CM.uid(), kind: draw.kind, name: `${prefix}${n}`, vertices: draw.vertices.slice(), created: new Date().toISOString(), notes: '', ...CM.typeFields(t) };
+      if (draw.walk) shape.track = draw.track.slice();
+      // Attributs remplis dans « Enregistrer un point » (nom du chemin, revêtement…), pour les clés de la catégorie
+      const keys = window.PointTypes.attrsFor(t.group).map(a => a.key);
+      const a = CM.attrForm ? CM.attrForm.get() : {};
+      const attrs = Object.fromEntries(Object.entries(a).filter(([k, v]) => keys.includes(k) && v !== '' && v !== null && v !== undefined));
+      if (Object.keys(attrs).length) shape.attrs = attrs;
       p.shapes.push(shape);
       CM.save();
       toast(`${draw.kind === 'polygon' ? 'Surface' : 'Ligne'} ${shape.name} : ${shapeText(p, shape)}`);
@@ -540,10 +609,20 @@
   $('btnCimCarre').addEventListener('click', startCarre);
   $('dockCarre').addEventListener('click', startCarre);
   CM.hooks.tick.push(() => { if (!draw) $('dockCarre').classList.toggle('hidden', !CM.active() || CM.typeStore.current !== 'CIM_CARRE'); });
+  // Type « chemins et voies » : bouton pour relier les points mesurés en une ligne (export OpenStreetMap)
+  const isVoie = () => CM.currentType().group === 'OSM_VOIE';
+  CM.hooks.tick.push(() => $('dockChemin').classList.toggle('hidden', !!draw || !CM.active() || !isVoie()));
+  $('dockChemin').addEventListener('click', () => {
+    startDraw('line');
+    toast('Mesure les points du chemin un par un, ou touche des points déjà mesurés, puis « Terminer »', 6000);
+  });
 
   $('btnNewLine').addEventListener('click', () => startDraw('line'));
   $('btnNewPolygon').addEventListener('click', () => startDraw('polygon'));
-  $('btnDrawUndo').addEventListener('click', () => { if (draw) { draw.vertices.pop(); drawStatus(); } });
+  $('btnDrawUndo').addEventListener('click', () => { if (draw) { (draw.walk ? draw.track : draw.vertices).pop(); drawStatus(); } });
+  $('btnWalk').addEventListener('click', startWalk);
+  $('btnDrawPause').addEventListener('click', () => { if (draw && draw.walk) { draw.paused = !draw.paused; drawStatus(); } });
+  $('btnDrawHere').addEventListener('click', () => walkAdd(true));
   $('btnDrawDone').addEventListener('click', () => endDraw(true));
   $('btnDrawCancel').addEventListener('click', () => endDraw(false));
   // Un point « Limite de carré » mesuré hors tracé commence un nouveau carré

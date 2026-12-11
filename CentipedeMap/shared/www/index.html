@@ -186,6 +186,14 @@
             <button id="btnNewLine" class="btn btn-secondary">Nouvelle ligne</button>
             <button id="btnNewPolygon" class="btn btn-secondary">Nouvelle surface</button>
           </div>
+          <h4>Chemin pour OpenStreetMap</h4>
+          <p class="hint">Choisis un type « chemins et voies » (sentier, chemin agricole, trottoir…) et remplis son nom et son revêtement dans « Enregistrer un point », puis marche le long du chemin : un sommet est posé automatiquement. « Sommet ici » ou une mesure ajoutent un sommet précis (angle, croisement). Le chemin part dans l’export OpenStreetMap (JOSM).</p>
+          <div class="row">
+            <label class="field">Un sommet tous les
+              <select id="walkStep"><option value="1">1 m</option><option value="2" selected>2 m</option><option value="5">5 m</option><option value="10">10 m</option></select>
+            </label>
+            <button id="btnWalk" class="btn btn-secondary">Tracer un chemin en marchant</button>
+          </div>
         </section>
         <section class="card">
           <h3>Contrôle sur un repère connu</h3>
@@ -396,6 +404,8 @@
       <div id="drawBar" class="drawbar hidden">
         <span id="drawText"></span>
         <div class="row">
+          <button id="btnDrawHere" class="small hidden">Sommet ici</button>
+          <button id="btnDrawPause" class="small hidden">Pause</button>
           <button id="btnDrawUndo" class="small">Retirer le dernier</button>
           <button id="btnDrawDone" class="small primary">Terminer</button>
           <button id="btnDrawCancel" class="small">Annuler</button>
@@ -442,6 +452,7 @@
           <button type="button" id="dockCroixFlip" class="hidden" title="Orienter la dernière croix">Orienter</button>
         </div>
         <button type="button" id="dockCarre" class="dock-carre hidden">Tracer un carré</button>
+        <button type="button" id="dockChemin" class="dock-carre dock-chemin hidden">Relier les points en chemin</button>
         <div id="dockMulti" class="dock-multi hidden">
           <button id="dockMultiFinish" class="hidden">Terminer</button>
           <button id="dockMultiAbort">Abandonner</button>

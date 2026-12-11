@@ -21,7 +21,8 @@
   // Cimetière : colonnes ajoutées seulement si le projet contient des objets de cimetière
   const CIM_KEYS = ['cim_carre', 'cim_rang', 'cim_num', 'cim_statut', 'cim_type', 'cim_duree', 'cim_echeance', 'cim_places', 'cim_etat', 'cim_concession'];
   const VEG_KEYS = ['essence', 'hauteur', 'circonference', 'houppier', 'etat_sanitaire'];
-  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', ...VEG_KEYS, ...CIM_KEYS];
+  const VOIE_KEYS = ['voie_nom', 'voie_surface', 'voie_largeur', 'voie_tracktype', 'voie_acces', 'voie_eclairage', 'voie_difficulte'];
+  const ATTR_KEYS = ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'osm_tag', ...VEG_KEYS, ...CIM_KEYS, ...VOIE_KEYS];
   const isCim = p => String(p.type_code || '').startsWith('CIM_');
   const SHAPE_COLUMNS = ['kind', 'name', 'type', 'categorie', 'reseau', 'type_code', 'sommets', 'longueur_m', 'surface_m2', 'perimetre_m', 'notes', 'created',
     'etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire', 'essence', 'etat_sanitaire'];
@@ -68,10 +69,13 @@
   }
 
   /** Lignes et surfaces du projet, avec leurs sommets enrichis et leurs mesures. */
-  function shapesOf(project, points) {
+  function shapesOf(project, points, sys) {
     const byId = new Map(points.map(p => [p.id, p]));
     return (project.shapes || []).map(s => {
-      const pts = s.vertices.map(id => byId.get(id)).filter(Boolean);
+      // Chemin tracé en marchant : sommets enregistrés avec la ligne (positions successives), pas des points du projet
+      const pts = Array.isArray(s.track) && s.track.length
+        ? s.track.map((v, i) => enrich({ id: `${s.id}_${i}`, name: '', kind: 'track', type_code: s.type_code, ...v }, sys))
+        : s.vertices.map(id => byId.get(id)).filter(Boolean);
       const closed = s.kind === 'polygon';
       if (pts.length < (closed ? 3 : 2)) return null;
       const m = global.Projection.measureLine(pts, closed);
@@ -115,7 +119,7 @@
     const points = project.points.map(p => enrich(p, sys));
     const tombs = tombsOf(points, sys);
     const cim = points.some(isCim);
-    const shapes = [...shapesOf(project, points), ...tombs];
+    const shapes = [...shapesOf(project, points, sys), ...tombs];
     // L'export OpenStreetMap lit les valeurs françaises (matériau…) : pas de traduction pour lui
     if (!(opts && opts.raw)) { points.forEach(localize); shapes.forEach(localize); }
     return { sys, points, shapes, tombs, cim };
@@ -799,7 +803,13 @@
   const OSM_SHAPE_TAGS = {
     line: {
       TOPO_BORDURE: { barrier: 'kerb' }, TOPO_CLOTURE: { barrier: 'fence' }, TOPO_ANGLE_MUR: { barrier: 'wall' },
-      VEG_HAIE: { barrier: 'hedge' }, VEG_ALIGNEMENT: { natural: 'tree_row' }
+      VEG_HAIE: { barrier: 'hedge' }, VEG_ALIGNEMENT: { natural: 'tree_row' },
+      OSM_SENTIER: { highway: 'path' }, OSM_CHEMIN_AGRI: { highway: 'track' }, OSM_CHEMIN_PIETON: { highway: 'footway' },
+      OSM_TROTTOIR: { highway: 'footway', footway: 'sidewalk' }, OSM_ESCALIER: { highway: 'steps' },
+      OSM_PISTE_CYCLABLE: { highway: 'cycleway' }, OSM_VOIE_VERTE: { highway: 'path', foot: 'designated', bicycle: 'designated', segregated: 'no' },
+      OSM_RUE_PIETONNE: { highway: 'pedestrian' }, OSM_SERVICE: { highway: 'service' }, OSM_ALLEE_PARKING: { highway: 'service', service: 'parking_aisle' },
+      OSM_RUE: { highway: 'residential' }, OSM_ROUTE: { highway: 'unclassified' },
+      OSM_FOSSE: { waterway: 'ditch' }, OSM_RUISSEAU: { waterway: 'stream' }
     },
     polygon: {
       TOPO_ANGLE_BATI: { building: 'yes' }, TOPO_ANGLE_MUR: { building: 'yes' }, TOPO_CLOTURE: { barrier: 'fence' },
@@ -812,6 +822,12 @@
       OSM_PETANQUE: { leisure: 'pitch', sport: 'boules' }, OSM_SKATE: { leisure: 'pitch', sport: 'skateboard' }, ELEC_TRANSFO: { power: 'substation', substation: 'minor_distribution' }
     }
   };
+  // Valeurs des attributs de chemin vers OSM
+  const OSM_SURFACE = { 'Enrobé': 'asphalt', 'Béton': 'concrete', 'Pavés': 'sett', 'Dalles': 'paving_stones', 'Gravier': 'gravel', 'Gravillons compactés': 'compacted',
+    'Terre': 'dirt', 'Herbe': 'grass', 'Sable': 'sand', 'Rocher': 'rock', 'Bois': 'wood', 'Non revêtu': 'unpaved' };
+  const OSM_ACCESS = { 'Public': 'yes', 'Riverains': 'destination', 'Agricole ou forestier': 'agricultural;forestry', 'Privé': 'private', 'Interdit': 'no' };
+  const OSM_SAC = { 'Randonnée facile': 'hiking', 'Montagne': 'mountain_hiking', 'Montagne exigeante': 'demanding_mountain_hiking', 'Alpine': 'alpine_hiking',
+    'Alpine difficile': 'demanding_alpine_hiking', 'Alpine très difficile': 'difficult_alpine_hiking' };
   const OSM_MATERIAL = { 'Fonte': 'cast_iron', 'Béton': 'concrete', 'PVC': 'plastic', 'PEHD': 'plastic', 'Acier': 'steel', 'Bois': 'wood', 'Grès': 'stoneware' };
 
   /** « clé=valeur ; clé=valeur » (séparateurs ; , ou retour à la ligne) saisi par l'utilisateur. */
@@ -833,6 +849,17 @@
     if (num(o.hauteur) > 0) tags.height = String(num(o.hauteur));
     if (num(o.circonference) > 0) tags.circumference = (num(o.circonference) / 100).toFixed(2);
     if (num(o.houppier) > 0) tags.diameter_crown = String(num(o.houppier));
+    if (o.voie_nom) tags.name = String(o.voie_nom);
+    if (o.voie_surface && OSM_SURFACE[o.voie_surface]) tags.surface = OSM_SURFACE[o.voie_surface];
+    if (num(o.voie_largeur) > 0) tags.width = String(num(o.voie_largeur));
+    const grade = /^([1-5])/.exec(String(o.voie_tracktype || ''));
+    if (grade && tags.highway === 'track') tags.tracktype = `grade${grade[1]}`;
+    if (o.voie_acces) {
+      const acc = OSM_ACCESS[o.voie_acces];
+      if (acc === 'agricultural;forestry') { tags.motor_vehicle = 'agricultural;forestry'; } else if (acc) tags.access = acc;
+    }
+    if (o.voie_eclairage) tags.lit = o.voie_eclairage === 'Oui' ? 'yes' : 'no';
+    if (o.voie_difficulte && OSM_SAC[o.voie_difficulte]) tags.sac_scale = OSM_SAC[o.voie_difficulte];
     parseOsmTags(o.osm_tag).forEach(([k, v]) => { tags[k] = v; });
     if (tags.man_made === 'survey_point' && isNum(z)) { tags.ele = z.toFixed(3); tags['ele:datum'] = 'NGF-IGN69'; }
     return tags;
@@ -852,11 +879,11 @@
       nodes.push({ id, lat: p.lat, lon: p.lon, tags });
       return id;
     };
-    let skippedPoints = 0, skippedShapes = 0;
+    let skippedShapes = 0;
     meas.forEach(p => {
       const base = OSM_TAGS[p.type_code] || (p.osm_tag ? {} : null);
       const tags = base && osmTags(base, p, p.z);
-      if (tags && Object.keys(tags).length) nodeOf(p, tags); else skippedPoints++;
+      if (tags && Object.keys(tags).length) nodeOf(p, tags);
     });
     const ways = [];
     shapes.filter(s => !s.tomb).forEach(s => {
@@ -877,6 +904,8 @@
       out.push(`  <way id="${w.id}" action="modify" visible="true">`, ...w.refs.map(r => `    <nd ref="${r}"/>`), ...tagXml(w.tags, '    '), '  </way>');
     });
     out.push('</osm>', '');
+    // Points sans équivalent OSM et qui ne sont pas non plus sommets d'un chemin ou d'une surface exportés
+    const skippedPoints = meas.filter(p => !ids.has(p.id)).length;
     return { text: out.join('\n'), stats: { nodes: nodes.filter(n => n.tags).length, ways: ways.length, skippedPoints, skippedShapes } };
   }
   const osm = (project, opts) => osmBuild(project, opts).text;

@@ -493,3 +493,6 @@ dialog#dlgTombe #btnDtPhoto { flex: 1 1 100%; height: 48px; }
 .cfg-fold[open] > summary { border-bottom: 1px solid var(--line); background: #f8fafc; }
 .cfg-fold > .fold-body { padding: 12px 14px 14px; }
 .fold-stack > .cfg-fold { margin-bottom: 12px; }
+
+/* Chemin OpenStreetMap : relier les points */
+.dock .dock-chemin { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
