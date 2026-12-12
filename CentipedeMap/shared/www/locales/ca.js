@@ -1300,5 +1300,7 @@ I18N.add('ca', {
  "Relier les points en chemin": "Unir els punts en un camí",
  "Mesure les points du chemin un par un, ou touche des points déjà mesurés, puis « Terminer »": "Mesura els punts del camí un per un, o toca punts ja mesurats, i després «Acabar»",
  "Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap": "Consell: tria un tipus «camins i vies» per a l’exportació OpenStreetMap",
- "Pas de position": "Sense posició"
+ "Pas de position": "Sense posició",
+ "ISOXML (terminal agricole, ISO 11783)": "ISOXML (terminal agrícola, ISO 11783)",
+ "ISOXML : {0} points, {1} surfaces, {2} lignes · décompresser le dossier TASKDATA à la racine de la clé USB du terminal": "ISOXML: {0} punts, {1} superfícies, {2} línies · descomprimeix la carpeta TASKDATA a l’arrel de la memòria USB del terminal"
 });

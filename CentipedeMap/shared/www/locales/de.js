@@ -1300,5 +1300,7 @@ I18N.add('de', {
  "Relier les points en chemin": "Punkte zu einem Weg verbinden",
  "Mesure les points du chemin un par un, ou touche des points déjà mesurés, puis « Terminer »": "Miss die Wegpunkte nacheinander oder tippe bereits gemessene Punkte an, dann „Fertig“",
  "Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap": "Tipp: wähle einen Typ „Wege und Straßen“ für den OpenStreetMap-Export",
- "Pas de position": "Keine Position"
+ "Pas de position": "Keine Position",
+ "ISOXML (terminal agricole, ISO 11783)": "ISOXML (Landmaschinen-Terminal, ISO 11783)",
+ "ISOXML : {0} points, {1} surfaces, {2} lignes · décompresser le dossier TASKDATA à la racine de la clé USB du terminal": "ISOXML: {0} Punkte, {1} Flächen, {2} Linien · den Ordner TASKDATA ins Hauptverzeichnis des USB-Sticks des Terminals entpacken"
 });

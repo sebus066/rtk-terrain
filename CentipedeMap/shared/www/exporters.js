@@ -910,6 +910,69 @@
   }
   const osm = (project, opts) => osmBuild(project, opts).text;
 
+  // ---------- ISOXML (ISO 11783-10, TASKDATA pour terminal agricole) ----------
+  // Un parcellaire (PFD) par projet : surfaces en polygones (PLN), lignes en LineString (LSG), points en PNT.
+  // Coordonnées WGS 84 en degrés décimaux, altitude ellipsoïdale au sol en millimètres.
+  const ISO_PLN = { TOPO_ANGLE_BATI: 4, TOPO_ANGLE_MUR: 4, ELEC_TRANSFO: 4, VEG_ZONE_HUMIDE: 3, VEG_HAIE: 12, VEG_ALIGNEMENT: 12,
+    VEG_BOIS: 6, VEG_ARBRE: 6, OSM_CARRIERE: 6, OSM_MINE_TERRIL: 6 };
+  const ISO_LSG = { TOPO_CLOTURE: 7, TOPO_ANGLE_MUR: 7, VEG_HAIE: 7, OSM_FOSSE: 6, OSM_RUISSEAU: 6 };
+  const ISO_PNT_OTHER = ['TOPO_POINT', 'TOPO_REPERE', 'TOPO_BORNE', 'DIV_AUTRE'];
+  const ISO_PNT_ACCESS = ['OSM_PORTAIL', 'OSM_BARRIERE'];
+  function isoxmlBuild(project, opts) {
+    const { points, shapes } = all(project, { ...opts, raw: true });
+    const des = t => xml(String(t || '').slice(0, 32));
+    const coord = v => v.toFixed(9);
+    const up = p => {
+      const h = isNum(p.h_ellips) ? p.h_ellips - (isNum(p.h_antenne) ? p.h_antenne : 0) : null;
+      return h === null ? '' : ` E="${Math.round(h * 1000)}"`;
+    };
+    let pntId = 0;
+    const pnt = (p, type, name, ind) => {
+      pntId++;
+      const acc = isNum(p.h_acc) ? ` H="${p.h_acc.toFixed(3)}"` : '';
+      const vacc = isNum(p.v_acc) ? ` I="${p.v_acc.toFixed(3)}"` : '';
+      return `${ind}<PNT A="${type}"${name ? ` B="${des(name)}"` : ''} C="${coord(p.lat)}" D="${coord(p.lon)}"${up(p)} G="PNT${pntId}"${acc}${vacc}/>`;
+    };
+    const out = [];
+    const meas = measures(points);
+    meas.forEach(p => {
+      const grp = (global.PointTypes.BUILTIN.find(t => t.code === p.type_code) || {}).group;
+      const type = p.saisi || ISO_PNT_OTHER.includes(p.type_code) || grp === 'OSM_VOIE' ? 2 : ISO_PNT_ACCESS.includes(p.type_code) ? 3 : 5;
+      out.push(pnt(p, type, `${p.name} ${p.type || ''}`.trim(), '    '));
+    });
+    let area = 0, plnId = 0, lsgId = 0, nPln = 0, nLsg = 0;
+    const plns = [], lsgs = [];
+    shapes.filter(s => !s.tomb).forEach(s => {
+      const name = `${s.name} ${s.type || ''}`.trim();
+      if (s.closed) {
+        const type = ISO_PLN[s.type_code] || 1;
+        const a = isNum(s.surface_m2) ? Math.round(s.surface_m2) : 0;
+        if (type === 1) area += a;
+        const ring = [...s.pts, s.pts[0]];
+        plns.push(`    <PLN A="${type}" B="${des(name)}" C="${a}" E="PLN${++plnId}">`,
+          `      <LSG A="1" F="LSG${++lsgId}">`, ...ring.map(p => pnt(p, 2, '', '        ')), '      </LSG>', '    </PLN>');
+        nPln++;
+      } else {
+        const type = ISO_LSG[s.type_code] || 8;
+        const w = Number(String((s.attrs && s.attrs.voie_largeur) ?? '').replace(',', '.'));
+        const width = Number.isFinite(w) && w > 0 ? ` C="${Math.round(w * 1000)}"` : '';
+        const len = isNum(s.longueur_m) ? ` D="${Math.round(s.longueur_m)}"` : '';
+        lsgs.push(`    <LSG A="${type}" B="${des(name)}"${width}${len} F="LSG${++lsgId}">`, ...s.pts.map(p => pnt(p, 2, '', '      ')), '    </LSG>');
+        nLsg++;
+      }
+    });
+    const text = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<ISO11783_TaskData VersionMajor="4" VersionMinor="3" ManagementSoftwareManufacturer="RTK Terrain" DataTransferOrigin="1">',
+      `  <PFD A="PFD1" C="${des(project.name || 'Parcelle')}" D="${area}">`,
+      ...plns, ...lsgs, ...out,
+      '  </PFD>',
+      '</ISO11783_TaskData>', ''
+    ].join('\n');
+    return { text, stats: { points: meas.length, polygons: nPln, lines: nLsg } };
+  }
+  const isoxml = (project, opts) => zip([['TASKDATA/TASKDATA.XML', utf8.encode(isoxmlBuild(project, opts).text)]]);
+
   // « projected » : le format utilise le système de coordonnées choisi (ajouté au nom du fichier)
   const FORMATS = {
     shp: { ext: 'zip', mime: 'application/zip', build: shapefile, projected: true, label: 'Shapefile' },
@@ -919,7 +982,8 @@
     geojson: { ext: 'geojson', mime: 'application/geo+json', build: geojson, label: 'GeoJSON' },
     kml: { ext: 'kml', mime: 'application/vnd.google-earth.kml+xml', build: kml, label: 'KML' },
     gpx: { ext: 'gpx', mime: 'application/gpx+xml', build: gpx, label: 'GPX' },
-    osm: { ext: 'osm', mime: 'application/xml', build: osm, label: 'OpenStreetMap (JOSM)' }
+    osm: { ext: 'osm', mime: 'application/xml', build: osm, label: 'OpenStreetMap (JOSM)' },
+    isoxml: { ext: 'isoxml.zip', mime: 'application/zip', build: isoxml, label: 'ISOXML' }
   };
 
   /** Dossier complet pour QGIS : Shapefile, GeoJSON, CSV, DXF, GML et photos (chemins relatifs de la colonne « photos »). */
@@ -937,5 +1001,5 @@
     ]);
   }
 
-  global.Exporters = { FORMATS, systemFor, complete, zip, osmBuild, OSM_TAGS,shapesOf: (project, opts) => all(project, opts).shapes, enrichAll: (project, opts) => all(project, opts) };
+  global.Exporters = { FORMATS, systemFor, complete, zip, osmBuild, isoxmlBuild, OSM_TAGS,shapesOf: (project, opts) => all(project, opts).shapes, enrichAll: (project, opts) => all(project, opts) };
 })(window);

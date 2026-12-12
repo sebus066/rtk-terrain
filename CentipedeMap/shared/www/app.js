@@ -1936,6 +1936,12 @@
           (skipped ? ` · ${skipped} sans équivalent OSM laissés de côté` : '') + ' · à ouvrir dans JOSM et vérifier avant l’envoi', 7000);
         return;
       }
+      if (btn.dataset.export === 'isoxml') {
+        const st = Exporters.isoxmlBuild(p, { crs: cfg.exportCrs }).stats;
+        saveFile(`${slug}_ISOXML.zip`, format.mime, format.build(p, { crs: cfg.exportCrs }));
+        toast(`ISOXML : ${st.points} points, ${st.polygons} surfaces, ${st.lines} lignes · décompresser le dossier TASKDATA à la racine de la clé USB du terminal`, 8000);
+        return;
+      }
       saveFile(`${slug}${suffix}.${format.ext}`, format.mime, format.build(p, { crs: cfg.exportCrs }));
       toast(`Export ${format.label} : ${p.points.length} points`);
     });
