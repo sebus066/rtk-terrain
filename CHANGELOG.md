@@ -4,6 +4,14 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.8] · 12 décembre 2026
+
+### Nouveau : export ISOXML pour terminal agricole
+- **Export ISOXML** (ISO 11783-10) : bouton « ISOXML (terminal agricole, ISO 11783) » dans Points › Exporter le projet. Un ZIP avec `TASKDATA/TASKDATA.XML`, à décompresser à la racine de la clé USB du terminal.
+- Le projet devient une parcelle. Les surfaces deviennent des polygones (limite de parcelle, haie en brise-vent, bois, zone humide…), les lignes des tracés avec leur largeur et leur longueur (clôture, fossé en drainage…).
+- Les points deviennent des obstacles (poteaux, regards, arbres…), des accès (portails, barrières) ou des points « autre » (points topo, bornes, points saisis, points de chemin).
+- Coordonnées WGS 84, altitude au sol en millimètres, précisions horizontale et verticale.
+
 ## [1.3.7] · 11 décembre 2026
 
 ### Nouveau : chemins pour OpenStreetMap
