@@ -67,9 +67,7 @@
     <td align="center"><img src="docs/captures/05_export.png" width="230" alt="Formats d'export"><br><b>Exports</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/captures/07_cimetiere.png" width="230" alt="Tombes colorées selon l'occupation"><br><b>Cimetière</b></td>
-    <td align="center"><img src="docs/captures/08_places_libres.png" width="230" alt="Emplacements libres calculés entre les carrés"><br><b>Places disponibles</b></td>
-    <td align="center"><img src="docs/captures/09_outils_cimetiere.png" width="230" alt="Gabarit de tombe et tableau des concessions"><br><b>Outils cimetière</b></td>
+    <td align="center" colspan="3"><img src="docs/captures/07_cimetiere.png" width="230" alt="Tombes colorées selon l'occupation"><br><b>Relevé de cimetière</b></td>
   </tr>
 </table>
 
@@ -80,7 +78,7 @@ flowchart LR
     SAT["🛰️ Satellites<br>GPS · Galileo · GLONASS · BeiDou"] --> REC["📡 Récepteur UM980<br>sur la canne"]
     NET["🌐 Base Centipède<br>NTRIP"] -- "corrections RTCM" --> APP
     REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · Mac · Windows · Linux"]
-    APP --> OUT["🗂️ Exports<br>QGIS · DXF · OSM · PDF"]
+    APP --> OUT["🗂️ Exports<br>QGIS · DXF · OSM · ISOXML · PDF"]
 ```
 
 Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP, attends le **RTK fixe** et mesure tes points sur la carte IGN.
@@ -128,13 +126,17 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 </td>
     <td width="50%" valign="top">
 
-### ⚱️ Cimetière
-- Sépultures (tombe, caveau, cavurne, columbarium…) numérotées carré / rang / numéro.
-- Tombe mesurée par ses angles, ou à croix seule en un point.
+### ⚱️ Cimetière (relevé)
+RTK Terrain fait le **relevé** du cimetière ; la gestion se fait dans un logiciel à part, sur ordinateur.
+- 14 types : tombe, tombe à croix seule, caveau, cavurne, columbarium, ossuaire, jardin du souvenir, emplacement libre, limite de carré, allée, mur, portail, point d'eau, monument.
+- **Carrés** : « Tracer un carré » en mesurant ses angles, puis « Valider le carré ».
+- **Tombes** mesurées par leurs angles, ou à croix seule en un point, dessinées avec le gabarit d'une tombe standard (saisi à la main ou calculé depuis les tombes déjà levées).
+- **Croix seule** : recalage automatique sur la tombe voisine, ou orientation à la main (retourner, ¼ de tour, ± 5°, angle en degrés, ou en visant sur la carte).
+- **Fiche de la tombe** : carré, rang, numéro, occupation (occupée, libre, réservée, à reprendre), type et durée de concession, échéance, places, état, matériau, n° de concession du registre, photos. Les tombes sont colorées sur la carte selon l'occupation.
+- Barre du bas pour enchaîner les tombes : carré / rang / numéro proposé, **Rang +1**, **Orienter**.
 - Point déporté au ruban, sous les arbres ou contre un mur.
-- Croix seule orientable à la main (au degré près, ou en visant sur la carte).
-- Contours des tombes dans les exports.
-- Envoi du relevé à l’ordinateur (Drive, courriel, Quick Share, câble USB) : la gestion du cimetière (places disponibles, numérotation, concessions, rapport) se fait dans un logiciel à part.
+- Contours des tombes dans les exports (Shapefile, DXF, GeoJSON…).
+- **Envoyer à l'ordinateur** (Drive, courriel, Quick Share, câble USB) : places disponibles, numérotation automatique, tableau des concessions, reprises et rapport du cimetière se font dans le logiciel de gestion. RTK Terrain ne demande pas les noms des défunts : ils restent dans le registre de la mairie, reliés par le numéro.
 
 ### 🎯 Implantation et contrôle
 - Guidage vers un point avec distance, direction et bips.
@@ -145,7 +147,7 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
 - **Export** : Shapefile, GML, DXF, CSV, GeoJSON, KML, GPX.
 - Fichier OpenStreetMap pour JOSM : points et chemins avec leurs étiquettes (`highway`, `surface`, `tracktype`, `name`…).
 - **ISOXML** (ISO 11783-10) pour terminal agricole : dossier `TASKDATA` avec parcelle, limites, lignes et obstacles.
-- Dossier complet avec photos, rapport de levé PDF.
+- Dossier complet avec photos, rapport de levé PDF (coordonnées au format choisi dans Mesurer).
 
 ### 🗺️ Cartes
 - Fonds IGN et OpenStreetMap, enregistrables hors connexion.
