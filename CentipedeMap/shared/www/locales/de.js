@@ -1302,5 +1302,8 @@ I18N.add('de', {
  "Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap": "Tipp: wähle einen Typ „Wege und Straßen“ für den OpenStreetMap-Export",
  "Pas de position": "Keine Position",
  "ISOXML (terminal agricole, ISO 11783)": "ISOXML (Landmaschinen-Terminal, ISO 11783)",
- "ISOXML : {0} points, {1} surfaces, {2} lignes · décompresser le dossier TASKDATA à la racine de la clé USB du terminal": "ISOXML: {0} Punkte, {1} Flächen, {2} Linien · den Ordner TASKDATA ins Hauptverzeichnis des USB-Sticks des Terminals entpacken"
+ "ISOXML : {0} points, {1} surfaces, {2} lignes · décompresser le dossier TASKDATA à la racine de la clé USB du terminal": "ISOXML: {0} Punkte, {1} Flächen, {2} Linien · den Ordner TASKDATA ins Hauptverzeichnis des USB-Sticks des Terminals entpacken",
+ "WGS 84 / RGF93, latitude et longitude (degrés décimaux)": "WGS 84 / RGF93, Breite und Länge (Dezimalgrad)",
+ "WGS 84 / RGF93, latitude et longitude (degrés minutes secondes)": "WGS 84 / RGF93, Breite und Länge (Grad Minuten Sekunden)",
+ "WGS 84 / RGF93, latitude et longitude (degrés minutes décimales)": "WGS 84 / RGF93, Breite und Länge (Grad Dezimalminuten)",
 });

@@ -1574,6 +1574,22 @@
 
   async function buildReport(p) {
     const enriched = window.Exporters.enrichAll(p, { crs: 'l93' });
+    // Coordonnées du tableau : format d'affichage choisi dans Mesurer (le plan reste en mètres).
+    const fmt = CM.cfg.coordFmt || 'dd';
+    const geo = ['dd', 'dms', 'dm'].includes(fmt);
+    const ccSys = fmt === 'cc' ? window.Exporters.systemFor(p, 'cc') : null;
+    const ccPts = ccSys ? window.Exporters.enrichAll(p, { crs: 'cc' }).points.filter(q => q.kind !== 'track') : null;
+    const sysLabel = geo ? `WGS 84 / RGF93, latitude et longitude (${fmt === 'dd' ? 'degrés décimaux' : fmt === 'dms' ? 'degrés minutes secondes' : 'degrés minutes décimales'})`
+      : ccSys ? `RGF93 v1 / CC${ccSys.epsg - 3900} (EPSG:${ccSys.epsg})` : 'RGF93 v1 / Lambert 93 (EPSG:2154)';
+    const colA = geo ? 'Latitude' : 'E (m)', colB = geo ? 'Longitude' : 'N (m)';
+    const coordCells = (q, i) => {
+      if (geo) {
+        const [la, lo] = fmt === 'dd' ? [q.lat.toFixed(8), q.lon.toFixed(8)] : window.Coords.format(q.lat, q.lon, fmt).split(/\s{2,}/);
+        return `<td class="n">${esc(la)}</td><td class="n">${esc(lo)}</td>`;
+      }
+      const r = ccPts ? ccPts[i] : q;
+      return `<td class="n">${r.x.toFixed(3)}</td><td class="n">${r.y.toFixed(3)}</td>`;
+    };
     const pts = enriched.points.filter(q => q.kind !== 'track');
     const trk = enriched.points.filter(q => q.kind === 'track');
     const n = pts.length;
@@ -1585,7 +1601,7 @@
     const poles = [...new Set(pts.map(q => (typeof q.h_antenne === 'number' ? q.h_antenne.toFixed(3) : 'non renseignée')))];
     const f3 = v => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
     const attrStr = q => ['etat', 'materiau', 'diametre', 'dimension', 'profondeur', 'proprietaire'].filter(k => q[k] !== null && q[k] !== undefined).map(k => esc(q[k])).join(', ');
-    const rows = pts.map(q => `<tr><td>${esc(q.name)}</td><td>${esc(q.type)}</td><td class="n">${q.x.toFixed(3)}</td><td class="n">${q.y.toFixed(3)}</td>` +
+    const rows = pts.map((q, i) => `<tr><td>${esc(q.name)}</td><td>${esc(q.type)}</td>${coordCells(q, i)}` +
       `<td class="n">${f3(q.z)}</td><td class="n">${f3(q.h_acc)}</td><td class="n">${f3(q.v_acc)}</td><td>${esc(q.fix)}</td><td class="n">${q.epochs || 1}</td>` +
       `<td class="n">${f3(q.h_antenne)}</td><td>${q.created ? new Date(q.created).toLocaleString(I18N.locale) : ''}</td><td>${attrStr(q)}${q.notes ? `${attrStr(q) ? ' — ' : ''}${esc(q.notes)}` : ''}</td></tr>`).join('');
     const ctl = (p.controls || []).map(c => `<tr><td>${esc(c.name)}</td><td>${new Date(c.created).toLocaleString(I18N.locale)}</td><td class="n">${signed(c.dE)}</td><td class="n">${signed(c.dN)}</td>` +
@@ -1626,7 +1642,7 @@
         <tr><td>Récepteur</td><td>${CM.cfg.receiver === 'unicore' ? 'Unicore UM980 / UM98x' : 'Récepteur GNSS RTK (NMEA)'}</td></tr>
         <tr><td>Correction RTK</td><td>${CM.cfg.ntripOn ? `NTRIP ${esc(CM.cfg.ntripHost)}, point de montage ${esc(CM.cfg.ntripMount)}${/crtk\.net/i.test(CM.cfg.ntripHost) ? ' (réseau Centipède)' : ''}` : 'aucune'}</td></tr>
         <tr><td>Stations de référence</td><td>${stations.length ? stations.map(esc).join(', ') : '—'}</td></tr>
-        <tr><td>Système de coordonnées</td><td>RGF93 v1 / Lambert 93 (EPSG:2154)</td></tr>
+        <tr><td>Système de coordonnées</td><td>${esc(sysLabel)}</td></tr>
         <tr><td>Altitudes</td><td>NGF-IGN69, grille RAF20 de l’IGN, au sol (hauteur de canne déduite)</td></tr>
         <tr><td>Hauteur(s) de canne</td><td>${poles.map(esc).join(' ; ')} m</td></tr>
         <tr><td>Contrôles sur repère</td><td>${(p.controls || []).length || 'aucun'}</td></tr>
@@ -1635,7 +1651,7 @@
       ${ctl ? `<h2>Contrôles sur repères connus</h2><table><tr><th>Repère</th><th>Date</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th><th>Fix</th><th>Époques</th><th>Résultat</th></tr>${ctl}</table>
         <p class="note">Écart = mesuré − connu. Conforme : écart plan ≤ 3 cm et écart Z ≤ 5 cm.</p>` : ''}
       <h2>Points</h2>
-      <table><tr><th>Nom</th><th>Type</th><th>E (m)</th><th>N (m)</th><th>Z IGN69 (m)</th><th>Préc. H</th><th>Préc. V</th><th>Fix</th><th>Ép.</th><th>Canne</th><th>Date</th><th>Attributs / remarque</th></tr>${rows}</table>
+      <table><tr><th>Nom</th><th>Type</th><th>${colA}</th><th>${colB}</th><th>Z IGN69 (m)</th><th>Préc. H</th><th>Préc. V</th><th>Fix</th><th>Ép.</th><th>Canne</th><th>Date</th><th>Attributs / remarque</th></tr>${rows}</table>
       ${shapes ? `<h2>Lignes et surfaces</h2><table><tr><th>Nom</th><th>Nature</th><th>Type</th><th>Sommets</th><th>Longueur (m)</th><th>Surface (m²)</th><th>Périmètre (m)</th></tr>${shapes}</table>` : ''}
       ${staked ? `<h2>Implantations</h2><table><tr><th>Point mesuré</th><th>Point théorique</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th></tr>${staked}</table>` : ''}
       ${photosHtml ? `<h2>Photos</h2><div class="photos">${photosHtml}</div>` : ''}

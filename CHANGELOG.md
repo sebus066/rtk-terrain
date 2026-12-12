@@ -4,6 +4,11 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.9] · 12 décembre 2026
+
+### Corrigé
+- **Rapport de levé** : le tableau des points suit maintenant le format choisi dans Mesurer › Format des coordonnées (degrés décimaux, degrés minutes secondes, degrés minutes décimales, Lambert 93 ou CC). Avant, il était toujours en Lambert 93. La ligne « Système de coordonnées » de la synthèse indique le système utilisé. Le plan reste dessiné en mètres.
+
 ## [1.3.8] · 12 décembre 2026
 
 ### Nouveau : export ISOXML pour terminal agricole
