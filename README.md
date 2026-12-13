@@ -24,6 +24,12 @@
 </p>
 
 <p align="center">
+  <a href="https://discord.gg/J88tUqK9n"><img src="https://img.shields.io/badge/Rejoindre-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Rejoindre le Discord RTK Terrain" height="38"></a>
+  &nbsp;
+  <a href="https://t.me/+7g6-rtQT4fhlMjA0"><img src="https://img.shields.io/badge/Rejoindre-Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Rejoindre le groupe Telegram RTK Terrain" height="38"></a>
+</p>
+
+<p align="center">
   <a href="docs/guide-premier-leve.md">🚀 Premier levé en 5 minutes</a> &nbsp;·&nbsp;
   <a href="docs/Notice_RTK_Terrain_1.3.9.pdf">📘 Notice détaillée (PDF)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📝 Nouveautés</a> &nbsp;·&nbsp;
@@ -352,6 +358,15 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 - **Navigateur** : ouvre `CentipedeMap/shared/www/index.html`.
 
 </details>
+
+## 💬 Communauté
+
+Une question, un retour terrain, une idée ? Rejoins la communauté RTK Terrain :
+
+- 🎮 **Discord** : [discord.gg/J88tUqK9n](https://discord.gg/J88tUqK9n)
+- ✈️ **Telegram** : [rejoindre le groupe](https://t.me/+7g6-rtQT4fhlMjA0)
+
+Pour un bug, le plus efficace reste d'[ouvrir un ticket](https://github.com/sebus066/rtk-terrain/issues/new/choose) ici.
 
 ## ⚠️ Avertissement
 
