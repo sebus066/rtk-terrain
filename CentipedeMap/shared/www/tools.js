@@ -1629,7 +1629,7 @@
       .kv td:first-child { width: 38%; background: #f8fafc; font-weight: 600; }
       .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } figure { margin: 0; break-inside: avoid; }
       figure img { width: 100%; height: 150px; object-fit: cover; border: 1px solid #cbd5e1; } figcaption { font-size: 10px; color: #475569; }
-      tr { break-inside: avoid; } .note { color: #475569; font-size: 10px; }
+      tr { break-inside: avoid; } thead { display: table-header-group; } .pts { break-before: page; } .pts h2 { margin-top: 0; break-after: avoid; } .note { color: #475569; font-size: 10px; }
     </style></head><body>
       <h1>Rapport de levé GNSS RTK</h1>
       <div class="sub">Projet « ${esc(p.name)} » · édité le ${new Date().toLocaleString(I18N.locale)} avec ${esc(CM.APP_NAME)}</div>
@@ -1650,8 +1650,8 @@
       <h2>Plan</h2>${planSvg(p, enriched)}
       ${ctl ? `<h2>Contrôles sur repères connus</h2><table><tr><th>Repère</th><th>Date</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th><th>Fix</th><th>Époques</th><th>Résultat</th></tr>${ctl}</table>
         <p class="note">Écart = mesuré − connu. Conforme : écart plan ≤ 3 cm et écart Z ≤ 5 cm.</p>` : ''}
-      <h2>Points</h2>
-      <table><tr><th>Nom</th><th>Type</th><th>${colA}</th><th>${colB}</th><th>Z IGN69 (m)</th><th>Préc. H</th><th>Préc. V</th><th>Fix</th><th>Ép.</th><th>Canne</th><th>Date</th><th>Attributs / remarque</th></tr>${rows}</table>
+      <section class="pts"><h2>Points</h2>
+      <table><thead><tr><th>Nom</th><th>Type</th><th>${colA}</th><th>${colB}</th><th>Z IGN69 (m)</th><th>Préc. H</th><th>Préc. V</th><th>Fix</th><th>Ép.</th><th>Canne</th><th>Date</th><th>Attributs / remarque</th></tr></thead><tbody>${rows}</tbody></table></section>
       ${shapes ? `<h2>Lignes et surfaces</h2><table><tr><th>Nom</th><th>Nature</th><th>Type</th><th>Sommets</th><th>Longueur (m)</th><th>Surface (m²)</th><th>Périmètre (m)</th></tr>${shapes}</table>` : ''}
       ${staked ? `<h2>Implantations</h2><table><tr><th>Point mesuré</th><th>Point théorique</th><th>ΔE (m)</th><th>ΔN (m)</th><th>Écart plan (m)</th><th>ΔZ (m)</th></tr>${staked}</table>` : ''}
       ${photosHtml ? `<h2>Photos</h2><div class="photos">${photosHtml}</div>` : ''}
