@@ -4,6 +4,11 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.10] · 14 décembre 2026
+
+### Corrigé
+- **Rapport de levé** : le tableau des points commence toujours en haut d'une nouvelle page. Avant, il démarrait en bas de la première page, sous le plan, et se coupait, même avec quelques points. Le titre « Points » reste avec le tableau, et l'en-tête des colonnes se répète en haut de chaque page.
+
 ## [1.3.9] · 12 décembre 2026
 
 ### Corrigé
