@@ -87,6 +87,7 @@
     $('tcpBox').classList.toggle('hidden', v !== 'tcp');
     $('btBox').classList.toggle('hidden', v !== 'bt');
     $('unicoreBox').classList.toggle('hidden', $('receiver').value !== 'unicore');
+    ['zenithBox', 'btnZenithBt', 'btnCorrZenith'].forEach(id => $(id).classList.toggle('hidden', $('receiver').value !== 'zenith60'));
   }
 
   // ---------- Carte ----------
@@ -831,6 +832,23 @@
     }
   }
 
+  // Correction reçue mais jamais appliquée : le récepteur reste en GPS simple, sans âge de correction
+  const CORR_UNUSED_S = 60;
+  let corrUnusedTicks = 0;
+  function checkCorrUse(fresh) {
+    const g = live.gga;
+    const flowing = sys.module === 'on' && sys.source !== 'demo' && sys.ntrip.state === 'streaming' && rtcmStats.valid > 0;
+    if (!flowing || (fresh && g && (g.fixQ > 1 || g.ageDiff))) corrUnusedTicks = 0;
+    else if (fresh && g && g.fixQ === 1) corrUnusedTicks++;
+    const on = corrUnusedTicks >= CORR_UNUSED_S;
+    $('corrUnused').classList.toggle('hidden', !on);
+    if (!on) return;
+    $('corrUnusedText').textContent = cfg.receiver === 'zenith60'
+      ? 'Dans les réglages de l’antenne, RTK Data Source doit être sur Bluetooth et Working Mode sur RTK Rover.'
+      : 'Vérifie que le récepteur est en mode rover, que son entrée RTCM 3 est active sur cette liaison, que le ciel est dégagé et que la base n’est pas trop loin.';
+    if (corrUnusedTicks === CORR_UNUSED_S) toast('Correction reçue mais non utilisée : voir Position › Voyants');
+  }
+
   function tick() {
     const now = Date.now();
     sys.hz = sys.count;
@@ -843,6 +861,7 @@
     }
     renderLive(now);
     renderLeds(now);
+    checkCorrUse(fresh);
     renderStatus(now);
     if (capture && capture.samples.length === 0 && now - capture.startedAt > 10000) {
       const why = !sys.lastNmeaAt || now - sys.lastNmeaAt > STALE_MS
@@ -1398,10 +1417,34 @@
     list.forEach(d => sel.add(new Option(d.name, d.id)));
     if (list.some(d => d.id === cfg.btDevice)) sel.value = cfg.btDevice;
     else if (cfg.btDevice) { sel.add(new Option('Module mémorisé', cfg.btDevice)); sel.value = cfg.btDevice; }
+    // Premier choix : une Zenith60 visible passe devant les autres appareils appairés
+    if (!cfg.btDevice) { const z = list.find(d => ZENITH60.test(d.name)); if (z) sel.value = z.id; }
     $('btMsg').textContent = payload.text || '';
+    detectReceiver();
   }
+  // Nom Bluetooth de l'antenne GeoMax : son numéro de série (Z60…) ou son modèle
+  const ZENITH60 = /^\s*(z60|(geomax\s*)?zenith[\s_-]*60)/i;
+  /** Choisit le profil Zenith60 d'après le nom Bluetooth, une seule fois par antenne (le choix manuel reste prioritaire). */
+  function detectReceiver() {
+    const sel = $('btDevice'), o = sel.selectedOptions[0];
+    if ($('source').value !== 'bt' || !o || !ZENITH60.test(o.textContent) || cfg.rxDetected === sel.value) return;
+    cfg.rxDetected = sel.value;
+    const changed = $('receiver').value !== 'zenith60';
+    $('receiver').value = 'zenith60';
+    toggleSourceBoxes();
+    readFormToCfg();
+    if (changed) toast('Antenne GeoMax Zenith60 reconnue');
+  }
+  document.querySelectorAll('.zenith-help').forEach(b => b.addEventListener('click', () => $('dlgZenith').showModal()));
+  $('btnZenithWifi').classList.toggle('hidden', !(native && native.openWifiSettings));
+  $('btnZenithWifi').addEventListener('click', () => native.openWifiSettings());
+  $('btnZenithPage').addEventListener('click', () => {
+    if (native && native.openAntennaPage) native.openAntennaPage();
+    else if (native && native.openExternal) native.openExternal('http://192.168.10.1/');
+    else window.open('http://192.168.10.1/', '_blank');
+  });
   if (hasBt) {
-    $('btDevice').addEventListener('change', () => { cfg.btDevice = $('btDevice').value; readFormToCfg(); });
+    $('btDevice').addEventListener('change', () => { cfg.btDevice = $('btDevice').value; readFormToCfg(); detectReceiver(); });
     $('btnBtSearch').addEventListener('click', () => native.listBluetooth(true));
     $('btnBtSettings').addEventListener('click', () => native.openBluetoothSettings());
     $('source').addEventListener('change', () => { if ($('source').value === 'bt') native.listBluetooth(false); });
