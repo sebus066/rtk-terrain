@@ -4,6 +4,13 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.3.11] · 16 décembre 2026
+
+### Ajouté
+- **Profil GeoMax Zenith60** : à choisir dans Configuration › Récepteur ou dans l'assistant de démarrage. Sur Android, il se choisit seul si le nom Bluetooth de l'antenne commence par « Z60 » ou contient « Zenith60 ». Aucune commande n'est envoyée à l'antenne.
+- **Réglage guidé de la Zenith60** : les étapes pour que l'antenne utilise la correction reçue en Bluetooth, avec accès aux réglages Wi-Fi et à la page de l'antenne. Ce profil suit le guide GeoMax ; il n'a pas encore été confirmé sur une antenne réelle.
+- **Alerte « correction reçue, mais non utilisée »** dans Position › Voyants, pour tous les récepteurs : elle apparaît quand la solution reste en GPS simple pendant une minute alors que la correction arrive, et dit quoi vérifier.
+
 ## [1.3.10] · 14 décembre 2026
 
 ### Corrigé

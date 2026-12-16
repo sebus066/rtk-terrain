@@ -120,7 +120,8 @@ ipcMain.on('native:appVersion', e => { e.returnValue = app.getVersion(); });
 ipcMain.on('native:openExternal', (_e, url) => {
   if (typeof url !== 'string') return;
   // GitHub (mises à jour) ou position à ouvrir dans Google Maps (latitude, longitude uniquement)
-  if (url.startsWith('https://github.com/sebus066/rtk-terrain/') ||
+  // ou page de réglage de l'antenne Zenith60 (adresse exacte)
+  if (url.startsWith('https://github.com/sebus066/rtk-terrain/') || url === 'http://192.168.10.1/' ||
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(url)) shell.openExternal(url);
 });
 ipcMain.on('native:connect', (_e, json) => connect(JSON.parse(json)));
