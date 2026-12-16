@@ -123,6 +123,11 @@
         <section class="card">
           <h3>Voyants</h3>
           <ul id="leds" class="leds"></ul>
+          <div id="corrUnused" class="corr-unused hidden">
+            <b>Correction reçue, mais le récepteur ne semble pas l’utiliser</b>
+            <p id="corrUnusedText"></p>
+            <button type="button" id="btnCorrZenith" class="small zenith-help hidden">Régler l’antenne Zenith60</button>
+          </div>
         </section>
         <section class="card">
           <h3>Position en direct</h3>
@@ -525,6 +530,7 @@
               <button id="btnBtSettings" class="small">Réglages Bluetooth</button>
             </div>
             <p id="btMsg" class="muted"></p>
+            <button type="button" id="btnZenithBt" class="small zenith-help hidden">Régler l’antenne Zenith60</button>
             <p class="hint">Module Bluetooth classique : appaire-le d’abord dans les réglages Bluetooth d’Android (code souvent 1234 ou 0000), puis choisis-le ici. Module BLE : appuie sur « Rechercher ». Sur Android 11 et moins, la localisation du téléphone doit être activée pour la recherche BLE. Le débit est celui réglé dans le module Bluetooth.</p>
           </div>
           <div id="tcpBox" class="hidden">
@@ -589,9 +595,14 @@
           <label>Modèle
             <select id="receiver">
               <option value="unicore">Unicore UM980 / UM981 / UM982</option>
+              <option value="zenith60">GeoMax Zenith60</option>
               <option value="nmea">Autre récepteur NMEA (u-blox ZED-F9P, Septentrio, Emlid…)</option>
             </select>
           </label>
+          <div id="zenithBox" class="hidden">
+            <p class="muted">Aucune commande n’est envoyée à l’antenne. Elle doit être réglée une fois pour recevoir la correction en Bluetooth.</p>
+            <button type="button" class="primary zenith-help">Régler l’antenne Zenith60</button>
+          </div>
           <div id="unicoreBox">
             <p class="muted">La case ci-dessous active seulement les phrases (GGA, RMC, GST, GSA, GSV), sans rien enregistrer dans le module. La configuration complète (toutes bandes, mode rover, sauvegarde) peut le redémarrer : à faire une fois.</p>
             <label class="inline"><input type="checkbox" id="autoConfigure" checked> Activer les phrases du module à chaque connexion USB</label>
@@ -755,6 +766,28 @@
   </dialog>
 
 
+  <dialog id="dlgZenith">
+    <form method="dialog">
+      <h3>Régler l’antenne GeoMax Zenith60</h3>
+      <p class="muted">À faire une fois, pour que l’antenne utilise la correction envoyée par RTK Terrain.</p>
+      <ol class="zenith-steps">
+        <li>Allume l’antenne et connecte le téléphone à son Wi-Fi : le nom du réseau est son numéro de série (Z60…).</li>
+        <li>Ouvre la page de l’antenne avec le bouton ci-dessous. Identifiants d’usine : admin / password.</li>
+        <li>Dans Settings › Sensor Settings, note les réglages actuels, puis choisis Working Mode : RTK Rover et RTK Data Source : Bluetooth. Enregistre.</li>
+        <li>Dans la sortie NMEA, active GGA, GSA, GSV et GST.</li>
+        <li>Quitte le Wi-Fi de l’antenne pour retrouver Internet, ferme le logiciel GeoMax, puis connecte l’antenne en Bluetooth dans RTK Terrain.</li>
+      </ol>
+      <div class="row">
+        <button type="button" id="btnZenithWifi" class="small hidden">Réglages Wi-Fi</button>
+        <button type="button" id="btnZenithPage" class="small">Ouvrir la page de l’antenne</button>
+      </div>
+      <p class="hint">Adresse de la page : http://192.168.10.1. Si elle ne s’ouvre pas, coupe les données mobiles le temps du réglage. Le logiciel GeoMax peut remettre son propre réglage quand tu le réutilises.</p>
+      <menu>
+        <button value="ok" class="primary">Fermer</button>
+      </menu>
+    </form>
+  </dialog>
+
   <dialog id="dlgWizard" class="wizard">
     <form method="dialog">
       <h3>Bienvenue dans RTK Terrain</h3>
@@ -762,7 +795,8 @@
       <label>1. Ton récepteur
         <select id="wzReceiver">
           <option value="unicore">Unicore UM980 / UM981 / UM982</option>
-          <option value="nmea">Autre récepteur NMEA (u-blox ZED-F9P, Septentrio, Emlid…)</option>
+          <option value="zenith60">GeoMax Zenith60</option>
+              <option value="nmea">Autre récepteur NMEA (u-blox ZED-F9P, Septentrio, Emlid…)</option>
         </select>
       </label>
       <label>2. Connexion

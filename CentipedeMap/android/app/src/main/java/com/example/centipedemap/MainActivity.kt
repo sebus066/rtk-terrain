@@ -705,6 +705,18 @@ class MainActivity : Activity() {
         }
     }
 
+    fun openWifiSettingsFromJs() {
+        mainHandler.post { runCatching { startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) } }
+    }
+
+    /** Page de réglage de l'antenne GeoMax Zenith60 (adresse fixe sur son propre Wi-Fi), dans le navigateur. */
+    fun openAntennaPageFromJs() {
+        mainHandler.post {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://192.168.10.1/"))) }
+                .onFailure { emit("toast", "Aucun navigateur : ouvre http://192.168.10.1") }
+        }
+    }
+
     fun openBluetoothSettingsFromJs() {
         mainHandler.post { runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }
     }
@@ -947,6 +959,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun appVersion(): String = activity.appVersionFromJs()
         @JavascriptInterface fun installUpdate(json: String) = activity.installUpdateFromJs(json)
         @JavascriptInterface fun listBluetooth(scan: Boolean) = activity.listBluetoothFromJs(scan)
+        @JavascriptInterface fun openWifiSettings() = activity.openWifiSettingsFromJs()
+        @JavascriptInterface fun openAntennaPage() = activity.openAntennaPageFromJs()
         @JavascriptInterface fun openBluetoothSettings() = activity.openBluetoothSettingsFromJs()
         @JavascriptInterface fun openMap(lat: Double, lon: Double) = activity.openMapFromJs(lat, lon)
         @JavascriptInterface fun phoneGps(enable: Boolean) = activity.phoneGpsFromJs(enable)

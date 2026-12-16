@@ -1639,7 +1639,7 @@
         <tr><td>Points mesurés</td><td>${n} (dont ${fixed} en RTK fixe, ${pct} %)${trk.length ? ` · ${trk.length} positions de suivi` : ''}</td></tr>
         <tr><td>Précision horizontale annoncée (1σ)</td><td>moyenne ${mean(precs)} m · maximum ${max(precs)} m</td></tr>
         <tr><td>Précision verticale annoncée (1σ)</td><td>moyenne ${mean(vprecs)} m · maximum ${max(vprecs)} m</td></tr>
-        <tr><td>Récepteur</td><td>${CM.cfg.receiver === 'unicore' ? 'Unicore UM980 / UM98x' : 'Récepteur GNSS RTK (NMEA)'}</td></tr>
+        <tr><td>Récepteur</td><td>${CM.cfg.receiver === 'unicore' ? 'Unicore UM980 / UM98x' : CM.cfg.receiver === 'zenith60' ? 'GeoMax Zenith60' : 'Récepteur GNSS RTK (NMEA)'}</td></tr>
         <tr><td>Correction RTK</td><td>${CM.cfg.ntripOn ? `NTRIP ${esc(CM.cfg.ntripHost)}, point de montage ${esc(CM.cfg.ntripMount)}${/crtk\.net/i.test(CM.cfg.ntripHost) ? ' (réseau Centipède)' : ''}` : 'aucune'}</td></tr>
         <tr><td>Stations de référence</td><td>${stations.length ? stations.map(esc).join(', ') : '—'}</td></tr>
         <tr><td>Système de coordonnées</td><td>${esc(sysLabel)}</td></tr>
