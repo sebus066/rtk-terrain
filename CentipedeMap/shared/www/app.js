@@ -176,7 +176,8 @@
     const opts = { pane: 'customPane', maxZoom: 22, maxNativeZoom: Number(d.maxZoom) || 19, opacity: (d.opacity ?? 80) / 100, attribution: d.name };
     if (d.kind === 'mbtiles') {
       // En dessous du premier niveau du fichier, les tuiles sont réduites sur 2 niveaux au plus (au-delà, il en faudrait trop)
-      return window.Mbtiles.layer(d.id, { ...opts, attribution: esc(d.attribution || d.name), minZoom: Math.max(0, d.minZoom - 2), minNativeZoom: d.minZoom });
+      return window.Mbtiles.layer(d.id, { ...opts, attribution: esc(d.attribution || d.name), minZoom: Math.max(0, d.minZoom - 2), minNativeZoom: d.minZoom,
+        ...(d.format === 'pbf' ? { schema: d.schema || 'libre', dataMin: d.minZoom, dataMax: d.maxZoom, maxNativeZoom: undefined } : {}) });
     }
     if (d.kind === 'wms') {
       return new CachedWms(d.url, {
