@@ -1,6 +1,6 @@
 {
   "name": "rtk-terrain",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Cartographie GNSS RTK (module USB + correction Centipède) : projets, points, export QGIS",
   "main": "main.js",
   "private": true,

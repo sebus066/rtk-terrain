@@ -31,7 +31,7 @@
 
 <p align="center">
   <a href="docs/guide-premier-leve.md">🚀 Premier levé en 5 minutes</a> &nbsp;·&nbsp;
-  <a href="docs/Notice_RTK_Terrain_1.4.0.pdf">📘 Notice détaillée (PDF)</a> &nbsp;·&nbsp;
+  <a href="docs/Notice_RTK_Terrain_1.5.0.pdf">📘 Notice détaillée (PDF)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📝 Nouveautés</a> &nbsp;·&nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/issues/new/choose">🐞 Signaler un problème</a> &nbsp;·&nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/discussions">💬 Questions</a>
@@ -161,7 +161,7 @@ RTK Terrain fait le **relevé** du cimetière ; la gestion se fait dans un logic
 
 ### 🗺️ Cartes
 - Fonds IGN et OpenStreetMap, enregistrables hors connexion.
-- **Cartes MBTiles** en images (PNG, JPEG, WebP) : importées dans l'application, affichées sans réseau.
+- **Cartes MBTiles** en images (PNG, JPEG, WebP) ou vectorielles (pbf) : importées dans l'application, affichées sans réseau. Formats vectoriels reconnus : OpenMapTiles, Shortbread, Plan IGN, cadastre ; une couleur par couche pour les autres.
 - **Règle** : distance et surface entre des endroits touchés n'importe où sur la carte.
 - Couches WMS, WMTS et XYZ ajoutées soi-même (cadastre, PLU, réseaux…), avec transparence réglable.
 - Fond, couches affichées et transparence retrouvés à la réouverture de l'application.
@@ -209,7 +209,7 @@ RTK Terrain fait le **relevé** du cimetière ; la gestion se fait dans un logic
 <details>
 <summary><b>🐧 Linux et 🍓 Raspberry Pi</b></summary>
 
-Toutes les commandes se tapent dans un terminal. Remplace `1.4.0` par le numéro de la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest), et `arm64` / `x64` par l'architecture de ta machine.
+Toutes les commandes se tapent dans un terminal. Remplace `1.5.0` par le numéro de la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest), et `arm64` / `x64` par l'architecture de ta machine.
 
 **1. Connaître sa machine**
 
@@ -230,19 +230,19 @@ Sans `dpkg` (Fedora, Arch…) : `uname -m` donne `x86_64` (x64) ou `aarch64` (ar
 Télécharger (exemple pour Raspberry Pi 64 bits) :
 
 ```bash
-wget https://github.com/sebus066/rtk-terrain/releases/download/v1.4.0/rtk-terrain_1.4.0_arm64.deb
+wget https://github.com/sebus066/rtk-terrain/releases/download/v1.5.0/rtk-terrain_1.5.0_arm64.deb
 ```
 
 Vérifier le fichier (facultatif) : l'empreinte doit être celle de `SHA256SUMS.txt`.
 
 ```bash
-sha256sum rtk-terrain_1.4.0_arm64.deb
+sha256sum rtk-terrain_1.5.0_arm64.deb
 ```
 
 Installer (le `./` est obligatoire ; `apt` installe aussi les bibliothèques manquantes) :
 
 ```bash
-sudo apt install ./rtk-terrain_1.4.0_arm64.deb
+sudo apt install ./rtk-terrain_1.5.0_arm64.deb
 ```
 
 L'installation t'ajoute au groupe `dialout` (accès au récepteur USB) : **déconnecte-toi puis reconnecte-toi une fois**. La commande `groups` doit alors afficher `dialout`.
@@ -264,11 +264,11 @@ sudo apt remove rtk-terrain
 Télécharger et décompresser (exemple pour un PC x64) :
 
 ```bash
-wget https://github.com/sebus066/rtk-terrain/releases/download/v1.4.0/RTK-Terrain-1.4.0-linux-x64.tar.gz
+wget https://github.com/sebus066/rtk-terrain/releases/download/v1.5.0/RTK-Terrain-1.5.0-linux-x64.tar.gz
 ```
 
 ```bash
-mkdir -p ~/Applications && tar -xzf RTK-Terrain-1.4.0-linux-x64.tar.gz -C ~/Applications
+mkdir -p ~/Applications && tar -xzf RTK-Terrain-1.5.0-linux-x64.tar.gz -C ~/Applications
 ```
 
 Installer : le script demande le mot de passe administrateur ; il règle le bac à sable de l'application (`chrome-sandbox`), t'ajoute au groupe `dialout` et crée l'entrée du menu.
@@ -352,7 +352,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 | [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
-| [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.4.0.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
+| [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.5.0.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique des versions. |
 
 ## 🔧 Construire
