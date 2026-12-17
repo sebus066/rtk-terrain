@@ -4,6 +4,11 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.5.1] · 17 décembre 2026
+
+### Corrigé
+- **Langue sur Mac** : l'application suit de nouveau la langue du Mac. Depuis la 1.3.8, elle s'ouvrait en anglais quand la langue était réglée sur « Automatique ». Les versions Android, Windows et Linux n'étaient pas concernées.
+
 ## [1.5.0] · 17 décembre 2026
 
 ### Ajouté
