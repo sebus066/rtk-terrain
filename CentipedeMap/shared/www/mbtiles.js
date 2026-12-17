@@ -1,4 +1,5 @@
-/* Cartes MBTiles (fichier SQLite contenant des tuiles image), en lecture seule et sans bibliothèque.
+/* Cartes MBTiles (fichier SQLite contenant des tuiles en images ou vectorielles), en lecture seule et sans bibliothèque.
+ * Le dessin des tuiles vectorielles est dans vtiles.js.
  * Le fichier est copié par morceaux dans une base IndexedDB à part (les photos et les relevés n'y sont pas),
  * puis lu par blocs : une carte de plusieurs Go s'affiche sans être chargée en mémoire.
  * Format SQLite : https://www.sqlite.org/fileformat2.html · MBTiles : https://github.com/mapbox/mbtiles-spec */
@@ -260,7 +261,6 @@
         const t = parseTable(mt.sql), n = t.cols.indexOf('name'), v = t.cols.indexOf('value');
         if (n >= 0 && v >= 0 && !t.withoutRowid) await db.scan(mt.root, true, async c => { const r = db.record(await db.payload(c)); meta[String(r[n]).toLowerCase()] = r[v]; });
       }
-      if (/^(pbf|mvt)$/i.test(String(meta.format || '').trim())) fail('carte vectorielle (pbf) : seules les cartes en images (PNG, JPEG, WebP) s’affichent');
 
       const tables = db.schema.filter(s => s.type === 'table' && s.root && !/^\s*create\s+virtual/i.test(s.sql)).map(s => ({ ...s, ...parseTable(s.sql) }));
       const entry = db.schema.find(s => /^(table|view)$/.test(s.type) && s.name.toLowerCase() === 'tiles');
@@ -334,10 +334,10 @@
 
     /** Vérifie le fichier et calcule ce qui manque dans ses métadonnées : zooms, emprise, format. */
     async inspect(onProgress) {
-      const db = this.db, t = this.tiles, perZoom = new Map();
+      const db = this.db, t = this.tiles, perZoom = new Map(), heads = [];   // heads : une tuile par niveau
       const note = (z, x, y) => {
         const b = perZoom.get(z);
-        if (!b) perZoom.set(z, [x, y, x, y]);
+        if (!b) { perZoom.set(z, [x, y, x, y]); heads.push([z, x, y]); }
         else { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
       };
       let first = null;
@@ -382,10 +382,31 @@
       const zooms = [...perZoom.keys()].filter(z => Number.isInteger(z) && z >= 0).sort((a, b) => a - b);
       if (!zooms.length) fail('aucune tuile dans ce fichier');
       const img = await this.tile(first[0], first[1], 2 ** first[0] - 1 - first[2]);
-      const format = img && sniff(img);
-      if (!format) fail(img && img[0] === 0x1F && img[1] === 0x8B ? 'carte vectorielle (pbf) : seules les cartes en images (PNG, JPEG, WebP) s’affichent' : 'format d’image non reconnu');
+      let format = img && sniff(img), schema;
+      if (!format) {
+        // Pas une image : tuile vectorielle, ou format inconnu
+        const samples = [img];
+        for (const [z, x, y] of heads.slice(1)) samples.push(await this.tile(z, x, 2 ** z - 1 - y));
+        const names = await this.layerNames(samples);
+        if (!names.length) fail('format des tuiles non reconnu');
+        format = 'pbf';
+        schema = global.VectorTiles.schemaOf(names);
+      }
       const minZoom = zooms[0], maxZoom = zooms[zooms.length - 1];
-      return { name: String(this.meta.name || '').trim(), attribution: String(this.meta.attribution || '').replace(/<[^>]*>/g, '').trim(), format, minZoom, maxZoom, bounds: this.bounds(perZoom, minZoom, maxZoom) };
+      return { name: String(this.meta.name || '').trim(), attribution: String(this.meta.attribution || '').replace(/<[^>]*>/g, '').trim(), format, ...(schema ? { schema } : {}), minZoom, maxZoom, bounds: this.bounds(perZoom, minZoom, maxZoom) };
+    }
+    /** Couches d'une carte vectorielle : celles annoncées par le fichier et celles de quelques tuiles. */
+    async layerNames(samples) {
+      const names = new Set();
+      try { (JSON.parse(this.meta.json).vector_layers || []).forEach(l => names.add(String(l.id))); } catch (e) { /* liste absente */ }
+      for (const d of samples) {
+        if (!d || !d.length) continue;
+        try { (await global.VectorTiles.names(d)).forEach(n => names.add(n)); } catch (e) {
+          if (/WebView/.test(e.message)) throw e;
+          return [];
+        }
+      }
+      return [...names];
     }
     /** Emprise [sud, ouest, nord, est] : métadonnée si elle est plausible, sinon d'après les tuiles lues. */
     bounds(perZoom, minZoom, maxZoom) {
@@ -476,6 +497,7 @@
     },
     /** Couche Leaflet. */
     layer(id, opts) {
+      if (opts.schema) return global.VectorTiles.layer(() => Mbtiles.get(id), opts);
       const layer = new (L.GridLayer.extend({
         createTile(c, done) {
           const img = document.createElement('img');

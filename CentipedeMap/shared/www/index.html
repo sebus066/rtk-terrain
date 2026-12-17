@@ -328,7 +328,7 @@
         </section>
         <section class="card">
           <h3>Carte MBTiles</h3>
-          <p class="hint">Importe une carte en images (PNG, JPEG ou WebP) préparée dans QGIS, MOBAC, SAS.Planet… Elle est copiée dans l’application, s’affiche sans réseau dans tous les projets et apparaît dans le panneau Couches. Les cartes vectorielles (pbf) ne s’affichent pas.</p>
+          <p class="hint">Importe une carte en images (PNG, JPEG ou WebP) ou vectorielle (pbf), préparée dans QGIS, MOBAC, SAS.Planet… Elle est copiée dans l’application, s’affiche sans réseau dans tous les projets et apparaît dans le panneau Couches. Une carte vectorielle est dessinée avec un style simple, propre à l’application.</p>
           <label class="btn btn-primary file-btn" id="mbtLbl"><span id="mbtLblText">Importer un fichier MBTiles</span><input type="file" id="mbtFile" hidden></label>
           <button id="btnMbtStop" class="btn btn-secondary hidden">Arrêter</button>
           <p id="mbtMsg" class="hint"></p>
@@ -952,6 +952,7 @@
   <script src="geoid.js"></script>
   <script src="exporters.js"></script>
   <script src="importers.js"></script>
+  <script src="vtiles.js"></script>
   <script src="mbtiles.js"></script>
   <script src="app.js"></script>
   <script src="tools.js"></script>
