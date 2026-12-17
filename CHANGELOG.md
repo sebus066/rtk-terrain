@@ -4,6 +4,8 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.5.0] · 17 décembre 2026
+
 ### Ajouté
 - **Cartes MBTiles vectorielles** (pbf) : routes, bâtiments, eau, végétation et noms dessinés par l'application, avec un style simple. Formats reconnus : OpenMapTiles, Shortbread, Plan IGN et cadastre ; les autres fichiers s'affichent avec une couleur par couche.
 
