@@ -356,6 +356,10 @@ ul.controls li[data-tone="red"] { border-left: 5px solid var(--red); }
 .stake-target { background: none; border: 0; }
 .stake-target span { display: block; width: 30px; height: 30px; border: 3px solid #0ea5e9; border-radius: 50%; background: radial-gradient(circle, #0ea5e9 0 3px, transparent 4px), rgba(14,165,233,.12); }
 .mapwrap:has(#stakePanel:not(.hidden)) .maptools, .mapwrap:has(#stakePanel:not(.hidden)) .drawbar { display: none; }
+.rule-dot span { display: block; width: 14px; height: 14px; margin: 8px; border-radius: 50%; background: #fff; border: 3px solid #db2777; box-shadow: 0 0 0 1px rgba(15,23,42,.4); }
+.rule-dot { cursor: move; }
+.maptools { align-items: center; }
+.mapbtn.on { background: #db2777; color: #fff; }
 dialog.photo-view { padding: 8px; max-width: 96vw; }
 dialog.photo-view img { display: block; max-width: 92vw; max-height: 78vh; border-radius: 8px; }
 dialog.photo-view menu { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0 0; margin: 0; }

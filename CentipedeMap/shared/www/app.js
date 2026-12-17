@@ -167,13 +167,17 @@
   // Couches ajoutées par l'utilisateur : WMS, WMTS (grille Web Mercator) ou XYZ, en superposition
   map.createPane('customPane').style.zIndex = 230;
   const CUSTOM_KEY = 'rtkterrain.customLayers';
-  let customDefs = [];
-  try { customDefs = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) { customDefs = []; }
+  let customDefs = [], customRead = true;
+  try { customDefs = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) { customDefs = []; customRead = false; }
   const customLive = new Map();     // id -> couche Leaflet
   const saveCustom = () => localStorage.setItem(CUSTOM_KEY, JSON.stringify(customDefs));
   const sep = url => (url.includes('?') ? (/[?&]$/.test(url) ? '' : '&') : '?');
   function buildCustom(d) {
     const opts = { pane: 'customPane', maxZoom: 22, maxNativeZoom: Number(d.maxZoom) || 19, opacity: (d.opacity ?? 80) / 100, attribution: d.name };
+    if (d.kind === 'mbtiles') {
+      // En dessous du premier niveau du fichier, les tuiles sont réduites sur 2 niveaux au plus (au-delà, il en faudrait trop)
+      return window.Mbtiles.layer(d.id, { ...opts, attribution: esc(d.attribution || d.name), minZoom: Math.max(0, d.minZoom - 2), minNativeZoom: d.minZoom });
+    }
     if (d.kind === 'wms') {
       return new CachedWms(d.url, {
         ...opts, layers: d.layers, styles: d.style || '', format: d.format || 'image/png', transparent: d.format !== 'image/jpeg',
@@ -208,10 +212,12 @@
     remove(id) {
       const i = customDefs.findIndex(d => d.id === id);
       if (i < 0) return;
+      const d = customDefs[i];
       if (customLive.has(id)) { map.removeLayer(customLive.get(id)); customLive.delete(id); }
       customDefs.splice(i, 1);
       saveCustom();
       customChanged();
+      if (d.kind === 'mbtiles') window.Mbtiles.remove(id).catch(() => {});
     },
     /** Couche Leaflet d'essai (non enregistrée), pour la carte hors connexion et l'aperçu. */
     build: buildCustom,
@@ -222,8 +228,15 @@
   let currentBase = baseLayers[cfg.baseLayer] || plan;
   currentBase.addTo(map);
   customDefs.filter(d => d.on).forEach(d => customLayer(d).addTo(map));
+  // Copies restées d'un import interrompu (seulement si la liste des couches a bien été relue)
+  if (customRead && window.indexedDB) setTimeout(() => window.Mbtiles.prune(customDefs.filter(d => d.kind === 'mbtiles').map(d => d.id)).catch(() => {}), 3000);
 
   // Panneau « Couches » : fond de carte + superpositions avec curseur de fondu
+  function saveOverlay(name, change) {
+    const all = cfg.overlays || {};
+    cfg.overlays = { ...all, [name]: { ...all[name], ...change } };
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  }
   const LayerPanel = L.Control.extend({
     options: { position: 'topright' },
     onAdd() {
@@ -277,12 +290,22 @@
         slider.disabled = !cb.checked;
         if (cb.checked) overlays[name].addTo(map);
         else map.removeLayer(overlays[name]);
+        saveOverlay(name, { on: cb.checked });
       }));
       div.querySelectorAll('input[data-fade]').forEach(sl => sl.addEventListener('input', () => {
         overlays[sl.dataset.fade].setOpacity(sl.value / 100);
+        saveOverlay(sl.dataset.fade, { opacity: Number(sl.value) });
       }));
-      overlays.ortho.setOpacity(0.7);
-      overlays.cadastre.setOpacity(0.8);
+      // Superpositions retrouvées à la réouverture, avec leur fondu
+      Object.keys(overlays).forEach(name => {
+        const saved = (cfg.overlays || {})[name] || {};
+        const cb = div.querySelector(`input[data-ov="${name}"]`), sl = div.querySelector(`input[data-fade="${name}"]`);
+        if (Number.isFinite(saved.opacity)) sl.value = saved.opacity;
+        overlays[name].setOpacity(sl.value / 100);
+        cb.checked = !!saved.on;
+        sl.disabled = !cb.checked;
+        if (cb.checked) overlays[name].addTo(map);
+      });
       return div;
     }
   });

@@ -192,14 +192,22 @@
             <button id="btnNewLine" class="btn btn-secondary">Nouvelle ligne</button>
             <button id="btnNewPolygon" class="btn btn-secondary">Nouvelle surface</button>
           </div>
-          <h4>Chemin pour OpenStreetMap</h4>
-          <p class="hint">Choisis un type « chemins et voies » (sentier, chemin agricole, trottoir…) et remplis son nom et son revêtement dans « Enregistrer un point », puis marche le long du chemin : un sommet est posé automatiquement. « Sommet ici » ou une mesure ajoutent un sommet précis (angle, croisement). Le chemin part dans l’export OpenStreetMap (JOSM).</p>
+          <h4>Tracer en marchant</h4>
+          <p class="hint">Marche le long du chemin, ou fais le tour de la parcelle : un sommet est posé automatiquement. « Sommet ici » ou une mesure ajoutent un sommet précis (angle, croisement). Une surface se referme seule avec « Terminer ».</p>
           <div class="row">
-            <label class="field">Un sommet tous les
-              <select id="walkStep"><option value="1">1 m</option><option value="2" selected>2 m</option><option value="5">5 m</option><option value="10">10 m</option></select>
+            <label class="field">Un sommet tous les <input id="walkStep" inputmode="decimal" value="2"></label>
+            <label class="field">Unité
+              <select id="walkUnit"><option value="m">mètres</option><option value="s">secondes</option></select>
             </label>
-            <button id="btnWalk" class="btn btn-secondary">Tracer un chemin en marchant</button>
           </div>
+          <div class="row">
+            <button id="btnWalk" class="btn btn-secondary">Tracer un chemin en marchant</button>
+            <button id="btnWalkArea" class="btn btn-secondary">Tracer une surface en marchant</button>
+          </div>
+          <p class="hint">Pour OpenStreetMap : choisis d’abord un type « chemins et voies » (sentier, chemin agricole, trottoir…) et remplis son nom et son revêtement dans « Enregistrer un point ». Le chemin part dans l’export OpenStreetMap (JOSM).</p>
+          <h4>Mesurer sur la carte</h4>
+          <p class="hint">Touche la carte n’importe où pour lire une distance ou une surface, sans créer de point. La précision dépend du fond de carte : ce n’est pas un levé.</p>
+          <button id="btnRuleTool" class="btn btn-secondary">Ouvrir la règle</button>
         </section>
         <section class="card">
           <h3>Contrôle sur un repère connu</h3>
@@ -277,7 +285,7 @@
           </div>
         </details>
         <details class="tool-group" data-group="cartes">
-          <summary><span class="tg-title">Cartes et couches</span><span class="tg-sub">Couches WMS / WMTS / XYZ, carte hors connexion, fichiers importés</span></summary>
+          <summary><span class="tg-title">Cartes et couches</span><span class="tg-sub">Couches WMS / WMTS / XYZ, MBTiles, carte hors connexion, fichiers importés</span></summary>
           <div class="tg-body">
         <section class="card">
           <h3>Couches WMS, WMTS, XYZ</h3>
@@ -317,6 +325,14 @@
           <button id="btnLyrAdd" class="btn btn-primary">Ajouter la couche</button>
           <p id="lyrMsg" class="hint"></p>
           <ul id="lyrMine" class="lyr-mine"></ul>
+        </section>
+        <section class="card">
+          <h3>Carte MBTiles</h3>
+          <p class="hint">Importe une carte en images (PNG, JPEG ou WebP) préparée dans QGIS, MOBAC, SAS.Planet… Elle est copiée dans l’application, s’affiche sans réseau dans tous les projets et apparaît dans le panneau Couches. Les cartes vectorielles (pbf) ne s’affichent pas.</p>
+          <label class="btn btn-primary file-btn" id="mbtLbl"><span id="mbtLblText">Importer un fichier MBTiles</span><input type="file" id="mbtFile" hidden></label>
+          <button id="btnMbtStop" class="btn btn-secondary hidden">Arrêter</button>
+          <p id="mbtMsg" class="hint"></p>
+          <ul id="mbtMine" class="lyr-mine"></ul>
         </section>
         <section class="card">
           <h3>Carte hors connexion</h3>
@@ -404,6 +420,7 @@
       <div id="map"></div>
       <div class="maptools">
         <button id="btnCenter" class="mapbtn">Recentrer</button>
+        <button id="btnRule" class="mapbtn" title="Mesurer une distance ou une surface sur la carte">Règle</button>
         <label class="mapbtn"><input type="checkbox" id="follow" checked> Suivre la position</label>
       </div>
       <div id="coordbar" class="coordbar">En attente d’une position</div>
@@ -415,6 +432,14 @@
           <button id="btnDrawUndo" class="small">Retirer le dernier</button>
           <button id="btnDrawDone" class="small primary">Terminer</button>
           <button id="btnDrawCancel" class="small">Annuler</button>
+        </div>
+      </div>
+      <div id="ruleBar" class="drawbar hidden" aria-live="polite">
+        <span id="ruleText"></span>
+        <div class="row">
+          <button id="btnRuleUndo" class="small">Retirer le dernier</button>
+          <button id="btnRuleClear" class="small">Effacer</button>
+          <button id="btnRuleClose" class="small primary">Fermer</button>
         </div>
       </div>
       <div id="croixPanel" class="drawbar croix-panel hidden" aria-live="polite">
@@ -927,6 +952,7 @@
   <script src="geoid.js"></script>
   <script src="exporters.js"></script>
   <script src="importers.js"></script>
+  <script src="mbtiles.js"></script>
   <script src="app.js"></script>
   <script src="tools.js"></script>
   <script src="cemetery.js"></script>
