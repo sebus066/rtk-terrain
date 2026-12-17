@@ -453,9 +453,11 @@
     drawLine.setStyle({ color: draw.carre ? '#7c3aed' : '#f59e0b' });
     drawLine.setLatLngs(draw.kind === 'polygon' && pts.length > 2 ? [...pts, pts[0]].map(q => [q.lat, q.lon]) : pts.map(q => [q.lat, q.lon]));
     if (!map.hasLayer(drawLine)) drawLine.addTo(map);
-    // Carré : surface remplie dès le 3e angle, pour voir le carré se dessiner
-    drawFill.setLatLngs(draw.carre && pts.length > 2 ? pts.map(q => [q.lat, q.lon]) : []);
-    if (draw.carre && !map.hasLayer(drawFill)) drawFill.addTo(map);
+    // Carré ou surface en marchant : surface remplie dès le 3e angle, pour voir le carré se dessiner
+    const fill = draw.carre || (draw.walk && draw.kind === 'polygon');
+    drawFill.setStyle({ fillColor: draw.carre ? '#7c3aed' : '#f59e0b' });
+    drawFill.setLatLngs(fill && pts.length > 2 ? pts.map(q => [q.lat, q.lon]) : []);
+    if (fill && !map.hasLayer(drawFill)) drawFill.addTo(map);
     $('drawBar').classList.remove('hidden');
     $('drawBar').classList.toggle('carre', !!draw.carre);
     $('btnDrawDone').textContent = draw.carre ? 'Valider le carré' : 'Terminer';
@@ -464,7 +466,7 @@
       const g = CM.live.gga;
       const q = !g ? 'pas de position' : g.fixQ === 4 ? 'RTK fixe' : g.fixQ === 5 ? 'RTK flottant' : g.fix || 'position';
       $('drawText').textContent = `${draw.type} : ${pts.length} sommet${pts.length > 1 ? 's' : ''}` + (pts.length > 1 ? ` · ${shapeText(p, s)}` : '') +
-        ` · ${q}` + (draw.paused ? ' — en pause' : ` — marche le long du chemin (un sommet tous les ${draw.step} m)`);
+        ` · ${q}` + (draw.paused ? ' — en pause' : ` — ${draw.kind === 'polygon' ? 'fais le tour de la surface' : 'marche le long du chemin'} (un sommet tous les ${String(draw.step).replace('.', ',')} ${draw.unit})`);
       return;
     }
     $('drawText').textContent = draw.carre
@@ -479,6 +481,7 @@
     if (!p) { toast('Crée d’abord un projet'); return; }
     if (draw) endDraw(false);
     stopPick();
+    stopRule();
     if (CM.typeStore.current !== 'CIM_CARRE') CM.chooseType('CIM_CARRE');
     draw = { kind: 'polygon', vertices: [], typeCode: 'CIM_CARRE', carre: true };
     CM.closeMenu();
@@ -498,22 +501,41 @@
     const p = CM.active();
     if (!p) { toast('Crée d’abord un projet'); return; }
     stopPick();
+    stopRule();
     draw = { kind, vertices: [], typeCode: CM.typeStore.current };
     CM.closeMenu();
     drawStatus();
     CM.renderPoints();
   }
-  /** Chemin tracé en marchant : la position est enregistrée automatiquement tous les « step » mètres. */
-  function startWalk() {
+  /** Écart entre sommets saisi : mètres (0,1 à 1000) ou secondes (1 à 3600). */
+  function walkSetting() {
+    const unit = $('walkUnit').value === 's' ? 's' : 'm', v = num($('walkStep').value);
+    const ok = Number.isFinite(v) && (unit === 's' ? v >= 1 && v <= 3600 : v >= 0.1 && v <= 1000);
+    return ok ? { step: v, unit } : null;
+  }
+  $('walkStep').value = opts.walkStep || '2';
+  $('walkUnit').value = opts.walkUnit === 's' ? 's' : 'm';
+  ['walkStep', 'walkUnit'].forEach(id => $(id).addEventListener('change', () => {
+    if (!walkSetting()) return;
+    opts.walkStep = $('walkStep').value.trim();
+    opts.walkUnit = $('walkUnit').value;
+    saveOpts();
+  }));
+  /** Chemin ou surface tracé en marchant : un sommet est posé automatiquement tous les « step » mètres ou secondes. */
+  function startWalk(kind) {
     const p = CM.active();
     if (!p) { toast('Crée d’abord un projet'); return; }
+    const w = walkSetting();
+    if (!w) { toast('Écart entre sommets : de 0,1 à 1000 mètres, ou de 1 à 3600 secondes', 5000); return; }
+    if (draw && draw.walk && draw.track.length > 1) { toast('Un tracé est déjà en cours : termine-le ou annule-le'); return; }
     stopPick();
+    stopRule();
     const t = CM.currentType();
-    draw = { kind: 'line', vertices: [], track: [], walk: true, paused: false, step: Number($('walkStep').value) || 2, typeCode: t.code, type: t.label };
+    draw = { kind, vertices: [], track: [], walk: true, paused: false, ...w, typeCode: t.code, type: t.label };
     CM.closeMenu();
     drawStatus();
     CM.renderPoints();
-    if (!t.code.startsWith('OSM_')) toast('Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap', 6000);
+    if (kind === 'line' && !t.code.startsWith('OSM_')) toast('Astuce : choisis un type « chemins et voies » pour l’export OpenStreetMap', 6000);
   }
   /** Position actuelle au sol (canne retirée), au format d'un sommet de chemin. */
   function walkVertex(g) {
@@ -532,7 +554,8 @@
     const v = walkVertex(CM.live.gga);
     if (!v) { if (force) toast('Pas de position'); return; }
     const last = draw.track[draw.track.length - 1];
-    if (!force && last && metres(last, v) < draw.step) return;
+    // En secondes, rien n'est posé à l'arrêt : sinon les sommets s'empileraient au même endroit
+    if (!force && last && (draw.unit === 's' ? v.t - last.t < draw.step * 1000 - 200 || metres(last, v) < 0.1 : metres(last, v) < draw.step)) return;
     if (force && last && metres(last, v) < 0.05) return;
     draw.track.push(v);
     if (force) tones([[1300, 0.05]]);
@@ -620,7 +643,8 @@
   $('btnNewLine').addEventListener('click', () => startDraw('line'));
   $('btnNewPolygon').addEventListener('click', () => startDraw('polygon'));
   $('btnDrawUndo').addEventListener('click', () => { if (draw) { (draw.walk ? draw.track : draw.vertices).pop(); drawStatus(); } });
-  $('btnWalk').addEventListener('click', startWalk);
+  $('btnWalk').addEventListener('click', () => startWalk('line'));
+  $('btnWalkArea').addEventListener('click', () => startWalk('polygon'));
   $('btnDrawPause').addEventListener('click', () => { if (draw && draw.walk) { draw.paused = !draw.paused; drawStatus(); } });
   $('btnDrawHere').addEventListener('click', () => walkAdd(true));
   $('btnDrawDone').addEventListener('click', () => endDraw(true));
@@ -630,6 +654,75 @@
     if (!draw && pt.type_code === 'CIM_CARRE' && pt.kind !== 'track') startCarre();
     if (draw) addVertex(pt);
   });
+
+  // =====================================================================
+  // Règle : distance et surface entre des endroits touchés sur la carte (rien n'est enregistré)
+  // =====================================================================
+  let rule = null;          // { dots: [marqueurs déplaçables] }
+  const ruleLayer = L.layerGroup();
+  const ruleLine = L.polyline([], { color: '#db2777', weight: 3, interactive: false });
+  const ruleClose = L.polyline([], { color: '#db2777', weight: 2, dashArray: '4 6', interactive: false });
+  const ruleFill = L.polygon([], { stroke: false, fillColor: '#db2777', fillOpacity: 0.15, interactive: false });
+  const longText = d => (d >= 10000 ? `${(d / 1000).toFixed(2)} km` : `${d.toFixed(2)} m`);
+  const areaText = a => (a >= 10000 ? `${(a / 10000).toFixed(4)} ha` : `${a.toFixed(1)} m²`);
+
+  function renderRule() {
+    const ll = rule.dots.map(d => d.getLatLng());
+    const pts = ll.map(q => ({ lat: q.lat, lon: q.lng }));
+    ruleLine.setLatLngs(ll);
+    ruleFill.setLatLngs(ll.length > 2 ? ll : []);
+    ruleClose.setLatLngs(ll.length > 2 ? [ll[ll.length - 1], ll[0]] : []);
+    $('btnRuleUndo').disabled = $('btnRuleClear').disabled = !ll.length;
+    if (ll.length < 2) { $('ruleText').textContent = ll.length ? 'Touche l’endroit suivant' : 'Touche la carte au premier endroit'; return; }
+    const line = Proj.measureLine(pts, false).length;
+    const parts = [`Distance : ${longText(line)}`];
+    if (ll.length > 2) {
+      const m = Proj.measureLine(pts, true);
+      parts.push(`Dernier tronçon : ${longText(Proj.dist2d(pts[pts.length - 2], pts[pts.length - 1]))}`, `Surface : ${areaText(m.area)}`, `Périmètre : ${longText(m.perimeter)}`);
+    }
+    // Un morceau par ligne : chacun est traduit séparément
+    $('ruleText').replaceChildren(...parts.map(t => { const d = document.createElement('div'); d.textContent = t; return d; }));
+  }
+  function addRule(latlng) {
+    const last = rule.dots[rule.dots.length - 1];
+    if (last && map.latLngToContainerPoint(last.getLatLng()).distanceTo(map.latLngToContainerPoint(latlng)) < 4) return;   // double appui
+    const dot = L.marker(latlng, { draggable: true, zIndexOffset: 1500, icon: L.divIcon({ className: 'rule-dot', html: '<span></span>', iconSize: [30, 30], iconAnchor: [15, 15] }) });
+    dot.on('drag', renderRule);
+    dot.addTo(ruleLayer);
+    rule.dots.push(dot);
+    renderRule();
+  }
+  function startRule() {
+    if (rule) { stopRule(); return; }
+    if (draw) { toast('Un tracé est déjà en cours : termine-le ou annule-le'); return; }
+    if (stake) { toast('Arrête d’abord l’implantation'); return; }
+    stopPick();
+    rule = { dots: [] };
+    // La carte ne doit pas revenir sur la position pendant la mesure
+    if ($('follow').checked) { $('follow').checked = false; $('follow').dispatchEvent(new Event('change')); }
+    CM.closeMenu();
+    map.doubleClickZoom.disable();
+    [ruleLayer, ruleFill, ruleLine, ruleClose].forEach(l => l.addTo(map));
+    $('map').classList.add('picking');
+    $('ruleBar').classList.remove('hidden');
+    $('btnRule').classList.add('on');
+    renderRule();
+  }
+  function stopRule() {
+    if (!rule) return;
+    rule = null;
+    ruleLayer.clearLayers();
+    [ruleLayer, ruleFill, ruleLine, ruleClose].forEach(l => map.removeLayer(l));
+    map.doubleClickZoom.enable();
+    $('map').classList.remove('picking');
+    $('ruleBar').classList.add('hidden');
+    $('btnRule').classList.remove('on');
+  }
+  $('btnRule').addEventListener('click', startRule);
+  $('btnRuleTool').addEventListener('click', () => { if (rule) CM.closeMenu(); else startRule(); });
+  $('btnRuleClose').addEventListener('click', stopRule);
+  $('btnRuleUndo').addEventListener('click', () => { const d = rule && rule.dots.pop(); if (d) { ruleLayer.removeLayer(d); renderRule(); } });
+  $('btnRuleClear').addEventListener('click', () => { if (rule) { rule.dots = []; ruleLayer.clearLayers(); renderRule(); } });
 
   /** Point du projet le plus proche d'un clic (à moins de 30 pixels). */
   function nearestPoint(latlng) {
@@ -879,7 +972,8 @@
   });
 
   function renderMyLayers() {
-    const list = CM.customLayers.list();
+    renderMbtiles();
+    const list = CM.customLayers.list().filter(d => d.kind !== 'mbtiles');   // déjà sur l'appareil : rien à télécharger
     const ul = $('lyrMine');
     ul.innerHTML = '';
     list.forEach(d => {
@@ -903,6 +997,61 @@
       box.appendChild(lab);
     });
   }
+  // ---------- Cartes MBTiles ----------
+  const sizeText = n => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} Go` : n >= 1e6 ? `${(n / 1e6).toFixed(0)} Mo` : `${Math.max(1, Math.round(n / 1e3))} ko`);
+  const zoomMbtiles = d => {
+    if (!d.bounds) return;
+    CM.closeMenu();
+    if ($('follow').checked) { $('follow').checked = false; $('follow').dispatchEvent(new Event('change')); }
+    const b = L.latLngBounds([d.bounds[0], d.bounds[1]], [d.bounds[2], d.bounds[3]]);
+    // La couche n'apparaît qu'à partir de son premier niveau moins 2
+    map.setView(b.getCenter(), Math.min(22, Math.max(map.getBoundsZoom(b), d.minZoom - 1, 0)));
+  };
+  function renderMbtiles() {
+    const ul = $('mbtMine');
+    ul.innerHTML = '';
+    CM.customLayers.list().filter(d => d.kind === 'mbtiles').forEach(d => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span><b>${esc(d.name)}</b> <small>${esc(String(d.format).toUpperCase())} · zoom ${d.minZoom}–${d.maxZoom} · ${esc(sizeText(d.size))}</small></span>`;
+      const go = document.createElement('button');
+      go.className = 'small';
+      go.textContent = 'Voir';
+      go.addEventListener('click', () => zoomMbtiles(d));
+      const del = document.createElement('button');
+      del.className = 'small';
+      del.textContent = 'Supprimer';
+      CM.confirmButton(del, () => CM.customLayers.remove(d.id));
+      li.append(go, del);
+      ul.appendChild(li);
+      window.Mbtiles.get(d.id).catch(() => { li.querySelector('small').textContent = 'fichier absent de cet appareil'; });
+    });
+  }
+  let mbtRun = null;
+  $('mbtFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file || mbtRun) return;
+    mbtRun = { stop: false };
+    $('mbtLbl').classList.add('hidden');
+    $('btnMbtStop').classList.remove('hidden');
+    $('mbtMsg').textContent = 'Lecture du fichier…';
+    const id = CM.uid();
+    try {
+      const info = await window.Mbtiles.add(id, file, (n, total) => {
+        $('mbtMsg').textContent = n < total ? `Copie : ${Math.floor(100 * n / total)} %` : 'Vérification de la carte…';
+      }, () => mbtRun.stop);
+      const def = CM.customLayers.add({ id, kind: 'mbtiles', opacity: 100, ...info, name: info.name || file.name.replace(/\.mbtiles$/i, '') || 'Carte MBTiles' });
+      $('mbtMsg').textContent = `Carte « ${def.name} » importée et affichée. Elle est dans le panneau Couches de la carte.`;
+      zoomMbtiles(def);
+      toast('Carte importée');
+    } catch (err) {
+      $('mbtMsg').textContent = `Import impossible : ${err.message}`;
+    }
+    mbtRun = null;
+    e.target.value = '';
+    $('mbtLbl').classList.remove('hidden');
+    $('btnMbtStop').classList.add('hidden');
+  });
+  $('btnMbtStop').addEventListener('click', () => { if (mbtRun) mbtRun.stop = true; });
   CM.customLayers.onChange(renderMyLayers);
   renderMyLayers();
 
@@ -1094,6 +1243,7 @@
   function stopPick() { pick = null; $('map').classList.remove('picking'); if (!draw) $('drawBar').classList.add('hidden'); }
   $('btnStakeMap').addEventListener('click', () => {
     if (draw) endDraw(false);
+    stopRule();
     pick = 'stake';
     CM.closeMenu();
     $('map').classList.add('picking');
@@ -1101,6 +1251,7 @@
     $('drawText').textContent = 'Touche la carte à l’endroit à implanter (ou un point du projet).';
   });
   map.on('click', e => {
+    if (rule) { addRule(e.latlng); return; }
     if (pick === 'stake') {
       const q = nearestPoint(e.latlng);
       stopPick();
@@ -1116,11 +1267,13 @@
   $('btnDrawCancel').addEventListener('click', stopPick);
   // Point du projet touché sur la carte (le doigt tombe sur son symbole, pas sur la carte)
   CM.hooks.pointClicked.push(q => {
+    if (rule) { addRule(L.latLng(q.lat, q.lon)); return; }
     if (pick === 'stake') { stopPick(); startStake({ name: q.name, lat: q.lat, lon: q.lon, z: groundZ(q) }); return; }
     if (draw) addVertex(q);
   });
 
   function startStake(target) {
+    stopRule();
     stake = target;
     wasOnTarget = false;
     $('stakePanel').classList.remove('hidden');

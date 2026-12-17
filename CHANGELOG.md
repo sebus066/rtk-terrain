@@ -4,6 +4,17 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+## [1.4.0] · 17 décembre 2026
+
+### Ajouté
+- **Surface en marchant** : fais le tour d'une parcelle, un sommet est posé automatiquement, la surface se referme avec « Terminer ». Elle part dans les exports, ISOXML compris.
+- **Écart libre entre les sommets** d'un tracé en marchant, en mètres (0,1 à 1000) ou en secondes (1 à 3600). En secondes, rien n'est posé à l'arrêt.
+- **Règle** : distance, surface et périmètre entre des endroits touchés n'importe où sur la carte, sans créer de point. Les repères se déplacent au doigt. La précision dépend du fond de carte.
+- **Import de cartes MBTiles** en images (PNG, JPEG, WebP), dans Outils › Cartes et couches. La carte est copiée dans l'application et s'affiche sans réseau. Les cartes vectorielles (pbf) ne sont pas prises en charge.
+
+### Corrigé
+- **Couches de la carte** : la photo aérienne et le cadastre IGN restent affichés, avec leur transparence, à la réouverture de l'application.
+
 ## [1.3.11] · 16 décembre 2026
 
 ### Ajouté
