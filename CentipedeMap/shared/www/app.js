@@ -1,4 +1,4 @@
-/* RTK Terrain : interface commune Mac (Electron) et Android (WebView).
+/* RTK Terrain : interface commune Mac (Electron), Android (WebView) et iPhone (WKWebView).
  * Contrat natif :
  *   JS -> natif : window.native.connect(json), disconnect(), listPorts(), saveFile(json), sendRaw(texte)
  *   natif -> JS : window.postMessage({__native:true, type, payload}, '*')
@@ -17,6 +17,8 @@
   const STALE_MS = 3000;          // au-delà, les données sont considérées figées
   const $ = id => document.getElementById(id);
   const native = window.native || null;
+  // iPhone et iPad : ni USB série ni Bluetooth classique (limites d'iOS) ; restent le Bluetooth BLE et le Wi-Fi (TCP)
+  const isIOS = !!(native && native.platform === 'ios');
   const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toFixed(d));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -51,7 +53,7 @@
   // ---------- Configuration (persistée, saisie dans le panneau ⚙) ----------
   const APP_NAME = 'RTK Terrain';
   const CFG_DEFAULTS = {
-    source: native ? 'usb' : 'demo', receiver: 'unicore', baseLayer: 'plan', onboarded: false, usbPort: '', baud: '115200', tcpHost: '192.168.4.1', tcpPort: '9001',
+    source: isIOS ? 'bt' : native ? 'usb' : 'demo', receiver: 'unicore', baseLayer: 'plan', onboarded: false, usbPort: '', baud: '115200', tcpHost: '192.168.4.1', tcpPort: '9001',
     autoConnect: true, autoConfigure: true, ntripOn: true, ntripHost: 'crtk.net', ntripPort: '2101', ntripMount: 'NEAR',
     ntripUser: 'centipede', ntripPass: 'centipede', exportCrs: 'l93', antHeight: '0.000', btDevice: '', phoneGps: true, coordFmt: 'dd'
   };
@@ -1432,6 +1434,17 @@
 
   // ---------- Bluetooth (application Android) ----------
   const hasBt = !!(native && native.listBluetooth);
+  if (isIOS) {
+    if (cfg.source === 'usb') cfg.source = 'bt';
+    document.querySelectorAll('#source option[value="usb"], #wzSource option[value="usb"]').forEach(o => o.remove());
+    $('autoConnect').closest('label').classList.add('hidden');
+    $('btnBtSettings').classList.add('hidden');
+    $('btHint').textContent = 'L’iPhone se connecte aux modules Bluetooth BLE : allume le module, puis appuie sur « Rechercher ». Le Bluetooth classique et l’USB ne sont pas accessibles aux applications iPhone ; si ton récepteur a un Wi-Fi, choisis « TCP (réseau) ».';
+    $('wzIntro').textContent = 'Levé GNSS au centimètre avec un récepteur RTK en Bluetooth BLE ou en Wi-Fi, et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans les réglages.';
+    // iOS grise les extensions qu'il ne connaît pas (.shp, .dbf…), et « capture » cache la photothèque
+    $('importFile').removeAttribute('accept');
+    $('photoInput').removeAttribute('capture');
+  }
   if (!hasBt) { $('optBt').remove(); $('wzOptBt').remove(); if (cfg.source === 'bt') cfg.source = native ? 'usb' : 'demo'; }
   function fillBt(payload) {
     const sel = $('btDevice');
@@ -2016,7 +2029,7 @@
 
   // ---------- Démarrage ----------
   applyCfgToForm();
-  // GPS du téléphone en relais : réglage proposé seulement dans l'application Android
+  // GPS du téléphone en relais : réglage proposé seulement sur téléphone
   if (native && native.phoneGps) {
     $('phoneGpsRow').classList.remove('hidden');
     $('phoneGps').addEventListener('change', () => { readFormToCfg(); syncPhoneGps(); });

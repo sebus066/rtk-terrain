@@ -349,7 +349,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 
 | Dossier | Contenu |
 |---|---|
-| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
+| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), iPhone et iPad (`ios/`, Swift, en essai), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
 | [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.5.1.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
@@ -361,6 +361,7 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
 <summary>Afficher les commandes</summary>
 
 - **Android** : `cd CentipedeMap/android && ./gradlew assembleDebug` (JDK 17 et SDK Android). Une version signée nécessite ta propre clé dans `android/signature/keystore.properties` (non fournie).
+- **iPhone, iPad** (en essai, iOS 16.4 ou plus) : ouvre `CentipedeMap/ios/RTKTerrain.xcodeproj` dans Xcode 26. Pour un vrai appareil, crée `CentipedeMap/ios/Equipe.local.xcconfig` avec `RTK_TEAM = ` suivi de ton identifiant d'équipe Apple. Récepteurs en Bluetooth BLE ou en Wi-Fi (TCP) ; iOS n'ouvre ni l'USB série ni le Bluetooth classique aux applications.
 - **Mac, Windows, Linux** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33, `--platform=darwin|win32|linux`). Pour Windows et Linux, retire `node_modules/@serialport/bindings-cpp/build` avant d'empaqueter : le module série prend alors la version précompilée du système visé. Re-signe ensuite l'application (`codesign --force --deep --sign - RTK\ Terrain.app`), sinon macOS la déclare « endommagée ».
 - **Navigateur** : ouvre `CentipedeMap/shared/www/index.html`.
 

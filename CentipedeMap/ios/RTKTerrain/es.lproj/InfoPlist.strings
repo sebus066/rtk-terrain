@@ -1,0 +1,6 @@
+"NSBluetoothAlwaysUsageDescription" = "Para leer la posición de tu receptor GNSS y enviarle las correcciones.";
+"NSCameraUsageDescription" = "Para adjuntar fotos a los puntos levantados.";
+"NSLocalNetworkUsageDescription" = "Para conectarse a tu receptor GNSS por Wi-Fi.";
+"NSLocationWhenInUseUsageDescription" = "Para mostrar tu posición en el mapa y levantar puntos cuando no hay ningún receptor conectado.";
+"Leve" = "Un levantamiento necesita la ubicación exacta.";
+"NSMicrophoneUsageDescription" = "Solo si grabas un vídeo al elegir un archivo.";

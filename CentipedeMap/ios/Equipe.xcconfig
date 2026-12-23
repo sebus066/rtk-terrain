@@ -1,0 +1,4 @@
+// Équipe Apple qui signe l'application. Pour ta propre copie : crée « Equipe.local.xcconfig » (ignoré par git)
+// avec la ligne « RTK_TEAM = XXXXXXXXXX ». Inutile pour le simulateur.
+RTK_TEAM =
+#include? "Equipe.local.xcconfig"
