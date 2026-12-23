@@ -20,8 +20,6 @@
 	<key>NSLocationWhenInUseUsageDescription</key><string>Pour afficher ta position sur la carte et lever des points quand aucun récepteur n’est connecté.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict><key>Leve</key><string>Un levé a besoin de la position exacte.</string></dict>
-	<key>UIBackgroundModes</key>
-	<array><string>bluetooth-central</string></array>
 	<key>UILaunchScreen</key>
 	<dict><key>UIColorName</key><string>Fond</string></dict>
 	<key>UISupportedInterfaceOrientations</key>

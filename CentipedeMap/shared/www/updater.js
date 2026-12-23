@@ -1,7 +1,7 @@
 /* Mises à jour : la dernière version publiée sur GitHub (releases) est comparée à la version installée.
  * Android : l'APK est téléchargé puis l'installateur d'Android s'ouvre (le téléphone demande confirmation).
  * Mac : la page de téléchargement s'ouvre dans le navigateur.
- * iPhone : rien n'est vérifié ici, les versions arrivent par l'App Store ou TestFlight.
+ * iPhone : rien n'est vérifié ici, les versions arrivent par l'App Store.
  * Dans un simple navigateur (fichier HTML), rien n'est vérifié.
  *
  * Natif attendu : appVersion() → "1.1.0" ; Android : installUpdate(json) ; Mac : openExternal(url).
@@ -127,7 +127,8 @@
   if (isIOS) {
     $('updAuto').closest('label').classList.add('hidden');
     $('btnUpdCheck').classList.add('hidden');
-    setState('Sur iPhone, les mises à jour arrivent par l’App Store ou TestFlight.');
+    setState('Sur iPhone, les mises à jour arrivent par l’App Store.');
+    $('privacyLink').classList.remove('hidden');
   }
 
   // Vérification automatique : au démarrage puis toutes les 6 h tant que l'application reste ouverte (une fois par jour au plus)

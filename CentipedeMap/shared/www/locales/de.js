@@ -1375,7 +1375,7 @@ I18N.add('de', {
  "L’iPhone se connecte aux modules Bluetooth BLE : allume le module, puis appuie sur « Rechercher ». Le Bluetooth classique et l’USB ne sont pas accessibles aux applications iPhone ; si ton récepteur a un Wi-Fi, choisis « TCP (réseau) ».": "Das iPhone verbindet sich mit Bluetooth-BLE-Empfängern: Schalte den Empfänger ein und tippe auf „Suchen“. Klassisches Bluetooth und USB sind für iPhone-Apps nicht zugänglich; hat dein Empfänger WLAN, wähle „TCP (Netzwerk)“.",
  "Levé GNSS au centimètre avec un récepteur RTK en Bluetooth BLE ou en Wi-Fi, et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans les réglages.": "Zentimetergenaue GNSS-Vermessung mit einem RTK-Empfänger über Bluetooth BLE oder WLAN und einer NTRIP-Korrektur. Vier Einstellungen für den Anfang; alles lässt sich später in den Einstellungen ändern.",
  "Projet « {0} » prêt ({1} points) : choisis comment l’envoyer. Une copie est aussi dans Fichiers, dossier RTK Terrain.": "Projekt „{0}“ bereit ({1} Punkte): Wähle, wie du es sendest. Eine Kopie liegt auch in Dateien, Ordner RTK Terrain.",
- "Sur iPhone, les mises à jour arrivent par l’App Store ou TestFlight.": "Auf dem iPhone kommen Updates über den App Store oder TestFlight.",
+ "Sur iPhone, les mises à jour arrivent par l’App Store.": "Auf dem iPhone kommen Updates über den App Store.",
  "Allume le module, puis appuie sur « Rechercher ».": "Schalte den Empfänger ein und tippe auf „Suchen“.",
  "Aucun module trouvé. L’iPhone voit seulement les modules BLE, pas le Bluetooth classique.": "Kein Empfänger gefunden. Das iPhone sieht nur BLE-Empfänger, kein klassisches Bluetooth.",
  "Autorisation Bluetooth refusée : active-la dans Réglages › RTK Terrain › Bluetooth.": "Bluetooth-Zugriff verweigert: Aktiviere ihn unter Einstellungen › RTK Terrain › Bluetooth.",
@@ -1396,4 +1396,6 @@ I18N.add('de', {
  "connexion refusée : vérifie l'adresse et le port": "Verbindung abgelehnt: Adresse und Port prüfen",
  "pas de réponse du serveur": "keine Antwort vom Server",
  "réseau indisponible": "Netzwerk nicht verfügbar",
+ "Politique de confidentialité": "Datenschutzerklärung",
+ "Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par AirDrop, courriel ou Fichiers. Sur l’ordinateur, RTK Terrain l’ouvre avec « Importer un relevé du téléphone ».": "Sendet das offene Projekt (Punkte, Gräber, Felder, Fotos) an den Computer: per AirDrop, E-Mail oder Dateien. Am Computer öffnet RTK Terrain es mit „Aufnahme vom Telefon importieren“.",
 });

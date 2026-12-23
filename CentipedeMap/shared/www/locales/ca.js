@@ -1375,7 +1375,7 @@ I18N.add('ca', {
  "L’iPhone se connecte aux modules Bluetooth BLE : allume le module, puis appuie sur « Rechercher ». Le Bluetooth classique et l’USB ne sont pas accessibles aux applications iPhone ; si ton récepteur a un Wi-Fi, choisis « TCP (réseau) ».": "L’iPhone es connecta als receptors Bluetooth BLE: engega el receptor i prem «Cerca». El Bluetooth clàssic i l’USB no estan disponibles per a les aplicacions de l’iPhone; si el teu receptor té Wi-Fi, tria «TCP (xarxa)».",
  "Levé GNSS au centimètre avec un récepteur RTK en Bluetooth BLE ou en Wi-Fi, et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans les réglages.": "Aixecament GNSS centimètric amb un receptor RTK per Bluetooth BLE o Wi-Fi i una correcció NTRIP. Quatre ajustos per començar; tot es pot canviar als ajustos.",
  "Projet « {0} » prêt ({1} points) : choisis comment l’envoyer. Une copie est aussi dans Fichiers, dossier RTK Terrain.": "Projecte «{0}» a punt ({1} punts): tria com enviar-lo. També n’hi ha una còpia a Fitxers, carpeta RTK Terrain.",
- "Sur iPhone, les mises à jour arrivent par l’App Store ou TestFlight.": "A l’iPhone, les actualitzacions arriben per l’App Store o TestFlight.",
+ "Sur iPhone, les mises à jour arrivent par l’App Store.": "A l’iPhone, les actualitzacions arriben per l’App Store.",
  "Allume le module, puis appuie sur « Rechercher ».": "Engega el receptor i prem «Cerca».",
  "Aucun module trouvé. L’iPhone voit seulement les modules BLE, pas le Bluetooth classique.": "No s’ha trobat cap receptor. L’iPhone només veu els receptors BLE, no el Bluetooth clàssic.",
  "Autorisation Bluetooth refusée : active-la dans Réglages › RTK Terrain › Bluetooth.": "Permís de Bluetooth denegat: activa’l a Configuració › RTK Terrain › Bluetooth.",
@@ -1396,4 +1396,6 @@ I18N.add('ca', {
  "connexion refusée : vérifie l'adresse et le port": "connexió rebutjada: comprova l’adreça i el port",
  "pas de réponse du serveur": "el servidor no respon",
  "réseau indisponible": "xarxa no disponible",
+ "Politique de confidentialité": "Política de privadesa",
+ "Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par AirDrop, courriel ou Fichiers. Sur l’ordinateur, RTK Terrain l’ouvre avec « Importer un relevé du téléphone ».": "Envia el projecte obert (punts, tombes, quadres, fotos) a l’ordinador: per AirDrop, correu o Fitxers. A l’ordinador, RTK Terrain l’obre amb «Importa un aixecament del telèfon».",
 });

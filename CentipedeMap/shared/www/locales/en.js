@@ -1375,7 +1375,7 @@ I18N.add('en', {
  "L’iPhone se connecte aux modules Bluetooth BLE : allume le module, puis appuie sur « Rechercher ». Le Bluetooth classique et l’USB ne sont pas accessibles aux applications iPhone ; si ton récepteur a un Wi-Fi, choisis « TCP (réseau) ».": "The iPhone connects to Bluetooth BLE receivers: turn the receiver on, then tap “Search”. Classic Bluetooth and USB are not available to iPhone apps; if your receiver has Wi-Fi, choose “TCP (network)”.",
  "Levé GNSS au centimètre avec un récepteur RTK en Bluetooth BLE ou en Wi-Fi, et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans les réglages.": "Centimetre GNSS surveying with an RTK receiver over Bluetooth BLE or Wi-Fi, and an NTRIP correction. Four settings to get started; everything can be changed later in the settings.",
  "Projet « {0} » prêt ({1} points) : choisis comment l’envoyer. Une copie est aussi dans Fichiers, dossier RTK Terrain.": "Project “{0}” ready ({1} points): choose how to send it. A copy is also in Files, RTK Terrain folder.",
- "Sur iPhone, les mises à jour arrivent par l’App Store ou TestFlight.": "On iPhone, updates come through the App Store or TestFlight.",
+ "Sur iPhone, les mises à jour arrivent par l’App Store.": "On iPhone, updates come through the App Store.",
  "Allume le module, puis appuie sur « Rechercher ».": "Turn the receiver on, then tap “Search”.",
  "Aucun module trouvé. L’iPhone voit seulement les modules BLE, pas le Bluetooth classique.": "No receiver found. The iPhone only sees BLE receivers, not classic Bluetooth.",
  "Autorisation Bluetooth refusée : active-la dans Réglages › RTK Terrain › Bluetooth.": "Bluetooth permission denied: enable it in Settings › RTK Terrain › Bluetooth.",
@@ -1396,4 +1396,6 @@ I18N.add('en', {
  "connexion refusée : vérifie l'adresse et le port": "connection refused: check the address and port",
  "pas de réponse du serveur": "no response from the server",
  "réseau indisponible": "network unavailable",
+ "Politique de confidentialité": "Privacy policy",
+ "Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par AirDrop, courriel ou Fichiers. Sur l’ordinateur, RTK Terrain l’ouvre avec « Importer un relevé du téléphone ».": "Send the open project (points, graves, sections, photos) to the computer: by AirDrop, email or Files. On the computer, RTK Terrain opens it with “Import a survey from the phone”.",
 });

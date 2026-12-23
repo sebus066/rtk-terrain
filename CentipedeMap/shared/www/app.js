@@ -1441,6 +1441,10 @@
     $('btnBtSettings').classList.add('hidden');
     $('btHint').textContent = 'L’iPhone se connecte aux modules Bluetooth BLE : allume le module, puis appuie sur « Rechercher ». Le Bluetooth classique et l’USB ne sont pas accessibles aux applications iPhone ; si ton récepteur a un Wi-Fi, choisis « TCP (réseau) ».';
     $('wzIntro').textContent = 'Levé GNSS au centimètre avec un récepteur RTK en Bluetooth BLE ou en Wi-Fi, et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans les réglages.';
+    // Zenith60 : Bluetooth classique seulement
+    document.querySelectorAll('#receiver option[value="zenith60"], #wzReceiver option[value="zenith60"]').forEach(o => o.remove());
+    if (cfg.receiver === 'zenith60') cfg.receiver = 'nmea';
+    $('sendHintPhone').textContent = 'Envoie le projet ouvert (points, tombes, carrés, photos) vers l’ordinateur : par AirDrop, courriel ou Fichiers. Sur l’ordinateur, RTK Terrain l’ouvre avec « Importer un relevé du téléphone ».';
     // iOS grise les extensions qu'il ne connaît pas (.shp, .dbf…), et « capture » cache la photothèque
     $('importFile').removeAttribute('accept');
     $('photoInput').removeAttribute('capture');

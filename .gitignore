@@ -8,6 +8,8 @@ keystore.properties
 Sauvegardes_telephone/
 # Dossier de préparation Google Play (paquets signés, formulaires)
 Play_Store/
+# Dossier de préparation App Store (captures, textes)
+App_Store/
 # Réglages locaux
 CentipedeMap/android/local.properties
 
