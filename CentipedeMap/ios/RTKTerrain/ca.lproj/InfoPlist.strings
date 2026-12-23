@@ -1,0 +1,6 @@
+"NSBluetoothAlwaysUsageDescription" = "Per llegir la posició del teu receptor GNSS i enviar-li les correccions.";
+"NSCameraUsageDescription" = "Per adjuntar fotos als punts aixecats.";
+"NSLocalNetworkUsageDescription" = "Per connectar-se al teu receptor GNSS per Wi-Fi.";
+"NSLocationWhenInUseUsageDescription" = "Per mostrar la teva posició al mapa i aixecar punts quan no hi ha cap receptor connectat.";
+"Leve" = "Un aixecament necessita la ubicació exacta.";
+"NSMicrophoneUsageDescription" = "Només si graves un vídeo en triar un fitxer.";

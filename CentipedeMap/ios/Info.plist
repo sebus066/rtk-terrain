@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>RTK Terrain</string>
+	<key>CFBundleLocalizations</key>
+	<array><string>fr</string><string>en</string><string>es</string><string>ca</string><string>de</string></array>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array><string>maps</string><string>comgooglemaps</string><string>waze</string></array>
+	<key>LSSupportsOpeningDocumentsInPlace</key><true/>
+	<key>UIFileSharingEnabled</key><true/>
+	<key>NSAppTransportSecurity</key>
+	<dict><key>NSAllowsArbitraryLoads</key><true/><key>NSAllowsLocalNetworking</key><true/></dict>
+	<key>NSBluetoothAlwaysUsageDescription</key><string>Pour lire la position de ton récepteur GNSS et lui envoyer les corrections.</string>
+	<key>NSCameraUsageDescription</key><string>Pour joindre des photos aux points levés.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Pour se connecter à ton récepteur GNSS en Wi-Fi.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Seulement si tu filmes une vidéo depuis le choix d’un fichier.</string>
+	<key>NSLocationWhenInUseUsageDescription</key><string>Pour afficher ta position sur la carte et lever des points quand aucun récepteur n’est connecté.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict><key>Leve</key><string>Un levé a besoin de la position exacte.</string></dict>
+	<key>UIBackgroundModes</key>
+	<array><string>bluetooth-central</string></array>
+	<key>UILaunchScreen</key>
+	<dict><key>UIColorName</key><string>Fond</string></dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+</dict>
+</plist>

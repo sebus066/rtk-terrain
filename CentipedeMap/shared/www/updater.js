@@ -1,6 +1,7 @@
 /* Mises à jour : la dernière version publiée sur GitHub (releases) est comparée à la version installée.
  * Android : l'APK est téléchargé puis l'installateur d'Android s'ouvre (le téléphone demande confirmation).
  * Mac : la page de téléchargement s'ouvre dans le navigateur.
+ * iPhone : rien n'est vérifié ici, les versions arrivent par l'App Store ou TestFlight.
  * Dans un simple navigateur (fichier HTML), rien n'est vérifié.
  *
  * Natif attendu : appVersion() → "1.1.0" ; Android : installUpdate(json) ; Mac : openExternal(url).
@@ -18,6 +19,7 @@
   const native = CM.native;
   const current = native && native.appVersion ? String(native.appVersion() || '') : '';
   const isAndroid = !!(native && native.installUpdate);
+  const isIOS = !!(native && native.platform === 'ios');
 
   const store = (() => { try { return { auto: true, lastCheck: 0, skip: '', ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return { auto: true, lastCheck: 0, skip: '' }; } })();
   const saveStore = () => localStorage.setItem(KEY, JSON.stringify(store));
@@ -31,6 +33,7 @@
   function setState(text) { $('updState').textContent = text; }
 
   async function check(manual) {
+    if (isIOS) return;
     if (!current) { if (manual) setState('Mises à jour disponibles dans l’application Android ou Mac.'); return; }
     if (manual) setState('Recherche en cours…');
     let rel;
@@ -121,6 +124,11 @@
   $('updAuto').addEventListener('change', () => { store.auto = $('updAuto').checked; saveStore(); });
   $('btnUpdCheck').addEventListener('click', () => check(true));
   if (!current) { $('updAuto').disabled = true; $('btnUpdCheck').disabled = true; }
+  if (isIOS) {
+    $('updAuto').closest('label').classList.add('hidden');
+    $('btnUpdCheck').classList.add('hidden');
+    setState('Sur iPhone, les mises à jour arrivent par l’App Store ou TestFlight.');
+  }
 
   // Vérification automatique : au démarrage puis toutes les 6 h tant que l'application reste ouverte (une fois par jour au plus)
   const autoCheck = () => { if (store.auto && current && Date.now() - store.lastCheck > DAY) check(false); };

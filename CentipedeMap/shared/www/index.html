@@ -556,7 +556,7 @@
             </div>
             <p id="btMsg" class="muted"></p>
             <button type="button" id="btnZenithBt" class="small zenith-help hidden">Régler l’antenne Zenith60</button>
-            <p class="hint">Module Bluetooth classique : appaire-le d’abord dans les réglages Bluetooth d’Android (code souvent 1234 ou 0000), puis choisis-le ici. Module BLE : appuie sur « Rechercher ». Sur Android 11 et moins, la localisation du téléphone doit être activée pour la recherche BLE. Le débit est celui réglé dans le module Bluetooth.</p>
+            <p class="hint" id="btHint">Module Bluetooth classique : appaire-le d’abord dans les réglages Bluetooth d’Android (code souvent 1234 ou 0000), puis choisis-le ici. Module BLE : appuie sur « Rechercher ». Sur Android 11 et moins, la localisation du téléphone doit être activée pour la recherche BLE. Le débit est celui réglé dans le module Bluetooth.</p>
           </div>
           <div id="tcpBox" class="hidden">
             <div class="row">
@@ -816,7 +816,7 @@
   <dialog id="dlgWizard" class="wizard">
     <form method="dialog">
       <h3>Bienvenue dans RTK Terrain</h3>
-      <p class="muted">Levé GNSS au centimètre avec un récepteur RTK branché en USB-C et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans ⚙.</p>
+      <p class="muted" id="wzIntro">Levé GNSS au centimètre avec un récepteur RTK branché en USB-C et une correction NTRIP. Quatre réglages pour commencer ; tout reste modifiable dans ⚙.</p>
       <label>1. Ton récepteur
         <select id="wzReceiver">
           <option value="unicore">Unicore UM980 / UM981 / UM982</option>

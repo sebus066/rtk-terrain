@@ -4,6 +4,9 @@ Toutes les versions se téléchargent depuis la page [Releases](https://github.c
 
 ## Non publié
 
+### Ajouté
+- **Version iPhone et iPad** (en essai, à construire avec Xcode) : même interface que sur Android, récepteur en Bluetooth BLE ou en Wi-Fi (TCP), correction NTRIP, GPS du téléphone, exports par la feuille de partage et sauvegardes visibles dans Fichiers. L'USB et le Bluetooth classique ne sont pas possibles sur iPhone.
+
 ## [1.5.1] · 17 décembre 2026
 
 ### Corrigé

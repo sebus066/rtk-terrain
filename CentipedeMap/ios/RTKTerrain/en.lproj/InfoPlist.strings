@@ -1,0 +1,6 @@
+"NSBluetoothAlwaysUsageDescription" = "To read the position from your GNSS receiver and send it corrections.";
+"NSCameraUsageDescription" = "To attach photos to surveyed points.";
+"NSLocalNetworkUsageDescription" = "To connect to your GNSS receiver over Wi-Fi.";
+"NSLocationWhenInUseUsageDescription" = "To show your position on the map and survey points when no receiver is connected.";
+"Leve" = "Surveying needs your precise location.";
+"NSMicrophoneUsageDescription" = "Only if you record a video while choosing a file.";

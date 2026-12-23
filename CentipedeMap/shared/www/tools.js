@@ -1575,7 +1575,8 @@
       const name = `Releve_${slug}_${stamp()}.json`;
       // Copie gardée dans Téléchargements/RTK Terrain (accessible par câble USB), puis partage
       await saveBackupFile({ name, db: { projects: [p], activeId: p.id }, head: { single: true }, filter: key => key.startsWith(`${p.id}/`), backup: true, share: true });
-      $('sendMsg').textContent = `Projet « ${p.name} » prêt (${p.points.length} points) : choisis comment l’envoyer. Une copie est aussi dans Téléchargements/RTK Terrain.`;
+      $('sendMsg').textContent = `Projet « ${p.name} » prêt (${p.points.length} points) : choisis comment l’envoyer. ` +
+        (native && native.platform === 'ios' ? 'Une copie est aussi dans Fichiers, dossier RTK Terrain.' : 'Une copie est aussi dans Téléchargements/RTK Terrain.');
     } catch (e) {
       $('sendMsg').textContent = `Envoi impossible : ${e.message}`;
     }
@@ -1939,7 +1940,7 @@
   function openWizard() {
     const c = CM.cfg;
     $('wzReceiver').value = c.receiver || 'unicore';
-    $('wzSource').value = native ? (c.source === 'demo' ? 'usb' : c.source) : 'demo';
+    $('wzSource').value = native ? (c.source === 'demo' ? (native.platform === 'ios' ? 'bt' : 'usb') : c.source) : 'demo';
     const isCentipede = /crtk\.net/i.test(c.ntripHost);
     $('wzNtrip').value = !c.ntripOn ? 'none' : isCentipede ? 'centipede' : 'other';
     $('wzHost').value = isCentipede ? '' : c.ntripHost;
