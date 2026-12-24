@@ -345,6 +345,16 @@ Première utilisation ? Suis le guide **[Premier levé en 5 minutes](docs/guide-
   </tr>
 </table>
 
+## 🧩 L'ensemble RTK Terrain
+
+L'application fonctionne seule avec le réseau Centipède. Pour monter ta propre chaîne de corrections, deux projets la complètent :
+
+| Projet | Rôle |
+|---|---|
+| **RTK Terrain** (ce dépôt) | L'application de levé, côté rover |
+| **[RTKcast](https://github.com/sebus066/rtkcast)** | Le caster NTRIP en Rust, qui relaie les corrections de la base aux rovers |
+| **[GNSS-base-RTK](https://github.com/sebus066/GNSS-base-RTK)** | La station de base sur Raspberry Pi, qui produit les corrections (pas encore testée sur matériel) |
+
 ## 📂 Contenu du dépôt
 
 | Dossier | Contenu |
