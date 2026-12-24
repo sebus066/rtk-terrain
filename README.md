@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/sebus066/GNSS-base-RTK"><img src="docs/assets/ensemble/base.svg" alt="1 · LA BASE : GNSS-base-RTK, produit les corrections" width="32%"></a>
   <a href="https://github.com/sebus066/rtkcast"><img src="docs/assets/ensemble/caster.svg" alt="2 · LE CASTER : RTKcast, diffuse les corrections" width="32%"></a>
-  <a href="https://github.com/sebus066/rtk-terrain"><img src="docs/assets/ensemble/app.svg" alt="3 · L’APPLICATION : RTK Terrain, mesure au centimètre" width="32%"></a>
+  <a href="https://github.com/sebus066/rtk-terrain"><img src="docs/assets/ensemble/app.svg" alt="3 · LE ROVER : RTK Terrain, mesure au centimètre" width="32%"></a>
 </p>
 
 <p align="center">
@@ -359,7 +359,7 @@ L'application fonctionne seule avec le réseau Centipède. Pour monter ta propre
 
 | Projet | Rôle |
 |---|---|
-| **RTK Terrain** (ce dépôt) | L'application de levé, côté rover |
+| **RTK Terrain** (ce dépôt) | Le rover : l'application de levé au centimètre sur le terrain |
 | **[RTKcast](https://github.com/sebus066/rtkcast)** | Le caster NTRIP en Rust, qui relaie les corrections de la base aux rovers |
 | **[GNSS-base-RTK](https://github.com/sebus066/GNSS-base-RTK)** | La station de base sur Raspberry Pi, qui produit les corrections (pas encore testée sur matériel) |
 
