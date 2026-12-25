@@ -14,6 +14,7 @@
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/github/v/release/sebus066/rtk-terrain?style=flat-square&label=version&color=38bdf8" alt="Dernière version"></a>
   <a href="https://github.com/sebus066/rtk-terrain/releases"><img src="https://img.shields.io/github/downloads/sebus066/rtk-terrain/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=0ea5e9" alt="Téléchargements"></a>
   <img src="https://img.shields.io/badge/Android-8%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8 et plus">
+  <a href="https://apps.apple.com/app/id6851173916"><img src="https://img.shields.io/badge/iPhone%20%7C%20iPad-iOS%2016.4%2B-0d96f6?style=flat-square&logo=apple&logoColor=white" alt="iPhone et iPad, iOS 16.4 et plus"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS Apple Silicon et Intel">
   <img src="https://img.shields.io/badge/Windows-10%2B-0078d4?style=flat-square" alt="Windows 10 et plus">
   <img src="https://img.shields.io/badge/Linux-x64%20%7C%20Raspberry%20Pi-f97316?style=flat-square&logo=linux&logoColor=white" alt="Linux et Raspberry Pi">
@@ -23,6 +24,8 @@
 
 <p align="center">
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Android%20(APK)-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Télécharger pour Android" height="38"></a>
+  &nbsp;
+  <a href="https://apps.apple.com/app/id6851173916"><img src="https://img.shields.io/badge/App%20Store-iPhone%20%C2%B7%20iPad-0d96f6?style=for-the-badge&logo=appstore&logoColor=white" alt="Télécharger dans l'App Store pour iPhone et iPad" height="38"></a>
   &nbsp;
   <a href="https://github.com/sebus066/rtk-terrain/releases/latest"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Mac%20(DMG)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger pour Mac" height="38"></a>
   &nbsp;
@@ -52,7 +55,7 @@
 </p>
 
 <p align="center">
-  📱 Android &nbsp;·&nbsp; 🍎 Mac (Apple Silicon et Intel) &nbsp;·&nbsp; 🪟 Windows &nbsp;·&nbsp; 🐧 Linux &nbsp;·&nbsp; 🍓 Raspberry Pi
+  📱 Android &nbsp;·&nbsp; 📱 iPhone et iPad &nbsp;·&nbsp; 🍎 Mac (Apple Silicon et Intel) &nbsp;·&nbsp; 🪟 Windows &nbsp;·&nbsp; 🐧 Linux &nbsp;·&nbsp; 🍓 Raspberry Pi
 </p>
 
 <p align="center">
@@ -91,11 +94,11 @@
 flowchart LR
     SAT["🛰️ Satellites<br>GPS · Galileo · GLONASS · BeiDou"] --> REC["📡 Récepteur UM980<br>sur la canne"]
     NET["🌐 Base Centipède<br>NTRIP"] -- "corrections RTCM" --> APP
-    REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · Mac · Windows · Linux"]
+    REC -- "USB-C ou Bluetooth<br>NMEA" --> APP["📱 RTK Terrain<br>Android · iPhone · Mac · Windows · Linux"]
     APP --> OUT["🗂️ Exports<br>QGIS · DXF · OSM · ISOXML · PDF"]
 ```
 
-Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTRIP, attends le **RTK fixe** et mesure tes points sur la carte IGN.
+Branche le récepteur en **USB-C** ou en **Bluetooth** (sur iPhone et iPad : Bluetooth BLE ou Wi-Fi), active la correction NTRIP, attends le **RTK fixe** et mesure tes points sur la carte IGN.
 
 ## ✨ Fonctions
 
@@ -104,12 +107,12 @@ Branche le récepteur en **USB-C** ou en **Bluetooth**, active la correction NTR
     <td width="50%" valign="top">
 
 ### 🔌 Connexion
-- USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP (Wi-Fi).
+- USB (UM980 configuré automatiquement), Bluetooth classique et BLE (Android), TCP (Wi-Fi). Sur iPhone et iPad : BLE et TCP seulement.
 - GeoMax Zenith60 en Bluetooth : profil dédié et réglage guidé de l’antenne.
 - Alerte si la correction arrive mais que le récepteur ne l’utilise pas.
 - Correction NTRIP v1/v2 depuis Centipède ou n'importe quel caster.
 - Liste des stations triées par distance.
-- Sans antenne branchée (Android) : le GPS du téléphone prend le relais, avec une précision de quelques mètres.
+- Sans antenne branchée (Android, iPhone, iPad) : le GPS du téléphone prend le relais, avec une précision de quelques mètres.
 
 ### 📏 Mesure
 - Mesure moyennée, RTK fixe obligatoire au choix.
@@ -192,6 +195,15 @@ RTK Terrain fait le **relevé** du cimetière ; la gestion se fait dans un logic
 1. Télécharge `RTK-Terrain-x.y.z.apk` depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
 2. Ouvre le fichier sur le téléphone et autorise l'installation quand Android le demande.
 3. Ensuite, l'application cherche elle-même les nouvelles versions sur GitHub et propose de les installer (**Configuration › Mise à jour**).
+
+</details>
+
+<details open>
+<summary><b>📱 iPhone et iPad (iOS 16.4 ou plus)</b></summary>
+
+1. Installe **[RTK Terrain depuis l'App Store](https://apps.apple.com/app/id6851173916)** (gratuit).
+2. Connecte le récepteur en **Bluetooth BLE** ou en **Wi-Fi (TCP)** : l'USB et le Bluetooth classique ne sont pas possibles sur iPhone et iPad.
+3. Les mises à jour arrivent par l'App Store.
 
 </details>
 
@@ -367,7 +379,7 @@ L'application fonctionne seule avec le réseau Centipède. Pour monter ta propre
 
 | Dossier | Contenu |
 |---|---|
-| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), iPhone et iPad (`ios/`, Swift, en essai), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
+| [`CentipedeMap/`](CentipedeMap/) | Code de l'application : interface commune (`shared/www`), Android (`android/`, Kotlin), iPhone et iPad (`ios/`, Swift), Mac, Windows et Linux (`mac/`, Electron). Voir son [README](CentipedeMap/README.md) pour la construction. |
 | [`Boitier_UM980/`](Boitier_UM980/) | Boîtier imprimable en 3D (STEP) pour la carte UM980. |
 | [`Guide_terrain/`](Guide_terrain/) | Guide PDF « Où poser la canne ? ». |
 | [`docs/`](docs/) | [Notice détaillée (PDF)](docs/Notice_RTK_Terrain_1.5.1.pdf), [guide « Premier levé »](docs/guide-premier-leve.md), captures d'écran (mode démonstration, données fictives) et visuels du dépôt. |
@@ -379,7 +391,7 @@ L'application fonctionne seule avec le réseau Centipède. Pour monter ta propre
 <summary>Afficher les commandes</summary>
 
 - **Android** : `cd CentipedeMap/android && ./gradlew assembleDebug` (JDK 17 et SDK Android). Une version signée nécessite ta propre clé dans `android/signature/keystore.properties` (non fournie).
-- **iPhone, iPad** (en essai, iOS 16.4 ou plus) : ouvre `CentipedeMap/ios/RTKTerrain.xcodeproj` dans Xcode 26. Pour un vrai appareil, crée `CentipedeMap/ios/Equipe.local.xcconfig` avec `RTK_TEAM = ` suivi de ton identifiant d'équipe Apple. Récepteurs en Bluetooth BLE ou en Wi-Fi (TCP) ; iOS n'ouvre ni l'USB série ni le Bluetooth classique aux applications.
+- **iPhone, iPad** (iOS 16.4 ou plus) : ouvre `CentipedeMap/ios/RTKTerrain.xcodeproj` dans Xcode 26. Pour un vrai appareil, crée `CentipedeMap/ios/Equipe.local.xcconfig` avec `RTK_TEAM = ` suivi de ton identifiant d'équipe Apple. Récepteurs en Bluetooth BLE ou en Wi-Fi (TCP) ; iOS n'ouvre ni l'USB série ni le Bluetooth classique aux applications.
 - **Mac, Windows, Linux** : `cd CentipedeMap/mac && npm install`, copie `shared/www` dans `mac/www`, puis empaquette avec `@electron/packager` (Electron 33, `--platform=darwin|win32|linux`). Pour Windows et Linux, retire `node_modules/@serialport/bindings-cpp/build` avant d'empaqueter : le module série prend alors la version précompilée du système visé. Re-signe ensuite l'application (`codesign --force --deep --sign - RTK\ Terrain.app`), sinon macOS la déclare « endommagée ».
 - **Navigateur** : ouvre `CentipedeMap/shared/www/index.html`.
 

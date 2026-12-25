@@ -1,11 +1,11 @@
 # Historique des versions
 
-Toutes les versions se téléchargent depuis la page [Releases](https://github.com/sebus066/rtk-terrain/releases). Sur Android, à partir de la 1.1.0, l'application propose elle-même les mises à jour.
+Toutes les versions se téléchargent depuis la page [Releases](https://github.com/sebus066/rtk-terrain/releases), sauf la version iPhone et iPad, disponible sur l'[App Store](https://apps.apple.com/app/id6851173916). Sur Android, à partir de la 1.1.0, l'application propose elle-même les mises à jour.
 
-## Non publié
+## iPhone et iPad [1.5.1] · 24 décembre 2026
 
 ### Ajouté
-- **Version iPhone et iPad** (en essai, à construire avec Xcode) : même interface que sur Android, récepteur en Bluetooth BLE ou en Wi-Fi (TCP), correction NTRIP, GPS du téléphone, exports par la feuille de partage et sauvegardes visibles dans Fichiers. L'USB et le Bluetooth classique ne sont pas possibles sur iPhone.
+- **RTK Terrain est sur l'[App Store](https://apps.apple.com/app/id6851173916)**, gratuit, pour iPhone et iPad (iOS 16.4 ou plus) : même interface que sur Android, récepteur en Bluetooth BLE ou en Wi-Fi (TCP), correction NTRIP, GPS du téléphone, exports par la feuille de partage et sauvegardes visibles dans Fichiers. L'USB et le Bluetooth classique ne sont pas possibles sur iPhone.
 
 ## [1.5.1] · 17 décembre 2026
 

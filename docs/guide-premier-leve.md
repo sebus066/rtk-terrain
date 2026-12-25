@@ -29,7 +29,9 @@ Ce guide part de zéro : un téléphone Android, un récepteur UM980 et une conn
 2. Ouvre le fichier et autorise l'installation quand Android le demande.
 3. Si Google Play Protect propose d'analyser l'application, accepte : l'installation continue ensuite.
 
-Les mises à jour suivantes sont proposées par l'application elle-même (**Outils › Application**).
+> 📱 **iPhone ou iPad** : installe RTK Terrain depuis l'[App Store](https://apps.apple.com/app/id6851173916). Le récepteur se connecte en Bluetooth BLE ou en Wi-Fi (TCP), pas en USB.
+
+Sur Android, les mises à jour suivantes sont proposées par l'application elle-même (**Outils › Application**).
 
 ## 2. ⚙️ Les 4 réglages de l'assistant
 
