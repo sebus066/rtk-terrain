@@ -212,7 +212,7 @@ RTK Terrain fait le **relevé** du cimetière ; la gestion se fait dans un logic
 
 1. Télécharge `RTK-Terrain-x.y.z-mac-arm64.dmg` (Mac M1 et suivants) ou `RTK-Terrain-x.y.z-mac-x64.dmg` (Mac Intel) depuis la [dernière version](https://github.com/sebus066/rtk-terrain/releases/latest).
 2. Ouvre-le et glisse **RTK Terrain** dans **Applications**.
-3. Au premier lancement, macOS indique qu'Apple ne peut pas vérifier l'app (elle n'est pas certifiée par Apple) : ouvre **Réglages Système › Confidentialité et sécurité**, puis clique sur **Ouvrir quand même**.
+3. Ouvre l'application. Elle est certifiée par Apple : au premier lancement, clique simplement sur **Ouvrir** si macOS demande une confirmation.
 
 </details>
 
