@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('native', {
   autoBackup: json => ipcRenderer.send('native:autoBackup', json),
   printPdf: json => ipcRenderer.send('native:printPdf', json),
   appVersion: () => ipcRenderer.sendSync('native:appVersion'),
+  store: () => (process.mas ? 'appstore' : ''),
   openExternal: url => ipcRenderer.send('native:openExternal', url)
 });
 

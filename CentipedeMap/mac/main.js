@@ -165,16 +165,51 @@ ipcMain.on('native:saveFile', async (_e, json) => {
   send('toast', `Fichier enregistré : ${path.basename(res.filePath)}`);
 });
 
+// Version App Store : l'application est enfermée dans son propre dossier. Le dossier des sauvegardes est donc
+// choisi une fois par l'utilisateur ; macOS fournit un jeton (« bookmark ») qui rouvre l'accès aux lancements suivants.
+const backupAccess = () => path.join(app.getPath('userData'), 'dossier-sauvegardes.json');
+let backupDir = null;        // dossier choisi, accès ouvert
+let backupAsked = false;     // une seule demande par lancement
+
+function openBackupDir() {
+  if (backupDir) return backupDir;
+  try {
+    const saved = JSON.parse(fs.readFileSync(backupAccess(), 'utf8'));
+    app.startAccessingSecurityScopedResource(saved.bookmark);
+    fs.accessSync(saved.dir, fs.constants.W_OK);
+    backupDir = saved.dir;
+  } catch (e) { backupDir = null; }
+  return backupDir;
+}
+
+async function chooseBackupDir() {
+  if (openBackupDir() || backupAsked || !win) return backupDir;
+  backupAsked = true;
+  const res = await dialog.showOpenDialog(win, {
+    message: 'Choisis le dossier où RTK Terrain enregistrera ses sauvegardes automatiques (par exemple Documents).',
+    buttonLabel: 'Utiliser ce dossier',
+    properties: ['openDirectory', 'createDirectory'],
+    securityScopedBookmarks: true
+  });
+  if (res.canceled || !res.filePaths.length) return null;
+  backupDir = res.filePaths[0];
+  const bookmark = res.bookmarks && res.bookmarks[0];
+  if (bookmark) fs.writeFileSync(backupAccess(), JSON.stringify({ dir: backupDir, bookmark }), 'utf8');
+  return backupDir;
+}
+
 // Sauvegarde automatique dans Documents/RTK Terrain (hors de l'application)
-ipcMain.on('native:autoBackup', (_e, json) => {
+ipcMain.on('native:autoBackup', async (_e, json) => {
   try {
     const { name, content } = JSON.parse(json);
-    const dir = path.join(app.getPath('documents'), 'RTK Terrain');
+    const root = process.mas ? await chooseBackupDir() : app.getPath('documents');
+    if (!root) return send('backup', { ok: false, text: 'aucun dossier de sauvegarde choisi' });
+    const dir = path.basename(root) === 'RTK Terrain' ? root : path.join(root, 'RTK Terrain');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, path.basename(name));
     fs.writeFileSync(`${file}.tmp`, content, 'utf8');
     fs.renameSync(`${file}.tmp`, file);
-    send('backup', { ok: true, text: `Documents/RTK Terrain/${path.basename(name)}, ${Math.round(Buffer.byteLength(content) / 1024)} ko` });
+    send('backup', { ok: true, text: `${path.basename(path.dirname(dir))}/RTK Terrain/${path.basename(name)}, ${Math.round(Buffer.byteLength(content) / 1024)} ko` });
   } catch (e) {
     send('backup', { ok: false, text: e.message });
   }
@@ -219,6 +254,12 @@ function createWindow() {
     ? path.join(__dirname, 'www')
     : path.join(__dirname, '..', 'shared', 'www');
   win.loadFile(path.join(wwwDir, 'index.html'));
+  // Politique de confidentialité : ouverte dans le navigateur de l'utilisateur
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (!url.startsWith('https://sebus066.github.io/rtk-terrain/')) return { action: 'allow' };
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.on('closed', () => { win = null; closeAll(); });
 }
 
