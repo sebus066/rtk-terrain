@@ -437,10 +437,10 @@ date,depot,release,asset,plateforme,downloads
 2026-12-24,rtk-terrain,v1.0.0,RTK-Terrain-1.0.0.apk,Android,4
 2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-linux-arm64.tar.gz,Linux,3
 2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-linux-x64.tar.gz,Linux,4
-2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-arm64.dmg,macOS,2
-2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-arm64.zip,macOS,2
-2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-x64.dmg,macOS,2
-2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-x64.zip,macOS,3
+2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-arm64.dmg,macOS,1
+2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-arm64.zip,macOS,0
+2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-x64.dmg,macOS,0
+2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-mac-x64.zip,macOS,0
 2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1-windows-x64.zip,Windows,3
 2026-12-25,rtk-terrain,v1.5.1,RTK-Terrain-1.5.1.apk,Android,19
 2026-12-25,rtk-terrain,v1.5.1,rtk-terrain_1.5.1_amd64.deb,Linux,2
